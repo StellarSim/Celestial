@@ -10,7 +10,7 @@ import (
 	"celestial/internal/ship"
 )
 
-// SelfDestructDuration is the arming window before the destruct sequence runs.
+// Arming window before the destruct sequence runs.
 // The countdown lives on the server; clients only render server state.
 const SelfDestructDuration = 60.0
 
@@ -84,6 +84,121 @@ func (ar *ActionRouter) handleRoutePower(action *Action) error {
 }
 
 // ---------------------------------------------------------------------------
+// Breaker cards: PWR pot, OVR switch, CLNT pot, manual restart
+// ---------------------------------------------------------------------------
+
+func circuitName(d map[string]interface{}) string {
+	if name := dictString(d, "breaker"); name != "" {
+		return name
+	}
+	if name := dictString(d, "circuit"); name != "" {
+		return name
+	}
+	return dictString(d, "system")
+}
+
+func (ar *ActionRouter) handleSetPowerLevel(action *Action) error {
+	sh, err := ar.playerShip(action)
+	if err != nil {
+		return err
+	}
+	d := valueDict(action)
+	name := circuitName(d)
+	if name == "" {
+		return fmt.Errorf("set_level requires breaker")
+	}
+	level, ok := dictFloat(d, "level")
+	if !ok {
+		if v, ok := dictFloat(d, "power"); ok {
+			level = v
+		} else {
+			return fmt.Errorf("set_level requires level")
+		}
+	}
+	return sh.SetPowerLevel(name, level)
+}
+
+func (ar *ActionRouter) handleSetOverclock(action *Action) error {
+	sh, err := ar.playerShip(action)
+	if err != nil {
+		return err
+	}
+	d := valueDict(action)
+	name := circuitName(d)
+	if name == "" {
+		return fmt.Errorf("set_overclock requires breaker")
+	}
+	enabled, ok := dictBool(d, "enabled")
+	if !ok {
+		enabled = true
+	}
+	return sh.SetOverclock(name, enabled)
+}
+
+func (ar *ActionRouter) handleSetCoolant(action *Action) error {
+	sh, err := ar.playerShip(action)
+	if err != nil {
+		return err
+	}
+	d := valueDict(action)
+	name := circuitName(d)
+	if name == "" {
+		return fmt.Errorf("set_coolant requires breaker")
+	}
+	flow, ok := dictFloat(d, "flow")
+	if !ok {
+		if v, ok := dictFloat(d, "coolant"); ok {
+			flow = v
+		} else {
+			return fmt.Errorf("set_coolant requires flow")
+		}
+	}
+	return sh.SetCoolantFlow(name, flow)
+}
+
+func (ar *ActionRouter) handleRestartCircuit(action *Action) error {
+	sh, err := ar.playerShip(action)
+	if err != nil {
+		return err
+	}
+	d := valueDict(action)
+	name := circuitName(d)
+	if name == "" {
+		return fmt.Errorf("restart requires breaker")
+	}
+	return sh.RestartCircuit(name)
+}
+
+func (ar *ActionRouter) handleDock(action *Action) error {
+	sh, err := ar.playerShip(action)
+	if err != nil {
+		return err
+	}
+	sh.SetDocked(true)
+	return nil
+}
+
+func (ar *ActionRouter) handleLoadCargo(action *Action) error {
+	sh, err := ar.playerShip(action)
+	if err != nil {
+		return err
+	}
+	d := valueDict(action)
+	resource := dictString(d, "resource")
+	if resource == "" {
+		resource = dictString(d, "store")
+	}
+	if resource == "" {
+		return fmt.Errorf("load requires resource")
+	}
+	amount := 25.0
+	if v, ok := dictFloat(d, "amount"); ok {
+		amount = v
+	}
+	return sh.LoadStores(resource, amount)
+}
+
+// ---------------------------------------------------------------------------
 // Damage control
 // ---------------------------------------------------------------------------
 
@@ -101,7 +216,11 @@ func (ar *ActionRouter) handleRepair(action *Action) error {
 	if v, ok := dictFloat(d, "amount"); ok {
 		amount = v
 	}
+	if stores := sh.StoresSnapshot(); stores.SpareParts <= 0 {
+		return fmt.Errorf("no spare parts (dock to resupply)")
+	}
 	sh.RepairSection(section, amount)
+	sh.ConsumeSpareParts(1)
 	return nil
 }
 
@@ -188,11 +307,15 @@ func (ar *ActionRouter) handleRepairTeamSection(action *Action) error {
 	if err != nil {
 		return err
 	}
+	if sh.StoresSnapshot().SpareParts <= 0 {
+		return fmt.Errorf("no spare parts (dock to resupply)")
+	}
 	sh.RepairSection(section, 10)
+	sh.ConsumeSpareParts(1)
 	return nil
 }
 
-// Update advances the server-owned timers. Called once per sim tick with the
+// Advances the server-owned timers. Called once per sim tick with the
 // simulator lock released.
 func (ar *ActionRouter) Update(dt float64) {
 	ar.updateRepairTeams(dt)
@@ -214,12 +337,17 @@ func (ar *ActionRouter) updateRepairTeams(dt float64) {
 		}
 		ar.teamTimers[i] = 2.0
 		if sh := ar.getPlayerShip(); sh != nil {
+			if sh.StoresSnapshot().SpareParts <= 0 {
+				continue
+			}
 			sh.RepairSection(ar.teams[i].Location, 8)
+			sh.ConsumeSpareParts(1)
 		}
 	}
 }
 
 // updateScan advances scan progress on the server; clients only render it.
+// Sensor PWR and brownout scale the rate.
 func (ar *ActionRouter) updateScan(dt float64) {
 	ar.mu.Lock()
 	defer ar.mu.Unlock()
@@ -227,7 +355,14 @@ func (ar *ActionRouter) updateScan(dt float64) {
 	if !ar.scan.Active {
 		return
 	}
-	ar.scan.Progress += dt / ar.scan.Duration
+	effectiveness := 1.0
+	if sh := ar.getPlayerShip(); sh != nil {
+		effectiveness = sh.SensorEffectiveness()
+	}
+	if effectiveness <= 0 {
+		return
+	}
+	ar.scan.Progress += dt / ar.scan.Duration * effectiveness
 	if ar.scan.Progress >= 1.0 {
 		ar.scan.Progress = 1.0
 		ar.scan.Active = false
@@ -423,6 +558,12 @@ func (ar *ActionRouter) handleTorpedoFire(action *Action) error {
 	if err != nil {
 		return err
 	}
+	if sh.GetDocked() {
+		return fmt.Errorf("cannot fire while docked")
+	}
+	if sh.MunitionsEmpty() {
+		return fmt.Errorf("no munitions (dock to resupply)")
+	}
 	if !bay.Loaded {
 		return fmt.Errorf("bay %s is empty (press LOAD)", bay.ID)
 	}
@@ -447,6 +588,7 @@ func (ar *ActionRouter) handleTorpedoFire(action *Action) error {
 	if !sh.FireWeapon(bay.ID, targetID) {
 		return fmt.Errorf("bay %s cannot fire (reloading or no ammo)", bay.ID)
 	}
+	sh.ConsumeMunitions(1)
 	ar.simulator.SpawnTorpedo(sh, target, bay.ID)
 	return nil
 }
@@ -478,6 +620,9 @@ func (ar *ActionRouter) handlePhaserFire(action *Action) error {
 	if err != nil {
 		return err
 	}
+	if sh.GetDocked() {
+		return fmt.Errorf("cannot fire while docked")
+	}
 	if !array.Enabled {
 		return fmt.Errorf("%s is offline", array.ID)
 	}
@@ -503,13 +648,14 @@ func (ar *ActionRouter) handlePhaserFire(action *Action) error {
 		return fmt.Errorf("%s cannot fire", array.ID)
 	}
 
+	damage := sh.EffectivePhaserDamage(array.ID, array.Damage)
 	facing := target.FacingFor(sh.GetPosition())
-	target.ApplyTypedDamage(array.Damage, facing, "energy")
+	target.ApplyTypedDamage(damage, facing, "energy")
 	ar.simulator.SpawnPhaserBeam(sh, target)
 	return nil
 }
 
-// setTorpedoBayFlag applies a flag change to a bay under the ship lock.
+// Applies a flag change to a bay under the ship lock.
 func (ar *ActionRouter) setTorpedoBayFlag(sh *ship.Ship, bayID string, fn func(*ship.Weapon)) error {
 	return sh.MutateWeapon(bayID, func(w *ship.Weapon) error {
 		fn(w)
@@ -850,8 +996,8 @@ func (ar *ActionRouter) setTransporter(action *Action, active, emergency bool) e
 	if err != nil {
 		return err
 	}
-	if active && !sh.BreakerOn("life_support") {
-		return fmt.Errorf("life support breaker is off")
+	if active && !sh.SubsystemOnline("life_support") {
+		return fmt.Errorf("life support is offline")
 	}
 	ar.mu.Lock()
 	defer ar.mu.Unlock()

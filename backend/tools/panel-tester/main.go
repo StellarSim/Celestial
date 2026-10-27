@@ -35,6 +35,12 @@ func main() {
 	log.Println("Commands (panel_id and action names match backend/configs/panels.yaml):")
 	log.Println("  register <panel_id>")
 	log.Println("  breaker <name>                 - toggle a power breaker (engineer_power_main)")
+	log.Println("  pwr <circuit> <0-150>          - set PWR pot percent (OVR needed past 100)")
+	log.Println("  ovr <circuit> <on|off>        - flip the OVR switch")
+	log.Println("  clnt <circuit> <0-100>        - set CLNT coolant flow percent")
+	log.Println("  restart <circuit>             - manual restart after thermal lockout")
+	log.Println("  dock|undock                   - dock at / release from a station")
+	log.Println("  load <resource> [amount]      - load cargo while docked (coolant|spare_parts|munitions|provisions)")
 	log.Println("  repair <section>               - repair forward|aft|port|starboard (engineer_damage_main)")
 	log.Println("  extinguish <section>           - extinguish fire in a section")
 	log.Println("  seal <section>                 - seal a breach in a section")
@@ -145,10 +151,68 @@ func parseCommand(line string) (*PanelMessage, error) {
 		if err != nil {
 			return nil, err
 		}
-		if !contains(breakerNames, name) {
-			return nil, fmt.Errorf("unknown breaker %q (valid: %s)", name, strings.Join(breakerNames, ", "))
-		}
 		return &PanelMessage{PanelID: "engineer_power_main", Action: "breaker_" + name}, nil
+
+	case "pwr":
+		circuit, err := requireArg("circuit", 1)
+		if err != nil {
+			return nil, err
+		}
+		level, err := requireArg("level", 2)
+		if err != nil {
+			return nil, err
+		}
+		return &PanelMessage{PanelID: "engineer_power_main", Action: "set_pwr",
+			Value: map[string]interface{}{"breaker": circuit, "level": parseFloat(level)}}, nil
+
+	case "ovr":
+		circuit, err := requireArg("circuit", 1)
+		if err != nil {
+			return nil, err
+		}
+		mode, err := requireArg("on|off", 2)
+		if err != nil {
+			return nil, err
+		}
+		return &PanelMessage{PanelID: "engineer_power_main", Action: "set_ovr",
+			Value: map[string]interface{}{"breaker": circuit, "enabled": mode == "on"}}, nil
+
+	case "clnt":
+		circuit, err := requireArg("circuit", 1)
+		if err != nil {
+			return nil, err
+		}
+		flow, err := requireArg("flow", 2)
+		if err != nil {
+			return nil, err
+		}
+		return &PanelMessage{PanelID: "engineer_power_main", Action: "set_clnt",
+			Value: map[string]interface{}{"breaker": circuit, "flow": parseFloat(flow)}}, nil
+
+	case "restart":
+		circuit, err := requireArg("circuit", 1)
+		if err != nil {
+			return nil, err
+		}
+		return &PanelMessage{PanelID: "engineer_power_main", Action: "restart_card",
+			Value: map[string]interface{}{"breaker": circuit}}, nil
+
+	case "dock":
+		return &PanelMessage{PanelID: "flight_navigation", Action: "dock"}, nil
+
+	case "undock":
+		return &PanelMessage{PanelID: "flight_navigation", Action: "release_docking"}, nil
+
+	case "load":
+		resource, err := requireArg("resource", 1)
+		if err != nil {
+			return nil, err
+		}
+		v := map[string]interface{}{"resource": resource}
+		if a := arg(2); a != "" {
+			v["amount"] = parseFloat(a)
+		}
+		return &PanelMessage{PanelID: "first_officer_main", Action: "load_coolant", Value: v}, nil
 
 	case "repair":
 		section, err := requireArg("section", 1)
@@ -376,20 +440,6 @@ func parseCommand(line string) (*PanelMessage, error) {
 	default:
 		return nil, fmt.Errorf("unknown command %q (type 'help' input above for the list)", cmd)
 	}
-}
-
-var breakerNames = []string{
-	"reactor", "engines", "shields", "weapons",
-	"sensors", "comms", "life_support", "navigation",
-}
-
-func contains(list []string, want string) bool {
-	for _, v := range list {
-		if v == want {
-			return true
-		}
-	}
-	return false
 }
 
 func parseTeamIndex(s string) (int, error) {

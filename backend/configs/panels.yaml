@@ -43,6 +43,90 @@ panels:
         system: power
         action: toggle_breaker
         value: {breaker: navigation}
+      pwr_main_engine_1:
+        system: power
+        action: set_level
+        value: {breaker: main_engine_1}
+      ovr_main_engine_1:
+        system: power
+        action: set_overclock
+        value: {breaker: main_engine_1}
+      clnt_main_engine_1:
+        system: power
+        action: set_coolant
+        value: {breaker: main_engine_1}
+      restart_main_engine_1:
+        system: power
+        action: restart
+        value: {breaker: main_engine_1}
+      pwr_phaser_1:
+        system: power
+        action: set_level
+        value: {breaker: phaser_array_1}
+      ovr_phaser_1:
+        system: power
+        action: set_overclock
+        value: {breaker: phaser_array_1}
+      clnt_phaser_1:
+        system: power
+        action: set_coolant
+        value: {breaker: phaser_array_1}
+      restart_phaser_1:
+        system: power
+        action: restart
+        value: {breaker: phaser_array_1}
+      pwr_shields_forward:
+        system: power
+        action: set_level
+        value: {breaker: shields_forward}
+      ovr_shields_forward:
+        system: power
+        action: set_overclock
+        value: {breaker: shields_forward}
+      clnt_shields_forward:
+        system: power
+        action: set_coolant
+        value: {breaker: shields_forward}
+      restart_shields_forward:
+        system: power
+        action: restart
+        value: {breaker: shields_forward}
+      pwr_sensors:
+        system: power
+        action: set_level
+        value: {breaker: sensors}
+      clnt_sensors:
+        system: power
+        action: set_coolant
+        value: {breaker: sensors}
+      restart_sensors:
+        system: power
+        action: restart
+        value: {breaker: sensors}
+      breaker_viewscreen:
+        system: power
+        action: toggle_breaker
+        value: {breaker: viewscreen}
+      breaker_rear_display:
+        system: power
+        action: toggle_breaker
+        value: {breaker: rear_display}
+      breaker_lighting_main:
+        system: power
+        action: toggle_breaker
+        value: {breaker: bridge_lighting_main}
+      set_pwr:
+        system: power
+        action: set_level
+      set_ovr:
+        system: power
+        action: set_overclock
+      set_clnt:
+        system: power
+        action: set_coolant
+      restart_card:
+        system: power
+        action: restart
 
   engineer_damage_main:
     id: engineer_damage_main
@@ -171,6 +255,9 @@ panels:
     id: flight_navigation
     role: flight
     actions:
+      dock:
+        system: docking
+        action: dock
       release_docking:
         system: docking
         action: release
@@ -397,6 +484,10 @@ panels:
     id: first_officer_main
     role: first_officer
     actions:
+      load_coolant:
+        system: cargo
+        action: load
+        value: {resource: coolant}
       deploy_team_1:
         system: crew
         action: deploy_team

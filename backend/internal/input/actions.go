@@ -10,7 +10,7 @@ import (
 	"sync"
 )
 
-// Action is a catalog entry as it arrives on the wire. `Value` carries the
+// A catalog entry as it arrives on the wire. `Value` carries the
 // target object, e.g. {"section":"forward"} or {"bay_id":2}. Handlers must read
 // the target from Value, never from System.
 type Action struct {
@@ -22,7 +22,7 @@ type Action struct {
 
 type ActionHandler func(action *Action) error
 
-// ActionRouter is the single action catalog: {role, system, action} -> handler.
+// The single action catalog: {role, system, action} -> handler.
 // WebSocket screens, ESP32 panels (via configs/panels.yaml) and Lua all route
 // through here.
 type ActionRouter struct {
@@ -75,6 +75,11 @@ func NewActionRouter(sim *simulation.Simulator) *ActionRouter {
 func (ar *ActionRouter) register() {
 	ar.handle("engineer", "power", "toggle_breaker", ar.handleToggleBreaker)
 	ar.handle("engineer", "power", "route_power", ar.handleRoutePower)
+	ar.handle("engineer", "power", "set_level", ar.handleSetPowerLevel)
+	ar.handle("engineer", "power", "set_overclock", ar.handleSetOverclock)
+	ar.handle("engineer", "power", "set_coolant", ar.handleSetCoolant)
+	ar.handle("engineer", "power", "restart", ar.handleRestartCircuit)
+	ar.handle("captain", "power", "toggle_breaker", ar.handleToggleBreaker)
 	ar.handle("engineer", "damage", "repair", ar.handleRepair)
 	ar.handle("engineer", "damage", "extinguish", ar.handleExtinguish)
 	ar.handle("engineer", "damage", "seal_breach", ar.handleSealBreach)
@@ -88,6 +93,7 @@ func (ar *ActionRouter) register() {
 	ar.handle("flight", "navigation", "clear_waypoint", ar.handleClearWaypoint)
 	ar.handle("flight", "navigation", "engage", ar.handleEngageAutopilot)
 	ar.handle("flight", "navigation", "disengage", ar.handleDisengageAutopilot)
+	ar.handle("flight", "docking", "dock", ar.handleDock)
 	ar.handle("flight", "docking", "release", ar.handleReleaseDocking)
 
 	ar.handle("weapons", "weapons", "set_target", ar.handleSetTarget)
@@ -144,6 +150,8 @@ func (ar *ActionRouter) register() {
 	ar.handle("first_officer", "crew", "recall_team", ar.handleRecallRepairTeam)
 	ar.handle("first_officer", "crew", "assign_order", ar.handleAssignOrder)
 	ar.handle("first_officer", "log", "add_entry", ar.handleAddLogEntry)
+	ar.handle("first_officer", "cargo", "load", ar.handleLoadCargo)
+	ar.handle("engineer", "cargo", "load", ar.handleLoadCargo)
 }
 
 func (ar *ActionRouter) handle(role, system, action string, fn ActionHandler) {
@@ -154,7 +162,7 @@ func catalogKey(role, system, action string) string {
 	return role + "." + system + "." + action
 }
 
-// CatalogKeys returns every registered {role, system, action} key, sorted.
+// Every registered {role, system, action} key, sorted.
 func (ar *ActionRouter) CatalogKeys() []string {
 	keys := make([]string, 0, len(ar.handlers))
 	for k := range ar.handlers {
@@ -182,7 +190,29 @@ func (ar *ActionRouter) RouteAction(action *Action) error {
 	if !ok {
 		return fmt.Errorf("unknown action: %s", key)
 	}
+	if err := ar.requireStationOnline(role, action.System, action.Action); err != nil {
+		return err
+	}
 	return handler(action)
+}
+
+// A switched-off panel does not function. The board itself and undocking
+// always work, so recovery is possible.
+func (ar *ActionRouter) requireStationOnline(role, system, verb string) error {
+	if system == "power" || (system == "docking" && verb == "release") {
+		return nil
+	}
+	if role == "" || role == "gm" {
+		return nil
+	}
+	sh := ar.getPlayerShip()
+	if sh == nil {
+		return nil
+	}
+	if !sh.StationOnline(role) {
+		return fmt.Errorf("station %s is offline (NO POWER, ask Engineering)", role)
+	}
+	return nil
 }
 
 // ---------------------------------------------------------------------------
@@ -292,7 +322,7 @@ func (ar *ActionRouter) playerShip(action *Action) (*ship.Ship, error) {
 	return sh, nil
 }
 
-// findTorpedoBay resolves a bay target from value: {"bay_id":N} or {"bay":"torpedo_bay_2"}.
+// Resolves a bay target from value: {"bay_id":N} or {"bay":"torpedo_bay_2"}.
 func findTorpedoBay(sh *ship.Ship, d map[string]interface{}) (*ship.Weapon, error) {
 	weapons := sh.WeaponsSnapshot()
 

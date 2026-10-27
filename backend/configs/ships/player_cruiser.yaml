@@ -85,18 +85,66 @@ shields:
       facing: forward
       strength: 500
       health: 100
+      power_draw: 25
     - id: aft
       facing: aft
       strength: 500
       health: 100
+      power_draw: 25
     - id: port
       facing: port
       strength: 400
       health: 100
+      power_draw: 25
     - id: starboard
       facing: starboard
       strength: 400
       health: 100
+      power_draw: 25
+
+reactor:
+  nominal_output: 600
+  overclock_cap: 1.5
+  battery_capacity: 200
+
+coolant:
+  pump_capacity: 12.0
+  reserve: 600
+  cooling_effectiveness: 6.0
+  passive_dissipation: 0.5
+
+cargo:
+  capacity: 1000
+  coolant: 600
+  spare_parts: 80
+  munitions: 80
+  provisions: 60
+
+room_circuits:
+  - id: bridge_lighting_main
+    power_draw: 15
+  - id: bridge_lighting_task
+    power_draw: 10
+  - id: viewscreen
+    power_draw: 40
+  - id: rear_display
+    power_draw: 30
+  - id: station_engineer
+    power_draw: 12
+  - id: station_flight
+    power_draw: 12
+  - id: station_weapons
+    power_draw: 12
+  - id: station_captain
+    power_draw: 12
+  - id: station_communications
+    power_draw: 12
+  - id: station_operations
+    power_draw: 12
+  - id: station_relay
+    power_draw: 12
+  - id: station_first_officer
+    power_draw: 12
 
 hull:
   sections:

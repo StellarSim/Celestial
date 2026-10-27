@@ -678,3 +678,110 @@ func TestValueCoercion(t *testing.T) {
 		t.Fatalf("String boolean should be accepted: %v", err)
 	}
 }
+
+func TestBreakerCardLevelOverclockCoolantRestart(t *testing.T) {
+	r, _, player := newTestRouter(t)
+
+	if err := route(t, r, "engineer", "power", "set_level", map[string]interface{}{
+		"breaker": "phaser_1", "level": 80.0,
+	}); err != nil {
+		t.Fatalf("set_level failed: %v", err)
+	}
+	if got := player.Power.Circuits["phaser_1"].Power; got != 0.8 {
+		t.Errorf("Expected PWR 80%%, got %.2f", got)
+	}
+
+	// The pot caps at 100% without OVR.
+	if err := route(t, r, "engineer", "power", "set_level", map[string]interface{}{
+		"breaker": "phaser_1", "level": 130.0,
+	}); err == nil {
+		t.Error("130%% without OVR should be rejected")
+	}
+	if err := route(t, r, "engineer", "power", "set_overclock", map[string]interface{}{
+		"breaker": "phaser_1", "enabled": true,
+	}); err != nil {
+		t.Fatalf("set_overclock failed: %v", err)
+	}
+	if err := route(t, r, "engineer", "power", "set_level", map[string]interface{}{
+		"breaker": "phaser_1", "level": 130.0,
+	}); err != nil {
+		t.Fatalf("130%% with OVR should succeed: %v", err)
+	}
+
+	if err := route(t, r, "engineer", "power", "set_coolant", map[string]interface{}{
+		"breaker": "phaser_1", "flow": 70.0,
+	}); err != nil {
+		t.Fatalf("set_coolant failed: %v", err)
+	}
+	if got := player.Power.Circuits["phaser_1"].Coolant; got != 0.7 {
+		t.Errorf("Expected CLNT 70%%, got %.2f", got)
+	}
+
+	if err := route(t, r, "engineer", "power", "restart", map[string]interface{}{
+		"breaker": "phaser_1",
+	}); err == nil {
+		t.Error("restart on a non-locked card should error")
+	}
+
+	if err := route(t, r, "engineer", "power", "set_level", map[string]interface{}{
+		"breaker": "nope",
+	}); err == nil {
+		t.Error("Unknown circuit should error")
+	}
+}
+
+func TestStationLockoutBlocksRoleActions(t *testing.T) {
+	r, _, player := newTestRouter(t)
+
+	if err := route(t, r, "engineer", "power", "toggle_breaker", map[string]interface{}{
+		"breaker": "station_weapons", "enabled": false,
+	}); err != nil {
+		t.Fatalf("toggle_breaker failed: %v", err)
+	}
+	if err := route(t, r, "weapons", "weapons", "set_target", map[string]interface{}{
+		"target_id": "raider",
+	}); err == nil {
+		t.Error("A station with NO POWER should lose its controls")
+	}
+	if err := route(t, r, "engineer", "power", "toggle_breaker", map[string]interface{}{
+		"breaker": "station_weapons", "enabled": true,
+	}); err != nil {
+		t.Fatalf("Recovery toggle failed: %v", err)
+	}
+	if err := route(t, r, "weapons", "weapons", "set_target", map[string]interface{}{
+		"target_id": "raider",
+	}); err != nil {
+		t.Fatalf("Restored station should work: %v", err)
+	}
+	if player.TargetID != "raider" {
+		t.Errorf("Expected target raider, got %s", player.TargetID)
+	}
+}
+
+func TestDockLoadResupply(t *testing.T) {
+	r, _, player := newTestRouter(t)
+
+	if err := route(t, r, "first_officer", "cargo", "load", map[string]interface{}{
+		"resource": "coolant", "amount": 10.0,
+	}); err == nil {
+		t.Error("Loading while undocked should fail")
+	}
+	if err := route(t, r, "flight", "docking", "dock", nil); err != nil {
+		t.Fatalf("dock failed: %v", err)
+	}
+	if !player.GetDocked() {
+		t.Error("dock should set the docked flag")
+	}
+	before := player.StoresSnapshot().Coolant
+	if err := route(t, r, "first_officer", "cargo", "load", map[string]interface{}{
+		"resource": "coolant", "amount": 10.0,
+	}); err != nil {
+		t.Fatalf("load while docked failed: %v", err)
+	}
+	if player.StoresSnapshot().Coolant <= before {
+		t.Error("Loading should grow the shared pool")
+	}
+	if err := route(t, r, "flight", "docking", "release", nil); err != nil {
+		t.Fatalf("release failed: %v", err)
+	}
+}

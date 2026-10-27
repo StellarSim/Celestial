@@ -92,6 +92,12 @@ func _update_power_display(ship: GameState.ShipState) -> void:
 	consumption_value.text = "%.0f MW" % consumption
 	available_value.text = "%.0f MW" % available
 
+	# Appended to existing labels: no scene change.
+	if ship.power_brownout < 1.0:
+		consumption_value.text += " (BROWNOUT %d%%)" % int(ship.power_brownout * 100.0)
+	if ship.coolant_reserve < 150.0:
+		generation_value.text += " (COOLANT %.0f)" % ship.coolant_reserve
+
 	# Color code available power
 	var power_ratio: float = available / generation if generation > 0 else 0.0
 	available_value.add_theme_color_override("font_color", Colors.get_power_color(power_ratio))
@@ -108,8 +114,12 @@ func _update_breakers(ship: GameState.ShipState) -> void:
 		toggle.set_pressed_no_signal(is_on)
 		
 		if is_on:
-			status.text = "ONLINE"
-			status.add_theme_color_override("font_color", Colors.STATUS_ONLINE)
+			if _group_locked_out(ship, breaker_name):
+				status.text = "HOT"
+				status.add_theme_color_override("font_color", Colors.STATUS_OFFLINE)
+			else:
+				status.text = "ONLINE"
+				status.add_theme_color_override("font_color", Colors.STATUS_ONLINE)
 		else:
 			status.text = "OFFLINE"
 			status.add_theme_color_override("font_color", Colors.STATUS_OFFLINE)
@@ -203,6 +213,25 @@ func _on_breaker_toggled(enabled: bool, breaker_name: String) -> void:
 		"breaker": breaker_name,
 		"enabled": enabled
 	})
+
+
+# HOT means a card in the group is thermally locked out.
+func _group_locked_out(ship: GameState.ShipState, group: String) -> bool:
+	if ship.power_circuits.is_empty():
+		return false
+	for id in ship.power_circuits:
+		var circuit: Dictionary = ship.power_circuits[id]
+		if not bool(circuit.get("locked_out", false)):
+			continue
+		if group == "engines" and (id == "engines" or id.begins_with("main_") or id.begins_with("maneuvering")):
+			return true
+		if group == "weapons" and (id == "weapons" or id.begins_with("phaser") or id.begins_with("torpedo_bay") or id.begins_with("heavy_phaser")):
+			return true
+		if group == "shields" and (id == "shields" or id.begins_with("shields_")):
+			return true
+		if id == group:
+			return true
+	return false
 
 
 func _on_repair_pressed() -> void:

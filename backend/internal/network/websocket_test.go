@@ -201,6 +201,33 @@ func TestRegisterSendsStateUpdate(t *testing.T) {
 		}
 	}
 
+	// Breaker cards: per-device circuits plus the thermal loop and stores.
+	for _, key := range []string{
+		"power_circuits", "power_brownout", "power_nominal",
+		"battery_charge", "battery_capacity", "reactor_health",
+		"coolant_reserve", "coolant_pump_capacity", "stores",
+	} {
+		if _, ok := ship[key]; !ok {
+			t.Errorf("ship state missing key %q", key)
+		}
+	}
+	circuits, ok := ship["power_circuits"].(map[string]interface{})
+	if !ok || len(circuits) == 0 {
+		t.Fatal("power_circuits must be a non-empty object")
+	}
+	phasers, ok := circuits["phaser_1"].(map[string]interface{})
+	if !ok {
+		t.Fatal("power_circuits must carry per-device cards")
+	}
+	for _, key := range []string{
+		"enabled", "kind", "tier", "power_level", "overclock",
+		"coolant_flow", "temperature", "locked_out", "load", "derate", "base_draw",
+	} {
+		if _, ok := phasers[key]; !ok {
+			t.Errorf("circuit state missing key %q", key)
+		}
+	}
+
 	sections := ship["damage_sections"].(map[string]interface{})
 	for _, name := range []string{"forward", "aft", "port", "starboard"} {
 		if _, ok := sections[name]; !ok {

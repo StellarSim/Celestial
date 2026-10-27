@@ -71,3 +71,36 @@ func TestLoadShippedShipClasses(t *testing.T) {
 		t.Error("expected at least one ship class")
 	}
 }
+
+// Full simultaneous load exceeds nominal output: at combat power the
+// Engineer sheds something. The numbers live in the ship class.
+func TestPlayerCruiserScarcity(t *testing.T) {
+	classes, err := LoadShipClasses(filepath.Join(configsDir(t), "ships"))
+	if err != nil {
+		t.Fatalf("LoadShipClasses: %v", err)
+	}
+	class, ok := classes["player_cruiser"]
+	if !ok {
+		t.Fatal("expected player_cruiser class")
+	}
+	total := 0.0
+	for _, e := range class.Engines {
+		total += e.PowerDraw
+	}
+	for _, w := range class.Weapons {
+		total += w.PowerDraw
+	}
+	total += class.Shields.PowerDraw
+	for _, s := range class.Subsystems {
+		total += s.PowerDraw
+	}
+	for _, r := range class.RoomCircuits {
+		total += r.PowerDraw
+	}
+	if total <= class.Reactor.NominalOutput {
+		t.Errorf("full load %.0f should exceed nominal %.0f", total, class.Reactor.NominalOutput)
+	}
+	if class.Reactor.OverclockCap != 1.5 {
+		t.Errorf("expected overclock cap 1.5, got %.2f", class.Reactor.OverclockCap)
+	}
+}

@@ -90,7 +90,7 @@ func (ws *WebSocketServer) registerRoutes(mux *http.ServeMux) {
 	}
 }
 
-// ActionRouter exposes the shared catalog so the sim tick can advance
+// The shared catalog, so the sim tick can advance
 // server-owned timers (scan progress, self destruct, repair teams).
 func (ws *WebSocketServer) ActionRouter() *input.ActionRouter {
 	return ws.actionRouter
@@ -550,7 +550,7 @@ func (ws *WebSocketServer) handleModifyShip(raw map[string]interface{}) error {
 	return modifyShipHull(sh, system, section, amount)
 }
 
-// modifyShipHull applies GM hull damage/heal through the locked Ship mutators.
+// GM hull damage/heal through the locked Ship mutators.
 // Negative amounts damage, positive amounts repair. Both go through TakeDamage
 // and RepairSection so no raw hull pointers escape the ship lock.
 func modifyShipHull(sh *ship.Ship, system, section string, amount float64) error {
@@ -884,7 +884,7 @@ func (ws *WebSocketServer) buildStateMessage() map[string]interface{} {
 	return msg
 }
 
-// stationState carries ship-agnostic values the server owns and every client
+// Ship-agnostic values the server owns and every client
 // renders. Values the client used to fake locally (scan progress, self destruct
 // countdown, shield echo) are computed here.
 type stationState struct {
@@ -1000,7 +1000,7 @@ func (ws *WebSocketServer) buildShipData(sh *ship.Ship, globalAlert string, st s
 				"facing": map[string]float64{"x": 0, "y": 0, "z": 1},
 				"health": w.Health, "cooldown": w.Cooldown, "power_level": 100.0,
 				"enabled": w.Enabled,
-				"range": w.Range, "cooldown_time": w.CooldownTime,
+				"range":   w.Range, "cooldown_time": w.CooldownTime,
 			})
 		}
 	}
@@ -1058,6 +1058,18 @@ func (ws *WebSocketServer) buildShipData(sh *ship.Ship, globalAlert string, st s
 		}
 	}
 
+	powerCircuits := map[string]interface{}{}
+	for id, c := range sh.PowerCircuits() {
+		powerCircuits[id] = map[string]interface{}{
+			"enabled": c.Enabled, "kind": c.Kind, "tier": c.Tier,
+			"power_level": c.Power * 100.0, "overclock": c.Overclock,
+			"coolant_flow": c.Coolant * 100.0, "temperature": c.Temp,
+			"locked_out": c.LockedOut, "load": c.Load,
+			"derate": c.Alloc, "base_draw": c.BaseDraw, "is_room": c.IsRoom,
+		}
+	}
+	stores := sh.StoresSnapshot()
+
 	return map[string]interface{}{
 		"id": sh.ID, "name": sh.Name, "faction": faction, "is_player": sh.IsPlayer,
 		"class":          sh.ClassID,
@@ -1070,7 +1082,20 @@ func (ws *WebSocketServer) buildShipData(sh *ship.Ship, globalAlert string, st s
 		"shield_frequency": st.shieldFrequency,
 		"power_available":  powerAvail, "power_total": powerTotal,
 		"power_generation": powerGen, "power_consumption": powerUse,
-		"power_breakers":  breakers,
+		"power_breakers":        breakers,
+		"power_circuits":        powerCircuits,
+		"power_brownout":        sh.Brownout(),
+		"power_nominal":         sh.Power.NominalOutput,
+		"battery_charge":        sh.Power.BatteryCharge,
+		"battery_capacity":      sh.Power.BatteryCapacity,
+		"reactor_health":        sh.Power.ReactorHealth,
+		"coolant_reserve":       stores.Coolant,
+		"coolant_pump_capacity": sh.Power.CoolantPumpCapacity,
+		"stores": map[string]interface{}{
+			"capacity": stores.Capacity, "coolant": stores.Coolant,
+			"spare_parts": stores.SpareParts, "munitions": stores.Munitions,
+			"provisions": stores.Provisions,
+		},
 		"engines":         engines,
 		"weapons":         map[string]interface{}{"torpedo_bays": torpedoBays, "phaser_arrays": phaserArrays},
 		"damage_sections": damageSections,

@@ -30,18 +30,22 @@ func LoadConfig(path string) (*ServerConfig, error) {
 }
 
 type ShipClass struct {
-	ID           string            `yaml:"id"`
-	Name         string            `yaml:"name"`
-	Mass         float64           `yaml:"mass"`
-	MaxSpeed     float64           `yaml:"max_speed"`
-	Acceleration float64           `yaml:"acceleration"`
-	TurnRate     float64           `yaml:"turn_rate"`
-	Engines      []EngineConfig    `yaml:"engines"`
-	Weapons      []WeaponConfig    `yaml:"weapons"`
-	Shields      ShieldConfig      `yaml:"shields"`
-	Hull         HullConfig        `yaml:"hull"`
-	Subsystems   []SubsystemConfig `yaml:"subsystems"`
-	LaunchBays   []LaunchBayConfig `yaml:"launch_bays"`
+	ID           string              `yaml:"id"`
+	Name         string              `yaml:"name"`
+	Mass         float64             `yaml:"mass"`
+	MaxSpeed     float64             `yaml:"max_speed"`
+	Acceleration float64             `yaml:"acceleration"`
+	TurnRate     float64             `yaml:"turn_rate"`
+	Engines      []EngineConfig      `yaml:"engines"`
+	Weapons      []WeaponConfig      `yaml:"weapons"`
+	Shields      ShieldConfig        `yaml:"shields"`
+	Hull         HullConfig          `yaml:"hull"`
+	Subsystems   []SubsystemConfig   `yaml:"subsystems"`
+	LaunchBays   []LaunchBayConfig   `yaml:"launch_bays"`
+	Reactor      ReactorConfig       `yaml:"reactor"`
+	Coolant      CoolantConfig       `yaml:"coolant"`
+	Cargo        StoresConfig        `yaml:"cargo"`
+	RoomCircuits []RoomCircuitConfig `yaml:"room_circuits"`
 }
 
 type EngineConfig struct {
@@ -70,10 +74,40 @@ type ShieldConfig struct {
 }
 
 type EmitterConfig struct {
-	ID       string  `yaml:"id"`
-	Facing   string  `yaml:"facing"`
-	Strength float64 `yaml:"strength"`
-	Health   float64 `yaml:"health"`
+	ID        string  `yaml:"id"`
+	Facing    string  `yaml:"facing"`
+	Strength  float64 `yaml:"strength"`
+	Health    float64 `yaml:"health"`
+	PowerDraw float64 `yaml:"power_draw"`
+}
+
+// Output at 100% PWR; OVR unlocks the pot to OverclockCap.
+type ReactorConfig struct {
+	NominalOutput   float64 `yaml:"nominal_output"`
+	OverclockCap    float64 `yaml:"overclock_cap"`
+	BatteryCapacity float64 `yaml:"battery_capacity"`
+}
+
+// PumpCapacity caps total CLNT flow; Reserve is the finite supply.
+type CoolantConfig struct {
+	PumpCapacity         float64 `yaml:"pump_capacity"`
+	Reserve              float64 `yaml:"reserve"`
+	CoolingEffectiveness float64 `yaml:"cooling_effectiveness"`
+	PassiveDissipation   float64 `yaml:"passive_dissipation"`
+}
+
+// Every resource competes for Capacity.
+type StoresConfig struct {
+	Capacity   float64 `yaml:"capacity"`
+	Coolant    float64 `yaml:"coolant"`
+	SpareParts float64 `yaml:"spare_parts"`
+	Munitions  float64 `yaml:"munitions"`
+	Provisions float64 `yaml:"provisions"`
+}
+
+type RoomCircuitConfig struct {
+	ID        string  `yaml:"id"`
+	PowerDraw float64 `yaml:"power_draw"`
 }
 
 type HullConfig struct {
@@ -240,7 +274,7 @@ type PanelConfig struct {
 	Actions map[string]ActionDef `yaml:"actions"`
 }
 
-// ActionDef maps a panel-local input name onto the shared action catalog.
+// Maps a panel-local input name onto the shared action catalog.
 // Value supplies any static parts of the target (for example the breaker name).
 type ActionDef struct {
 	System string                 `yaml:"system"`

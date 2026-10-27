@@ -253,6 +253,14 @@ class ShipState:
 	var power_total: float = 1000.0
 	var power_generation: float = 0.0
 	var power_consumption: float = 0.0
+	var power_brownout: float = 1.0
+	var power_nominal: float = 600.0
+	var battery_charge: float = 0.0
+	var battery_capacity: float = 1.0
+	var reactor_health: float = 100.0
+	var coolant_reserve: float = 0.0
+	var coolant_pump_capacity: float = 1.0
+	var stores: Dictionary = {}
 	
 	var engines: EngineState
 	var engines_list: Array = []
@@ -275,6 +283,8 @@ class ShipState:
 		"life_support": true,
 		"navigation": true
 	}
+
+	var power_circuits: Dictionary = {}
 	
 	var damage_sections: Dictionary = {}
 	var life_support: LifeSupportState
@@ -335,6 +345,14 @@ class ShipState:
 		if data.has("power_total"): power_total = data.power_total
 		if data.has("power_generation"): power_generation = data.power_generation
 		if data.has("power_consumption"): power_consumption = data.power_consumption
+		if data.has("power_brownout"): power_brownout = data.power_brownout
+		if data.has("power_nominal"): power_nominal = data.power_nominal
+		if data.has("battery_charge"): battery_charge = data.battery_charge
+		if data.has("battery_capacity"): battery_capacity = data.battery_capacity
+		if data.has("reactor_health"): reactor_health = data.reactor_health
+		if data.has("coolant_reserve"): coolant_reserve = data.coolant_reserve
+		if data.has("coolant_pump_capacity"): coolant_pump_capacity = data.coolant_pump_capacity
+		if data.has("stores"): stores = (data.stores as Dictionary).duplicate()
 		
 		if data.has("engines"):
 			var eng_data = data.engines
@@ -352,6 +370,7 @@ class ShipState:
 		
 		if data.has("shield_facings"): shield_facings = data.shield_facings.duplicate()
 		if data.has("power_breakers"): power_breakers = data.power_breakers.duplicate()
+		if data.has("power_circuits"): power_circuits = (data.power_circuits as Dictionary).duplicate()
 		
 		if data.has("damage_sections"):
 			damage_sections.clear()

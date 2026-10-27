@@ -76,6 +76,7 @@ type Ship struct {
 	LaunchBays  map[string]*LaunchBay
 	Power       *PowerSystem
 	LifeSupport *LifeSupportSystem
+	Stores      *Stores
 
 	Crew map[string]*CrewMember
 
@@ -177,6 +178,17 @@ type PowerSystem struct {
 	Generation      float64
 	Consumption     float64
 	Breakers        map[string]*Breaker
+	// Breaker cards and thermal loop.
+	NominalOutput        float64
+	OverclockCap         float64
+	BatteryCapacity      float64
+	BatteryCharge        float64
+	Brownout             float64
+	ReactorHealth        float64
+	CoolantPumpCapacity  float64
+	CoolingEffectiveness float64
+	PassiveDissipation   float64
+	Circuits             map[string]*Circuit
 }
 
 type Breaker struct {
@@ -320,16 +332,71 @@ func NewShip(id, classID, name string, class *config.ShipClass, isPlayer bool) *
 		}
 	}
 
-	// Power: reactor generates; each canonical breaker starts closed (on).
+	// Power: reactor generates; each canonical breaker starts closed (on),
+	// plus per-device circuits.
+	nominal := class.Reactor.NominalOutput
+	if nominal <= 0 {
+		nominal = 600
+	}
+	cap := class.Reactor.OverclockCap
+	if cap < 1.0 {
+		cap = OverclockCapDefault
+	}
+	batteryCap := class.Reactor.BatteryCapacity
+	if batteryCap <= 0 {
+		batteryCap = 200
+	}
+	pumpCap := class.Coolant.PumpCapacity
+	if pumpCap <= 0 {
+		pumpCap = 12.0
+	}
+	coolEff := class.Coolant.CoolingEffectiveness
+	if coolEff <= 0 {
+		coolEff = 6.0
+	}
+	passive := class.Coolant.PassiveDissipation
+	if passive <= 0 {
+		passive = 0.5
+	}
 	sh.Power = &PowerSystem{
-		MaxCapacity:     10000,
-		CurrentCapacity: 10000,
-		Generation:      1000,
-		Consumption:     0,
-		Breakers:        make(map[string]*Breaker),
+		MaxCapacity:          10000,
+		CurrentCapacity:      10000,
+		Generation:           nominal,
+		Consumption:          0,
+		Breakers:             make(map[string]*Breaker),
+		NominalOutput:        nominal,
+		OverclockCap:         cap,
+		BatteryCapacity:      batteryCap,
+		BatteryCharge:        batteryCap,
+		Brownout:             1.0,
+		ReactorHealth:        100,
+		CoolantPumpCapacity:  pumpCap,
+		CoolingEffectiveness: coolEff,
+		PassiveDissipation:   passive,
+		Circuits:             make(map[string]*Circuit),
 	}
 	for _, b := range BreakerNames {
 		sh.Power.Breakers[b] = &Breaker{ID: b, System: b, Enabled: true}
+	}
+	sh.addDeviceCircuits(class)
+
+	storesCap := class.Cargo.Capacity
+	if storesCap <= 0 {
+		storesCap = 1000
+	}
+	coolant := class.Cargo.Coolant
+	if coolant <= 0 {
+		coolant = class.Coolant.Reserve
+	}
+	if coolant <= 0 {
+		coolant = 600
+	}
+	sh.Stores = &Stores{
+		Capacity:   storesCap,
+		Coolant:    coolant,
+		SpareParts: withDefault(class.Cargo.SpareParts, 100),
+		Munitions:  withDefault(class.Cargo.Munitions, 100),
+		Provisions: withDefault(class.Cargo.Provisions, 100),
 	}
 
 	sh.LifeSupport = &LifeSupportSystem{Compartments: make(map[string]*Compartment)}
@@ -353,6 +420,83 @@ func NewShip(id, classID, name string, class *config.ShipClass, isPlayer bool) *
 	return sh
 }
 
+// Masters carry no draw; the per-device circuits do.
+func (s *Ship) addDeviceCircuits(class *config.ShipClass) {
+	add := func(id string, draw float64) {
+		if _, ok := s.Power.Circuits[id]; ok {
+			return
+		}
+		kind := CircuitCard
+		if isRoomCircuitID(id) {
+			kind = CircuitRocker
+		}
+		power := 1.0
+		coolant := 0.5
+		if kind == CircuitRocker {
+			coolant = 0
+		}
+		s.Power.Circuits[id] = &Circuit{
+			ID: id, Kind: kind, Tier: circuitTier(id),
+			Enabled: true, Power: power, Coolant: coolant, Alloc: 1,
+			BaseDraw: draw, BaseHeat: baseHeatFor(draw),
+			IsRoom: isRoomCircuitID(id),
+		}
+		if br, ok := s.Power.Breakers[id]; ok {
+			br.Enabled = true
+		} else if isRoomCircuitID(id) || len(s.Power.Breakers) < 64 {
+			s.Power.Breakers[id] = &Breaker{ID: id, System: id, Enabled: true}
+		}
+	}
+
+	for _, engCfg := range class.Engines {
+		add(engCfg.ID, engCfg.PowerDraw)
+	}
+	for _, wpnCfg := range class.Weapons {
+		add(wpnCfg.ID, wpnCfg.PowerDraw)
+	}
+	emitterShare := 0.0
+	if len(class.Shields.Emitters) > 0 {
+		if class.Shields.PowerDraw > 0 {
+			emitterShare = class.Shields.PowerDraw / float64(len(class.Shields.Emitters))
+		}
+	}
+	for _, emCfg := range class.Shields.Emitters {
+		draw := emCfg.PowerDraw
+		if draw <= 0 {
+			draw = emitterShare
+		}
+		add("shields_"+emCfg.ID, draw)
+	}
+	for _, subCfg := range class.Subsystems {
+		add(subCfg.ID, subCfg.PowerDraw)
+	}
+	add("reactor", 0)
+	add("power_auxiliary", 20)
+	roomDefaults := map[string]float64{
+		"bridge_lighting_main": 15, "bridge_lighting_task": 10,
+		"viewscreen": 40, "rear_display": 30,
+		"station_engineer": 12, "station_flight": 12,
+		"station_weapons": 12, "station_captain": 12,
+		"station_communications": 12, "station_operations": 12,
+		"station_relay": 12, "station_first_officer": 12,
+	}
+	if len(class.RoomCircuits) == 0 {
+		for id, draw := range roomDefaults {
+			add(id, draw)
+		}
+	} else {
+		for _, rc := range class.RoomCircuits {
+			add(rc.ID, rc.PowerDraw)
+		}
+	}
+	for _, m := range []string{"engines", "shields", "weapons"} {
+		if c, ok := s.Power.Circuits[m]; ok {
+			c.BaseDraw = 0
+			c.BaseHeat = 0
+		}
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Frame update
 // ---------------------------------------------------------------------------
@@ -370,13 +514,26 @@ func (s *Ship) Update(dt float64) {
 }
 
 func (s *Ship) updatePhysics(dt float64) {
-	// Total main-engine thrust available, scaled by health.
+	// Docked ships hold position.
+	if s.Docked {
+		s.Velocity.X *= math.Exp(-2.0 * dt)
+		s.Velocity.Y *= math.Exp(-2.0 * dt)
+		s.Velocity.Z *= math.Exp(-2.0 * dt)
+		s.Position.X += s.Velocity.X * dt
+		s.Position.Y += s.Velocity.Y * dt
+		s.Position.Z += s.Velocity.Z * dt
+		return
+	}
 	mainThrust := 0.0
 	enginesOnline := s.breakerOn("engines")
 	if enginesOnline {
-		for _, engine := range s.Engines {
+		for id, engine := range s.Engines {
 			if engine.Type == "main" && engine.Enabled && engine.Health > 0 {
-				mainThrust += engine.Thrust * (engine.Health / engine.MaxHealth)
+				if s.circuitLockedOut(id) || !s.breakerOn(id) {
+					continue
+				}
+				derate := s.circuitDerateLocked(id)
+				mainThrust += engine.Thrust * (engine.Health / engine.MaxHealth) * derate
 			}
 		}
 	}
@@ -415,7 +572,13 @@ func (s *Ship) updatePhysics(dt float64) {
 	}
 	thrustFraction := 1.0
 	if maxThrust > 0 {
-		thrustFraction = clampf(mainThrust/maxThrust, 0.0, 1.0)
+		thrustFraction = mainThrust / maxThrust
+		if thrustFraction < 0 {
+			thrustFraction = 0
+		}
+		if thrustFraction > s.Power.OverclockCap {
+			thrustFraction = s.Power.OverclockCap
+		}
 	}
 
 	magnitude := s.Acceleration * thrustFraction * s.Throttle
@@ -452,8 +615,9 @@ func (s *Ship) updatePhysics(dt float64) {
 	// ship keeps spinning a little after the stick centres and winds up
 	// gradually when the stick deflects, which is what gives the hull its
 	// rotational inertia. Spinning up and spinning down share a limit so the
-	// helm feels symmetric.
+	// helm feels symmetric. Maneuvering circuits scale the helm.
 	cmd := s.commandedAngularVelocityLocked()
+	cmd = s.scaleTurnLocked(cmd)
 	deltaV := Vector3{
 		X: cmd.X - s.AngularVelocity.X,
 		Y: cmd.Y - s.AngularVelocity.Y,
@@ -485,49 +649,93 @@ func (s *Ship) updatePhysics(dt float64) {
 }
 
 func (s *Ship) updatePower(dt float64) {
-	consumption := 0.0
-	engineLoad := 0.0
-	weaponLoad := 0.0
-	shieldLoad := 0.0
 	for _, br := range s.Power.Breakers {
 		br.Load = 0
 	}
-	if s.breakerOn("engines") {
-		for _, engine := range s.Engines {
-			if engine.Enabled {
-				consumption += engine.PowerDraw
-				engineLoad += engine.PowerDraw
-			}
+
+	// Enemies have no power model: size the bus to the load.
+	if !s.IsPlayer {
+		s.updatePowerSimple(dt)
+		return
+	}
+	reactorLevel := s.circuitLevelLocked("reactor")
+	supply := s.Power.NominalOutput * reactorLevel * (s.Power.ReactorHealth / 100.0)
+	if !s.breakerOn("reactor") || s.circuitLockedOut("reactor") {
+		supply = 0
+	}
+
+	// Engine draw scales with throttle and turn demand.
+	throttleMag := math.Abs(s.Throttle)
+	turnMag := math.Sqrt(s.TurnCommand.X*s.TurnCommand.X + s.TurnCommand.Y*s.TurnCommand.Y + s.TurnCommand.Z*s.TurnCommand.Z)
+	if turnMag > 1 {
+		turnMag = 1
+	}
+	demands := make(map[string]float64, len(s.Power.Circuits))
+	consumption := 0.0
+	for id, c := range s.Power.Circuits {
+		if !c.Enabled || c.LockedOut {
+			continue
+		}
+		if c.BaseDraw <= 0 {
+			continue
+		}
+		if !s.breakerOn(id) {
+			continue
+		}
+		if !s.groupMastersOnLocked(id) {
+			continue
+		}
+		level := c.Power
+		draw := c.BaseDraw * level
+		if isMainEngineLocked(s, id) {
+			draw = c.BaseDraw * level * (0.25 + 0.75*throttleMag)
+		} else if isManeuverEngineLocked(s, id) {
+			draw = c.BaseDraw * level * (0.3 + 0.7*turnMag)
+		}
+		demands[id] = draw
+		consumption += draw
+		c.Load = draw
+		if br, ok := s.Power.Breakers[id]; ok {
+			br.Load = draw
 		}
 	}
-	if s.breakerOn("weapons") {
-		for _, weapon := range s.Weapons {
-			if weapon.Enabled {
-				consumption += weapon.PowerDraw
-				weaponLoad += weapon.PowerDraw
-			}
+
+	// The battery covers transient deficits first.
+	net := supply - consumption
+	s.Power.BatteryCharge += net * dt
+	if s.Power.BatteryCharge > s.Power.BatteryCapacity {
+		s.Power.BatteryCharge = s.Power.BatteryCapacity
+	}
+	if s.Power.BatteryCharge < 0 {
+		s.Power.BatteryCharge = 0
+	}
+
+	brownout := 1.0
+	if consumption > 0 {
+		if net >= 0 || s.Power.BatteryCharge > 0 {
+			brownout = 1.0
+		} else {
+			brownout = clampf(supply/consumption, 0.0, 1.0)
 		}
 	}
-	if s.breakerOn("shields") && s.Shields.Enabled {
-		consumption += s.Shields.PowerDraw
-		shieldLoad += s.Shields.PowerDraw
+	if supply <= 0 && s.Power.BatteryCharge <= 0 && consumption > 0 {
+		brownout = 0
 	}
-	for _, subsystem := range s.Subsystems {
-		if subsystem.Enabled && s.breakerOn(subsystem.ID) {
-			consumption += subsystem.PowerDraw
-			if br, ok := s.Power.Breakers[subsystem.ID]; ok {
-				br.Load = subsystem.PowerDraw
-			}
+	s.Power.Brownout = brownout
+	if brownout >= 1.0 {
+		for _, c := range s.Power.Circuits {
+			c.Alloc = 1
 		}
+	} else {
+		s.allocateBrownoutLocked(demands, supply)
 	}
 
 	s.Power.Consumption = consumption
-
-	// Reactor breaker off means zero generation. Integrate exactly once.
-	gen := s.Power.Generation
+	gen := supply
 	if !s.breakerOn("reactor") {
 		gen = 0
 	}
+	s.Power.Generation = gen
 	s.Power.CurrentCapacity += (gen - consumption) * dt
 	if s.Power.CurrentCapacity > s.Power.MaxCapacity {
 		s.Power.CurrentCapacity = s.Power.MaxCapacity
@@ -536,12 +744,49 @@ func (s *Ship) updatePower(dt float64) {
 		s.Power.CurrentCapacity = 0
 	}
 
+	s.updateThermalLocked(dt)
+
+	// Sustained overload damages the reactor. It cools passively back
+	// inside budget.
+	if rc := s.Power.Circuits["reactor"]; rc != nil {
+		if consumption > supply {
+			overload := 2.0
+			if supply > 0 {
+				overload = consumption / supply
+			}
+			rc.Temp += (overload - 1.0) * 8.0 * dt
+			if rc.Temp >= ThermalShutdownTemp {
+				rc.Temp = ThermalShutdownTemp
+				s.Power.ReactorHealth -= 5.0 * dt
+				if s.Power.ReactorHealth < 20 {
+					s.Power.ReactorHealth = 20
+				}
+			}
+		} else if rc.Temp > 0 {
+			rc.Temp -= s.Power.PassiveDissipation * 4.0 * dt
+			if rc.Temp < 0 {
+				rc.Temp = 0
+			}
+		}
+	}
+
 	// Per-breaker load readout for panels.
 	if br, ok := s.Power.Breakers["reactor"]; ok {
 		if s.breakerOn("reactor") {
 			br.Load = gen
 		} else {
 			br.Load = 0
+		}
+	}
+	engineLoad, weaponLoad, shieldLoad := 0.0, 0.0, 0.0
+	for id, load := range demands {
+		switch {
+		case isMainEngineLocked(s, id) || isManeuverEngineLocked(s, id):
+			engineLoad += load
+		case isWeaponCircuitLocked(s, id):
+			weaponLoad += load
+		case isShieldCircuitLocked(id):
+			shieldLoad += load
 		}
 	}
 	if br, ok := s.Power.Breakers["engines"]; ok {
@@ -553,15 +798,26 @@ func (s *Ship) updatePower(dt float64) {
 	if br, ok := s.Power.Breakers["shields"]; ok {
 		br.Load = shieldLoad
 	}
+	for _, subsystem := range s.Subsystems {
+		if load, ok := demands[subsystem.ID]; ok {
+			if br, ok := s.Power.Breakers[subsystem.ID]; ok {
+				br.Load = load
+			}
+		}
+	}
 }
 
 func (s *Ship) updateShields(dt float64) {
 	if !s.Shields.Enabled || !s.breakerOn("shields") {
 		return
 	}
-	for _, emitter := range s.Shields.Emitters {
+	for id, emitter := range s.Shields.Emitters {
+		circuit := "shields_" + id
+		if s.circuitLockedOut(circuit) || !s.breakerOn(circuit) {
+			continue
+		}
 		if emitter.Health > 0 && emitter.Strength < emitter.MaxStrength {
-			emitter.Strength += s.Shields.RechargeRate * dt
+			emitter.Strength += s.Shields.RechargeRate * s.circuitDerateLocked(circuit) * dt
 			if emitter.Strength > emitter.MaxStrength {
 				emitter.Strength = emitter.MaxStrength
 			}
@@ -627,9 +883,10 @@ func (s *Ship) updateDamage(dt float64) {
 }
 
 func (s *Ship) updateLifeSupport(dt float64) {
-	if !s.breakerOn("life_support") {
+	if !s.breakerOn("life_support") || s.circuitLockedOut("life_support") {
 		return
 	}
+	recovery := s.circuitDerateLocked("life_support")
 	for _, comp := range s.LifeSupport.Compartments {
 		if comp.Breached {
 			comp.Pressure -= 10.0 * dt
@@ -640,10 +897,21 @@ func (s *Ship) updateLifeSupport(dt float64) {
 			if comp.Oxygen < 0 {
 				comp.Oxygen = 0
 			}
+		} else {
+			comp.Pressure += (101.3 - comp.Pressure) * 0.05 * recovery * dt
+			comp.Oxygen += (21.0 - comp.Oxygen) * 0.05 * recovery * dt
 		}
 		if comp.OnFire {
 			comp.Oxygen -= 0.5 * dt
 			comp.Temperature += 10.0 * dt
+		} else if comp.Temperature > 20.0 {
+			comp.Temperature -= (comp.Temperature - 20.0) * 0.05 * recovery * dt
+		}
+	}
+	if s.Stores != nil && s.Stores.Provisions > 0 {
+		s.Stores.Provisions -= 0.02 * dt
+		if s.Stores.Provisions < 0 {
+			s.Stores.Provisions = 0
 		}
 	}
 }
@@ -665,28 +933,25 @@ func (s *Ship) upLocked() Vector3 {
 	return rotateVectorByQuaternion(Vector3{X: 0, Y: 1, Z: 0}, s.Rotation)
 }
 
-// Forward returns the ship's world-space forward vector.
 func (s *Ship) Forward() Vector3 {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.forwardLocked()
 }
 
-// GetPosition returns a copy of the ship's position.
 func (s *Ship) GetPosition() Vector3 {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.Position
 }
 
-// GetVelocity returns a copy of the ship's velocity.
 func (s *Ship) GetVelocity() Vector3 {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.Velocity
 }
 
-// WeaponsSnapshot returns copies of weapon state for safe external reads.
+// Copies of weapon state for safe external reads.
 func (s *Ship) WeaponsSnapshot() map[string]Weapon {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -697,7 +962,7 @@ func (s *Ship) WeaponsSnapshot() map[string]Weapon {
 	return out
 }
 
-// HullSnapshot returns copies of hull section state for safe external reads.
+// Copies of hull section state for safe external reads.
 func (s *Ship) HullSnapshot() map[string]HullSection {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -708,7 +973,7 @@ func (s *Ship) HullSnapshot() map[string]HullSection {
 	return out
 }
 
-// ShieldsSnapshot returns copies of shield emitter state for safe external reads.
+// Copies of shield emitter state for safe external reads.
 func (s *Ship) ShieldsSnapshot() map[string]ShieldEmitter {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -719,7 +984,6 @@ func (s *Ship) ShieldsSnapshot() map[string]ShieldEmitter {
 	return out
 }
 
-// Right returns the ship's world-space right vector.
 func (s *Ship) Right() Vector3 {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -733,7 +997,7 @@ func (s *Ship) Up() Vector3 {
 	return s.upLocked()
 }
 
-// FacingFor returns which damage section a world-space point falls into relative
+// Returns which damage section a world-space point falls into relative
 // to the ship's orientation: forward, aft, port, or starboard.
 func (s *Ship) FacingFor(point Vector3) string {
 	s.mu.RLock()
@@ -799,7 +1063,7 @@ func (s *Ship) SetThrottle(t float64) {
 	s.Throttle = clampf(t, -1.0, 1.0)
 }
 
-// SetLocalRotationRate commands a turn rate about the ship's own pitch, yaw
+// Commands a turn rate about the ship's own pitch, yaw
 // and roll axes. Each argument is a demand in the range
 // -maxTurnDemand..maxTurnDemand, scaled by the class TurnRate, and the call
 // overwrites the previous command rather than adding to it, so the turn rate
@@ -817,7 +1081,7 @@ func (s *Ship) SetLocalRotationRate(pitch, yaw, roll float64) {
 	}
 }
 
-// commandedAngularVelocityLocked resolves TurnCommand into a world space
+// Resolves TurnCommand into a world space
 // angular velocity from the ship's current basis.
 func (s *Ship) commandedAngularVelocityLocked() Vector3 {
 	p := s.TurnCommand.X * s.TurnRate
@@ -846,23 +1110,167 @@ func (s *Ship) SetBreaker(name string, enabled bool) {
 	defer s.mu.Unlock()
 	if br, ok := s.Power.Breakers[name]; ok {
 		br.Enabled = enabled
+	} else {
+		s.Power.Breakers[name] = &Breaker{ID: name, System: name, Enabled: enabled}
+	}
+	if c, ok := s.Power.Circuits[name]; ok {
+		c.Enabled = enabled
 	}
 }
 
-// breakerOn must be called with s.mu held (read or write).
+// Must be called with s.mu held (read or write). Unknown breakers
+// read closed so legacy ships without room circuits keep working.
 func (s *Ship) breakerOn(name string) bool {
 	br, ok := s.Power.Breakers[name]
-	return ok && br.Enabled
+	if !ok {
+		return true
+	}
+	return br.Enabled
 }
 
-// BreakerOn reports whether a named breaker is closed (supplying power).
+// Reports whether a named breaker is closed (supplying power).
 func (s *Ship) BreakerOn(name string) bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.breakerOn(name)
 }
 
-// SubsystemOnline reports whether a subsystem is powered and undamaged.
+// Percent 0..100, past 100 needs OVR on. Rockers reject levels.
+func (s *Ship) SetPowerLevel(name string, percent float64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c, ok := s.Power.Circuits[name]
+	if !ok {
+		return fmt.Errorf("unknown circuit: %s", name)
+	}
+	if c.Kind != CircuitCard {
+		return fmt.Errorf("%s is a rocker, not a card", name)
+	}
+	limit := 1.0
+	if c.Overclock {
+		limit = s.Power.OverclockCap
+	}
+	level := percent / 100.0
+	if percent > 100 && !c.Overclock {
+		return fmt.Errorf("overclock requires the OVR switch on %s", name)
+	}
+	if level < 0 {
+		level = 0
+	}
+	if level > limit {
+		level = limit
+	}
+	c.Power = level
+	return nil
+}
+
+// Off clamps PWR back to 100%.
+func (s *Ship) SetOverclock(name string, enabled bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c, ok := s.Power.Circuits[name]
+	if !ok {
+		return fmt.Errorf("unknown circuit: %s", name)
+	}
+	if c.Kind != CircuitCard {
+		return fmt.Errorf("%s is a rocker, not a card", name)
+	}
+	c.Overclock = enabled
+	if !enabled && c.Power > 1.0 {
+		c.Power = 1.0
+	}
+	return nil
+}
+
+// Total flow across all cards cannot exceed one shared pump capacity.
+func (s *Ship) SetCoolantFlow(name string, percent float64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c, ok := s.Power.Circuits[name]
+	if !ok {
+		return fmt.Errorf("unknown circuit: %s", name)
+	}
+	if c.Kind != CircuitCard {
+		return fmt.Errorf("%s is a rocker, not a card", name)
+	}
+	flow := percent / 100.0
+	if flow < 0 {
+		flow = 0
+	}
+	if flow > 1 {
+		flow = 1
+	}
+	total := flow
+	for id, other := range s.Power.Circuits {
+		if id == name || other.Kind != CircuitCard {
+			continue
+		}
+		total += other.Coolant
+	}
+	if total > s.Power.CoolantPumpCapacity {
+		return fmt.Errorf("coolant pump at capacity (%.1f)", s.Power.CoolantPumpCapacity)
+	}
+	c.Coolant = flow
+	return nil
+}
+
+// Rejected while still above the restart threshold.
+func (s *Ship) RestartCircuit(name string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c, ok := s.Power.Circuits[name]
+	if !ok {
+		return fmt.Errorf("unknown circuit: %s", name)
+	}
+	if !c.LockedOut {
+		return fmt.Errorf("%s is not locked out", name)
+	}
+	if c.Temp > ThermalRestartTemp {
+		return fmt.Errorf("%s still hot (%.0f), cool below %.0f to restart", name, c.Temp, ThermalRestartTemp)
+	}
+	c.LockedOut = false
+	return nil
+}
+
+func (s *Ship) CircuitSnapshot(name string) (PowerSnapshot, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	c, ok := s.Power.Circuits[name]
+	if !ok {
+		return PowerSnapshot{}, false
+	}
+	return c.Snapshot(), true
+}
+
+func (s *Ship) PowerCircuits() map[string]PowerSnapshot {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	out := make(map[string]PowerSnapshot, len(s.Power.Circuits))
+	for id, c := range s.Power.Circuits {
+		out[id] = c.Snapshot()
+	}
+	return out
+}
+
+func (s *Ship) Brownout() float64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.Power.Brownout
+}
+
+func (s *Ship) SensorEffectiveness() float64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return clampf(s.circuitDerateLocked("sensors"), 0.0, s.Power.OverclockCap)
+}
+
+func (s *Ship) StationOnline(role string) bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.stationOnlineLocked(role)
+}
+
+// Reports whether a subsystem is powered and undamaged.
 func (s *Ship) SubsystemOnline(name string) bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -872,6 +1280,14 @@ func (s *Ship) SubsystemOnline(name string) bool {
 func (s *Ship) subsystemOnlineLocked(name string) bool {
 	if !s.breakerOn(name) {
 		return false
+	}
+	if s.circuitLockedOut(name) {
+		return false
+	}
+	if c, ok := s.Power.Circuits[name]; ok {
+		if !c.Enabled {
+			return false
+		}
 	}
 	if sub, ok := s.Subsystems[name]; ok {
 		return sub.Enabled && sub.Health > 0
@@ -885,7 +1301,6 @@ func (s *Ship) SetShieldsEnabled(enabled bool) {
 	s.Shields.Enabled = enabled
 }
 
-// Moves the ship instantly and clears velocity (GM teleport).
 func (s *Ship) SetPosition(p Vector3) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -893,7 +1308,6 @@ func (s *Ship) SetPosition(p Vector3) {
 	s.Velocity = Vector3{}
 }
 
-// Refills every emitter to max.
 func (s *Ship) RestoreShields() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -906,7 +1320,6 @@ func (s *Ship) RestoreShields() {
 	s.Shields.Enabled = true
 }
 
-// Drains every emitter by amount.
 func (s *Ship) DamageShields(amount float64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -918,7 +1331,6 @@ func (s *Ship) DamageShields(amount float64) {
 	}
 }
 
-// Repairs every section to max and clears damage flags.
 func (s *Ship) RestoreHull() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -932,28 +1344,25 @@ func (s *Ship) RestoreHull() {
 	}
 }
 
-// Updates the display name.
 func (s *Ship) SetName(name string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.Name = name
 }
 
-// Updates the faction tag.
 func (s *Ship) SetFaction(faction string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.Faction = faction
 }
 
-// GetFaction reads the faction tag under the ship lock.
 func (s *Ship) GetFaction() string {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.Faction
 }
 
-// MutateWeapon applies fn to a weapon under the ship lock.
+// Applies fn to a weapon under the ship lock.
 func (s *Ship) MutateWeapon(weaponID string, fn func(*Weapon) error) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -968,7 +1377,7 @@ func (s *Ship) MutateWeapon(weaponID string, fn func(*Weapon) error) error {
 // Weapons
 // ---------------------------------------------------------------------------
 
-// FireWeapon attempts to fire. Checks range, cooldown, power, and (for
+// Attempts to fire. Checks range, cooldown, power, and (for
 // torpedoes) armed/loaded/locked/ammo gating. Returns success.
 func (s *Ship) FireWeapon(weaponID string, targetID string) bool {
 	s.mu.Lock()
@@ -981,7 +1390,13 @@ func (s *Ship) fireWeaponLocked(weaponID string, targetID string) bool {
 	if !ok || weapon.Health <= 0 || weapon.Cooldown > 0 {
 		return false
 	}
+	if s.Docked {
+		return false
+	}
 	if !weapon.Enabled || !s.breakerOn("weapons") {
+		return false
+	}
+	if !s.breakerOn(weaponID) || s.circuitLockedOut(weaponID) {
 		return false
 	}
 
@@ -999,12 +1414,26 @@ func (s *Ship) fireWeaponLocked(weaponID string, targetID string) bool {
 		weapon.Loaded = weapon.AmmoCount > 0
 	}
 
-	weapon.Cooldown = weapon.CooldownTime
+	derate := s.circuitDerateLocked(weaponID)
+	if derate <= 0 {
+		return false
+	}
+	cooldown := weapon.CooldownTime
+	if weapon.Type != "torpedo" {
+		cooldown = weapon.CooldownTime / clampf(derate, 0.2, s.Power.OverclockCap)
+	}
+	weapon.Cooldown = cooldown
 	s.TargetID = targetID
 	return true
 }
 
-// InWeaponRange reports whether target is within the weapon's configured range.
+func (s *Ship) EffectivePhaserDamage(weaponID string, base float64) float64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return base * clampf(s.circuitDerateLocked(weaponID), 0.0, s.Power.OverclockCap)
+}
+
+// Reports whether target is within the weapon's configured range.
 func (s *Ship) InWeaponRange(weaponID string, targetPos Vector3) bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -1023,7 +1452,7 @@ func (s *Ship) InWeaponRange(weaponID string, targetPos Vector3) bool {
 // Damage
 // ---------------------------------------------------------------------------
 
-// TakeDamage applies damage at a damage-section location. Shields absorb first;
+// Applies damage at a damage-section location. Shields absorb first;
 // overflow goes to hull, possibly starting fires / causing breaches.
 func (s *Ship) TakeDamage(amount float64, location string) {
 	s.mu.Lock()
@@ -1031,7 +1460,7 @@ func (s *Ship) TakeDamage(amount float64, location string) {
 	s.takeDamageLocked(amount, location, "kinetic")
 }
 
-// ApplyTypedDamage applies damage of a given type, which affects fire/overload
+// Applies damage of a given type, which affects fire/overload
 // chances for energy and explosive ordnance.
 func (s *Ship) ApplyTypedDamage(amount float64, location, damageType string) {
 	s.mu.Lock()
@@ -1060,15 +1489,17 @@ func (s *Ship) takeDamageLocked(amount float64, location string, damageType stri
 		location = SectionForward
 	}
 
-	// Shields absorb.
 	if s.Shields.Enabled && s.breakerOn("shields") {
 		if emitter, has := s.Shields.Emitters[location]; has && emitter.Strength > 0 {
-			emitter.Strength -= amount
-			if emitter.Strength < 0 {
-				amount = -emitter.Strength
-				emitter.Strength = 0
-			} else {
-				return
+			circuit := "shields_" + location
+			if !s.circuitLockedOut(circuit) && s.breakerOn(circuit) {
+				emitter.Strength -= amount
+				if emitter.Strength < 0 {
+					amount = -emitter.Strength
+					emitter.Strength = 0
+				} else {
+					return
+				}
 			}
 		}
 	}
@@ -1205,7 +1636,7 @@ func (s *Ship) SealBreach(section string) {
 	}
 }
 
-// RepairSection restores hull health and clears damage state. A negative amount
+// Restores hull health and clears damage state. A negative amount
 // removes health instead, which is how tests and GM tooling tear a section down.
 func (s *Ship) RepairSection(section string, amount float64) {
 	s.mu.Lock()
@@ -1228,28 +1659,30 @@ func (s *Ship) SetTarget(id string) {
 	s.TargetID = id
 }
 
-// SetAlertLevel updates the ship's alert level under the ship lock.
 func (s *Ship) SetAlertLevel(level string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.AlertLevel = level
 }
 
-// GetAlertLevel reads the ship's alert level under the ship lock.
 func (s *Ship) GetAlertLevel() string {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.AlertLevel
 }
 
-// SetDocked updates the docked flag under the ship lock.
 func (s *Ship) SetDocked(docked bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.Docked = docked
 }
 
-// GetTargetID reads the locked target under the ship lock.
+func (s *Ship) GetDocked() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.Docked
+}
+
 func (s *Ship) GetTargetID() string {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -1257,10 +1690,9 @@ func (s *Ship) GetTargetID() string {
 }
 
 // ---------------------------------------------------------------------------
-// Clone (deep copy for snapshots)
+// Deep copy for snapshots
 // ---------------------------------------------------------------------------
 
-// Clone returns a deep copy of the ship for snapshotting.
 func (s *Ship) Clone() *Ship {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -1328,15 +1760,33 @@ func (s *Ship) Clone() *Ship {
 	}
 
 	cp.Power = &PowerSystem{
-		MaxCapacity:     s.Power.MaxCapacity,
-		CurrentCapacity: s.Power.CurrentCapacity,
-		Generation:      s.Power.Generation,
-		Consumption:     s.Power.Consumption,
-		Breakers:        make(map[string]*Breaker, len(s.Power.Breakers)),
+		MaxCapacity:          s.Power.MaxCapacity,
+		CurrentCapacity:      s.Power.CurrentCapacity,
+		Generation:           s.Power.Generation,
+		Consumption:          s.Power.Consumption,
+		Breakers:             make(map[string]*Breaker, len(s.Power.Breakers)),
+		NominalOutput:        s.Power.NominalOutput,
+		OverclockCap:         s.Power.OverclockCap,
+		BatteryCapacity:      s.Power.BatteryCapacity,
+		BatteryCharge:        s.Power.BatteryCharge,
+		Brownout:             s.Power.Brownout,
+		ReactorHealth:        s.Power.ReactorHealth,
+		CoolantPumpCapacity:  s.Power.CoolantPumpCapacity,
+		CoolingEffectiveness: s.Power.CoolingEffectiveness,
+		PassiveDissipation:   s.Power.PassiveDissipation,
+		Circuits:             make(map[string]*Circuit, len(s.Power.Circuits)),
 	}
 	for k, v := range s.Power.Breakers {
 		b := *v
 		cp.Power.Breakers[k] = &b
+	}
+	for k, v := range s.Power.Circuits {
+		c := *v
+		cp.Power.Circuits[k] = &c
+	}
+	if s.Stores != nil {
+		st := *s.Stores
+		cp.Stores = &st
 	}
 
 	cp.LifeSupport = &LifeSupportSystem{Compartments: make(map[string]*Compartment, len(s.LifeSupport.Compartments))}

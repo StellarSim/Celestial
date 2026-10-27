@@ -39,7 +39,7 @@ func NewPanelStateManager() *PanelStateManager {
 	}
 }
 
-// updaters maps the canonical panel IDs from backend/configs/panels.yaml to serializers.
+// Canonical panel IDs to serializers.
 var updaters = map[string]func(*PanelState, *ship.Ship, StationState){
 	"engineer_power_main":  updateEngineerPowerPanel,
 	"engineer_damage_main": updateEngineerDamagePanel,
@@ -83,6 +83,28 @@ func updateEngineerPowerPanel(state *PanelState, sh *ship.Ship, station StationS
 		Format: "%.0f",
 	}
 
+	state.Displays["power_brownout"] = Display{
+		Type:   "numeric",
+		Value:  sh.Power.Brownout * 100,
+		Unit:   "%",
+		Format: "%.0f",
+	}
+
+	state.Displays["battery_charge"] = Display{
+		Type:   "numeric",
+		Value:  sh.Power.BatteryCharge,
+		Unit:   "",
+		Format: "%.0f",
+	}
+
+	stores := sh.StoresSnapshot()
+	state.Displays["coolant_reserve"] = Display{
+		Type:   "numeric",
+		Value:  stores.Coolant,
+		Unit:   "",
+		Format: "%.0f",
+	}
+
 	color := "green"
 	if powerPercent < 25 {
 		color = "red"
@@ -95,6 +117,19 @@ func updateEngineerPowerPanel(state *PanelState, sh *ship.Ship, station StationS
 		Value: true,
 		Color: color,
 		Blink: powerPercent < 15,
+	}
+
+	brownoutColor := "green"
+	if sh.Power.Brownout < 0.8 {
+		brownoutColor = "red"
+	} else if sh.Power.Brownout < 1.0 {
+		brownoutColor = "yellow"
+	}
+	state.Indicators["brownout"] = Indicator{
+		Type:  "led",
+		Value: sh.Power.Brownout < 1.0,
+		Color: brownoutColor,
+		Blink: sh.Power.Brownout < 0.8,
 	}
 
 	for _, id := range ship.BreakerNames {
@@ -114,6 +149,60 @@ func updateEngineerPowerPanel(state *PanelState, sh *ship.Ship, station StationS
 			Value:  breaker.Load,
 			Unit:   "MW",
 			Format: "%.1f",
+		}
+	}
+
+	// Bars read, pots write: outputs here, inputs arrive as actions.
+	for id, c := range sh.PowerCircuits() {
+		state.Indicators["circuit_"+id] = Indicator{
+			Type:  "led",
+			Value: c.Enabled && !c.LockedOut,
+			Color: "green",
+			Blink: false,
+		}
+		if c.Overclock {
+			state.Indicators["circuit_"+id+"_oc"] = Indicator{
+				Type:  "led",
+				Value: true,
+				Color: "yellow",
+				Blink: false,
+			}
+		}
+		hotColor := "green"
+		if c.Temp >= ship.ThermalShutdownTemp {
+			hotColor = "red"
+		} else if c.Temp >= ship.ThermalRestartTemp {
+			hotColor = "yellow"
+		}
+		state.Indicators["circuit_"+id+"_hot"] = Indicator{
+			Type:  "led",
+			Value: c.LockedOut || c.Temp >= ship.ThermalRestartTemp,
+			Color: hotColor,
+			Blink: c.LockedOut,
+		}
+		state.Displays["circuit_"+id+"_pwr"] = Display{
+			Type:   "numeric",
+			Value:  c.Power * 100,
+			Unit:   "%",
+			Format: "%.0f",
+		}
+		state.Displays["circuit_"+id+"_clnt"] = Display{
+			Type:   "numeric",
+			Value:  c.Coolant * 100,
+			Unit:   "%",
+			Format: "%.0f",
+		}
+		state.Displays["circuit_"+id+"_power"] = Display{
+			Type:   "numeric",
+			Value:  c.Load,
+			Unit:   "MW",
+			Format: "%.1f",
+		}
+		state.Displays["circuit_"+id+"_heat"] = Display{
+			Type:   "numeric",
+			Value:  c.Temp,
+			Unit:   "C",
+			Format: "%.0f",
 		}
 	}
 }
@@ -301,7 +390,7 @@ func updateFlightNavigationPanel(state *PanelState, sh *ship.Ship, station Stati
 	}
 }
 
-// headingDegrees returns the ship's compass heading in degrees.
+// The ship's compass heading in degrees.
 func headingDegrees(sh *ship.Ship) float64 {
 	fwd := sh.Forward()
 	deg := math.Atan2(fwd.X, -fwd.Z) * 180 / math.Pi
@@ -664,7 +753,7 @@ func updateRelaySensorsPanel(state *PanelState, sh *ship.Ship, station StationSt
 	}
 }
 
-// StationState carries the server-owned values a panel renders that are not
+// Server-owned values a panel renders that are not
 // part of the ship snapshot itself (scan progress, transporter, comms).
 type StationState struct {
 	ScanActive   bool
@@ -680,7 +769,7 @@ type StationState struct {
 	TransporterEmergency bool
 }
 
-// UpdateFromShip builds panel state from a ship plus server-owned station state.
+// Builds panel state from a ship plus server-owned station state.
 func (psm *PanelStateManager) UpdateFromShip(panelID string, sh *ship.Ship, currentTime float64, station StationState) *PanelState {
 	state := &PanelState{
 		PanelID:    panelID,
@@ -702,7 +791,7 @@ func (psm *PanelStateManager) UpdateFromShip(panelID string, sh *ship.Ship, curr
 	return state
 }
 
-// UpdateFromShip builds panel state from a ship plus server-owned station state.
+// Builds panel state from a ship plus server-owned station state.
 func updateRelayScanningPanel(state *PanelState, sh *ship.Ship, station StationState) {
 	state.Indicators["scan_active"] = Indicator{
 		Type:  "led",

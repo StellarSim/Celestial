@@ -72,12 +72,17 @@ func TestNewShip(t *testing.T) {
 func TestBreakersStartOn(t *testing.T) {
 	sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), true)
 
-	if len(sh.Power.Breakers) != len(BreakerNames) {
-		t.Fatalf("Expected %d breakers, got %d", len(BreakerNames), len(sh.Power.Breakers))
-	}
 	for _, name := range BreakerNames {
 		if !sh.BreakerOn(name) {
 			t.Errorf("Breaker %s should start closed (powered)", name)
+		}
+	}
+	if len(sh.Power.Breakers) < len(BreakerNames) {
+		t.Fatalf("Expected at least %d breakers, got %d", len(BreakerNames), len(sh.Power.Breakers))
+	}
+	for id, c := range sh.Power.Circuits {
+		if !c.Enabled {
+			t.Errorf("Circuit %s should start closed (powered)", id)
 		}
 	}
 }
