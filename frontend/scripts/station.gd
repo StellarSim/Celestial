@@ -40,6 +40,7 @@ const STATION_NAMES := {
 @onready var disconnect_overlay: ColorRect = $DisconnectOverlay
 @onready var pause_overlay: ColorRect = $PauseOverlay
 @onready var alert_overlay: ColorRect = $AlertOverlay
+@onready var scanline_overlay: ColorRect = $ScanlineOverlay
 
 @onready var fps_label: Label = %FPSLabel
 @onready var latency_label: Label = %LatencyLabel
@@ -53,8 +54,18 @@ var _alert_tween: Tween = null
 
 func _ready() -> void:
 	_connect_signals()
+	_setup_scanlines()
 	_load_station_panel()
 	_update_station_label()
+
+
+func _setup_scanlines() -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/scanline_overlay.gdshader")
+	mat.set_shader_parameter("scanline_opacity", 0.07)
+	mat.set_shader_parameter("scanline_frequency", 220.0)
+	mat.set_shader_parameter("vignette_intensity", 0.3)
+	scanline_overlay.material = mat
 
 
 func _process(_delta: float) -> void:
