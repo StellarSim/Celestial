@@ -18,6 +18,9 @@ var ui_volume: float = 1.0
 var fullscreen: bool = true
 var vsync: bool = true
 
+# Controls
+var swap_yaw_roll: bool = false
+
 
 func _ready() -> void:
 	load_config()
@@ -29,23 +32,26 @@ func load_config() -> void:
 		# Create default config
 		save_config()
 		return
-	
+
 	# Network
 	server_address = _config.get_value("network", "server_address", "localhost")
 	server_port = _config.get_value("network", "server_port", 8080)
 	client_role = _config.get_value("network", "client_role", "")
-	
+
 	# Graphics
 	graphics_quality = _config.get_value("graphics", "quality", 2)
 	fullscreen = _config.get_value("graphics", "fullscreen", true)
 	vsync = _config.get_value("graphics", "vsync", true)
-	
+
+	# Controls
+	swap_yaw_roll = _config.get_value("controls", "swap_yaw_roll", false)
+
 	# Audio
 	master_volume = _config.get_value("audio", "master", 1.0)
 	sfx_volume = _config.get_value("audio", "sfx", 1.0)
 	music_volume = _config.get_value("audio", "music", 1.0)
 	ui_volume = _config.get_value("audio", "ui", 1.0)
-	
+
 	_apply_settings()
 
 
@@ -54,18 +60,21 @@ func save_config() -> void:
 	_config.set_value("network", "server_address", server_address)
 	_config.set_value("network", "server_port", server_port)
 	_config.set_value("network", "client_role", client_role)
-	
+
 	# Graphics
 	_config.set_value("graphics", "quality", graphics_quality)
 	_config.set_value("graphics", "fullscreen", fullscreen)
 	_config.set_value("graphics", "vsync", vsync)
-	
+
+	# Controls
+	_config.set_value("controls", "swap_yaw_roll", swap_yaw_roll)
+
 	# Audio
 	_config.set_value("audio", "master", master_volume)
 	_config.set_value("audio", "sfx", sfx_volume)
 	_config.set_value("audio", "music", music_volume)
 	_config.set_value("audio", "ui", ui_volume)
-	
+
 	_config.save(CONFIG_PATH)
 
 
@@ -102,6 +111,11 @@ func set_vsync(enabled: bool) -> void:
 	save_config()
 
 
+func set_swap_yaw_roll(enabled: bool) -> void:
+	swap_yaw_roll = enabled
+	save_config()
+
+
 func set_master_volume(value: float) -> void:
 	master_volume = clampf(value, 0.0, 1.0)
 	AudioManager.set_master_volume(master_volume)
@@ -128,7 +142,7 @@ func _apply_settings() -> void:
 
 func _apply_graphics_settings() -> void:
 	var env := get_viewport().world_3d.environment if get_viewport().world_3d else null
-	
+
 	match graphics_quality:
 		0:  # Low
 			RenderingServer.viewport_set_msaa_3d(get_viewport().get_viewport_rid(), RenderingServer.VIEWPORT_MSAA_DISABLED)
@@ -155,7 +169,7 @@ func _apply_display_settings() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	
+
 	DisplayServer.window_set_vsync_mode(
 		DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED
 	)

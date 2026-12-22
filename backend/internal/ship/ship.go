@@ -61,7 +61,7 @@ type Ship struct {
 	// Flight control inputs (server authoritative).
 	Throttle    float64 // -1 (astern) .. 1 (ahead)
 	ThrustAxis  Vector3 // desired thrust direction in ship-local space
-	TurnCommand Vector3 // commanded turn demand in ship-local pitch, yaw, roll
+	TurnCommand Vector3 // commanded turn demand in pitch, yaw, roll
 
 	Mass         float64
 	MaxSpeed     float64
@@ -1033,10 +1033,12 @@ func rotateVectorByQuaternion(v Vector3, q Quaternion) Vector3 {
 		Y: 2.0 * (qz*v.X - qx*v.Z),
 		Z: 2.0 * (qx*v.Y - qy*v.X),
 	}
+	// c1 is already twice q x v, so the second cross product is q x c1,
+	// not twice it: v' = v + w*c1 + q x c1.
 	c2 := Vector3{
-		X: 2.0 * (qy*c1.Z - qz*c1.Y),
-		Y: 2.0 * (qz*c1.X - qx*c1.Z),
-		Z: 2.0 * (qx*c1.Y - qy*c1.X),
+		X: qy*c1.Z - qz*c1.Y,
+		Y: qz*c1.X - qx*c1.Z,
+		Z: qx*c1.Y - qy*c1.X,
 	}
 	return Vector3{
 		X: v.X + q.W*c1.X + c2.X,

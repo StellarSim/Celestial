@@ -35,6 +35,7 @@ const DEV_DEFAULT_MISSION := "border_patrol"
 @onready var graphics_high: Button = %HighBtn
 @onready var fullscreen_check: CheckButton = %FullscreenCheck
 @onready var vsync_check: CheckButton = %VsyncCheck
+@onready var swap_yaw_roll_check: CheckButton = %SwapYawRollCheck
 @onready var master_slider: HSlider = %MasterSlider
 @onready var sfx_slider: HSlider = %SFXSlider
 @onready var music_slider: HSlider = %MusicSlider
@@ -194,6 +195,7 @@ func _load_settings() -> void:
 	
 	fullscreen_check.button_pressed = Config.fullscreen
 	vsync_check.button_pressed = Config.vsync
+	swap_yaw_roll_check.button_pressed = Config.swap_yaw_roll
 	
 	master_slider.value = Config.master_volume * 100
 	sfx_slider.value = Config.sfx_volume * 100
@@ -250,6 +252,7 @@ func _connect_signals() -> void:
 	
 	fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	vsync_check.toggled.connect(_on_vsync_toggled)
+	swap_yaw_roll_check.toggled.connect(_on_swap_yaw_roll_toggled)
 	
 	master_slider.value_changed.connect(_on_master_changed)
 	sfx_slider.value_changed.connect(_on_sfx_changed)
@@ -384,6 +387,10 @@ func _on_fullscreen_toggled(enabled: bool) -> void:
 
 func _on_vsync_toggled(enabled: bool) -> void:
 	Config.set_vsync(enabled)
+
+
+func _on_swap_yaw_roll_toggled(enabled: bool) -> void:
+	Config.set_swap_yaw_roll(enabled)
 
 
 func _on_master_changed(value: float) -> void:

@@ -64,10 +64,18 @@ func button_pressed(button_index: int) -> bool:
 	return Input.is_joy_button_pressed(_joy_id, button_index)
 
 
+func yaw_axis() -> int:
+	return AXIS_ROLL if Config.swap_yaw_roll else AXIS_YAW
+
+
+func roll_axis() -> int:
+	return AXIS_YAW if Config.swap_yaw_roll else AXIS_ROLL
+
+
 func flight_axes() -> Dictionary:
-	var yaw := axis(AXIS_YAW)
+	var yaw := axis(yaw_axis())
 	var pitch := axis(AXIS_PITCH)
-	var roll := axis(AXIS_ROLL)
+	var roll := axis(roll_axis())
 	var thrust := axis(AXIS_THROTTLE)
 	return {
 		# Stick forward (negative Y) is ahead, matching the throttle slider.

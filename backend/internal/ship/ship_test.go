@@ -108,6 +108,23 @@ func TestThrottleChangesVelocity(t *testing.T) {
 	}
 }
 
+func TestRotateVectorByQuaternion(t *testing.T) {
+	// A unit quaternion must preserve length.
+	q := normalizeQuaternion(Quaternion{W: 0.565, X: 0.825})
+	got := rotateVectorByQuaternion(Vector3{Z: -1}, q)
+	length := math.Sqrt(got.X*got.X + got.Y*got.Y + got.Z*got.Z)
+	if math.Abs(length-1.0) > 1e-9 {
+		t.Errorf("Rotated vector length = %.6f, want 1", length)
+	}
+
+	// 90 degrees about X takes forward (-Z) to up (+Y).
+	q90 := axisAngleToQuaternion(Vector3{X: 1}, math.Pi/2)
+	got = rotateVectorByQuaternion(Vector3{Z: -1}, q90)
+	if math.Abs(got.X) > 1e-9 || math.Abs(got.Y-1.0) > 1e-9 || math.Abs(got.Z) > 1e-9 {
+		t.Errorf("90 deg pitch forward = %+v, want (0, 1, 0)", got)
+	}
+}
+
 func TestSetLocalRotationRateReplacesRatherThanAccumulates(t *testing.T) {
 	sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), true)
 
@@ -198,6 +215,67 @@ func TestSetLocalRotationRateRollsAboutOwnAxis(t *testing.T) {
 	}
 }
 
+func TestFullStickTurnStaysStraightWhenTilted(t *testing.T) {
+	cases := []struct {
+		name string
+		tilt Vector3
+		turn Vector3
+	}{
+		{"pitch after roll", Vector3{Z: 1}, Vector3{X: 1}},
+		{"yaw after roll", Vector3{Z: 1}, Vector3{Y: 1}},
+		{"yaw after pitch", Vector3{X: 1}, Vector3{Y: 1}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), true)
+
+			sh.SetLocalRotationRate(tc.tilt.X, tc.tilt.Y, tc.tilt.Z)
+			for i := 0; i < 120; i++ {
+				sh.Update(1.0 / 60.0)
+			}
+			sh.SetLocalRotationRate(tc.turn.X, tc.turn.Y, tc.turn.Z)
+			// Let the previous axis bleed off before measuring the turn.
+			for i := 0; i < 30; i++ {
+				sh.Update(1.0 / 60.0)
+			}
+
+			prev := sh.Forward()
+			var axis Vector3
+			maxDrift := 0.0
+			for i := 0; i < 120; i++ {
+				sh.Update(1.0 / 60.0)
+				cur := sh.Forward()
+				cross := Vector3{
+					X: prev.Y*cur.Z - prev.Z*cur.Y,
+					Y: prev.Z*cur.X - prev.X*cur.Z,
+					Z: prev.X*cur.Y - prev.Y*cur.X,
+				}
+				mag := math.Sqrt(cross.X*cross.X + cross.Y*cross.Y + cross.Z*cross.Z)
+				prev = cur
+				if mag < 1e-6 {
+					continue
+				}
+				n := Vector3{X: cross.X / mag, Y: cross.Y / mag, Z: cross.Z / mag}
+				if axis == (Vector3{}) {
+					axis = n
+					continue
+				}
+				dot := n.X*axis.X + n.Y*axis.Y + n.Z*axis.Z
+				if dot < 0 {
+					dot = -dot
+				}
+				drift := math.Acos(math.Min(1, dot))
+				if drift > maxDrift {
+					maxDrift = drift
+				}
+			}
+			t.Logf("max turn-axis drift %.4f rad", maxDrift)
+			if maxDrift > 0.05 {
+				t.Errorf("Turn axis wandered %.3f rad, expected a straight turn", maxDrift)
+			}
+		})
+	}
+}
 func TestSetLocalRotationRateClampsRunawayDemand(t *testing.T) {
 	sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), true)
 
