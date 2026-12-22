@@ -1,0 +1,54 @@
+id: alpha_centauri
+name: Alpha Centauri
+description: A binary frontier system. The K-type primary lights a cold outer world and a survey station.
+position: {x: 4.37, y: 0.05, z: -1.1}
+
+star:
+  id: alpha_star
+  class: star_k
+  name: Alpha Centauri A
+  position: {x: 0.0, y: 0.0, z: -25000.0}
+  light_energy: 0.9
+
+objects:
+  - id: alpha_planet
+    class: planet_terrestrial
+    name: Achilles
+    position: {x: 6000.0, y: 500.0, z: -19000.0}
+    data:
+      tint: "#6d8a9c"
+
+  - id: alpha_gas_giant
+    class: planet_gas_giant
+    name: Chiron
+    position: {x: -9000.0, y: -800.0, z: -14000.0}
+
+  - id: alpha_station
+    class: station_core
+    name: Centauri Survey
+    position: {x: 6400.0, y: 500.0, z: -18600.0}
+
+  - id: alpha_belt
+    class: asteroid_belt
+    name: Outer Shoal
+    position: {x: 0.0, y: 0.0, z: -6000.0}
+
+  - id: alpha_wormhole
+    class: wormhole
+    name: Centauri Gate
+    position: {x: -4000.0, y: 1000.0, z: -8000.0}
+
+  - id: alpha_anomaly
+    class: anomaly
+    name: Unstable Signal
+    position: {x: 12000.0, y: 2000.0, z: -28000.0}
+
+  - id: alpha_black_hole
+    class: black_hole
+    name: Cygnus Remnant
+    position: {x: 18000.0, y: -3000.0, z: -32000.0}
+
+  - id: alpha_nebula
+    class: nebula
+    name: Centauri Veil
+    position: {x: 0.0, y: 3000.0, z: -42000.0}

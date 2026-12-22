@@ -1,0 +1,10 @@
+id: asteroid_belt
+name: Asteroid Belt
+category: asteroid_belt
+visual: asteroid_belt
+description: A dense band of drifting rock.
+radius: 5000.0
+solid: false
+scannable: true
+sensor_signature: 40.0
+color: "#8f8f8f"

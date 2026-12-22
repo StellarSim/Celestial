@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://vjfwipa72smv"]
+
+[ext_resource type="Script" uid="uid://cy8ynkisvrp2n" path="res://scripts/3d/space_object_visual.gd" id="1_visual"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+size = Vector3(1.6, 1.4, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+metallic = 0.35
+roughness = 0.55
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 0.15
+
+[sub_resource type="SphereMesh" id="SphereMesh_beacon"]
+radius = 0.22
+height = 0.44
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beacon"]
+shading_mode = 2
+albedo_color = Color(1, 0.3, 0.15, 1)
+emission_enabled = true
+emission = Color(1, 0.3, 0.15, 1)
+emission_energy_multiplier = 4.0
+
+[node name="CargoPod" type="Node3D" unique_id=994197889]
+script = ExtResource("1_visual")
+spin_speed = 0.12
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=2079275399]
+mesh = SubResource("BoxMesh_body")
+surface_material_override/0 = SubResource("StandardMaterial3D_body")
+metadata/tint = true
+
+[node name="Beacon" type="MeshInstance3D" parent="." unique_id=1687911601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("SphereMesh_beacon")
+surface_material_override/0 = SubResource("StandardMaterial3D_beacon")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=508186815]
+light_color = Color(1, 0.35, 0.2, 1)
+light_energy = 1.5
+omni_range = 12.0

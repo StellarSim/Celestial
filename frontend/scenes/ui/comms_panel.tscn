@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://bsrk7mpw4r2q0"]
+[gd_scene format=3 uid="uid://bsrk7mpw4r2q0"]
 
-[ext_resource type="Script" path="res://scripts/ui/comms_panel.gd" id="1_comms"]
+[ext_resource type="Script" uid="uid://d4kfloj1mm6rw" path="res://scripts/ui/comms_panel.gd" id="1_comms"]
 
-[node name="CommsPanel" type="Control"]
+[node name="CommsPanel" type="Control" unique_id=2080776697]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_comms")
 
-[node name="MainSplit" type="HSplitContainer" parent="."]
+[node name="MainSplit" type="HSplitContainer" parent="." unique_id=700600214]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,71 +20,74 @@ offset_left = 10.0
 offset_top = 10.0
 offset_right = -10.0
 offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+split_offsets = PackedInt32Array(400)
 split_offset = 400
 
-[node name="LeftSection" type="VBoxContainer" parent="MainSplit"]
+[node name="LeftSection" type="VBoxContainer" parent="MainSplit" unique_id=743981323]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ContactsSection" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="ContactsSection" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=1801513371]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ContactsContent" type="VBoxContainer" parent="MainSplit/LeftSection/ContactsSection"]
+[node name="ContactsContent" type="VBoxContainer" parent="MainSplit/LeftSection/ContactsSection" unique_id=1464284606]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ContactsHeader" type="Label" parent="MainSplit/LeftSection/ContactsSection/ContactsContent"]
+[node name="ContactsHeader" type="Label" parent="MainSplit/LeftSection/ContactsSection/ContactsContent" unique_id=376754150]
 layout_mode = 2
 text = "CONTACTS"
 horizontal_alignment = 1
 
-[node name="ContactFilter" type="HBoxContainer" parent="MainSplit/LeftSection/ContactsSection/ContactsContent"]
+[node name="ContactFilter" type="HBoxContainer" parent="MainSplit/LeftSection/ContactsSection/ContactsContent" unique_id=1050566819]
 layout_mode = 2
 
-[node name="FilterLabel" type="Label" parent="MainSplit/LeftSection/ContactsSection/ContactsContent/ContactFilter"]
+[node name="FilterLabel" type="Label" parent="MainSplit/LeftSection/ContactsSection/ContactsContent/ContactFilter" unique_id=1108693155]
 layout_mode = 2
 text = "Filter:"
 
-[node name="FilterSelect" type="OptionButton" parent="MainSplit/LeftSection/ContactsSection/ContactsContent/ContactFilter"]
+[node name="FilterSelect" type="OptionButton" parent="MainSplit/LeftSection/ContactsSection/ContactsContent/ContactFilter" unique_id=1972903982]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ContactList" type="ItemList" parent="MainSplit/LeftSection/ContactsSection/ContactsContent"]
+[node name="ContactList" type="ItemList" parent="MainSplit/LeftSection/ContactsSection/ContactsContent" unique_id=1169133977]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ContactActions" type="HBoxContainer" parent="MainSplit/LeftSection/ContactsSection/ContactsContent"]
+[node name="ContactActions" type="HBoxContainer" parent="MainSplit/LeftSection/ContactsSection/ContactsContent" unique_id=1444540774]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="HailContact" type="Button" parent="MainSplit/LeftSection/ContactsSection/ContactsContent/ContactActions"]
+[node name="HailContact" type="Button" parent="MainSplit/LeftSection/ContactsSection/ContactsContent/ContactActions" unique_id=2080566855]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "HAIL"
 
-[node name="ScanContact" type="Button" parent="MainSplit/LeftSection/ContactsSection/ContactsContent/ContactActions"]
+[node name="ScanContact" type="Button" parent="MainSplit/LeftSection/ContactsSection/ContactsContent/ContactActions" unique_id=1352748402]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SCAN"
 
-[node name="FrequencySection" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="FrequencySection" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=684787405]
 layout_mode = 2
 
-[node name="FrequencyContent" type="VBoxContainer" parent="MainSplit/LeftSection/FrequencySection"]
+[node name="FrequencyContent" type="VBoxContainer" parent="MainSplit/LeftSection/FrequencySection" unique_id=345299563]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="FrequencyHeader" type="Label" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent"]
+[node name="FrequencyHeader" type="Label" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent" unique_id=744232889]
 layout_mode = 2
 text = "FREQUENCY CONTROL"
 horizontal_alignment = 1
 
-[node name="FrequencySlider" type="HSlider" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent"]
+[node name="FrequencySlider" type="HSlider" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent" unique_id=900087889]
 unique_name_in_owner = true
 layout_mode = 2
 min_value = 100.0
@@ -92,143 +95,143 @@ max_value = 999.0
 step = 0.1
 value = 500.0
 
-[node name="FrequencyDisplay" type="HBoxContainer" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent"]
+[node name="FrequencyDisplay" type="HBoxContainer" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent" unique_id=1116616696]
 layout_mode = 2
 
-[node name="FreqLabel" type="Label" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent/FrequencyDisplay"]
+[node name="FreqLabel" type="Label" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent/FrequencyDisplay" unique_id=1724856315]
 layout_mode = 2
 text = "Frequency:"
 
-[node name="FreqValue" type="Label" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent/FrequencyDisplay"]
+[node name="FreqValue" type="Label" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent/FrequencyDisplay" unique_id=1098734899]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "500.0 MHz"
 horizontal_alignment = 2
 
-[node name="PresetFrequencies" type="GridContainer" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent"]
+[node name="PresetFrequencies" type="GridContainer" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent" unique_id=1602259429]
 layout_mode = 2
 columns = 3
 
-[node name="EmergencyFreq" type="Button" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent/PresetFrequencies"]
+[node name="EmergencyFreq" type="Button" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent/PresetFrequencies" unique_id=2116776667]
 unique_name_in_owner = true
 layout_mode = 2
 text = "EMERGENCY"
 
-[node name="MilitaryFreq" type="Button" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent/PresetFrequencies"]
+[node name="MilitaryFreq" type="Button" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent/PresetFrequencies" unique_id=1274712089]
 unique_name_in_owner = true
 layout_mode = 2
 text = "MILITARY"
 
-[node name="CivilianFreq" type="Button" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent/PresetFrequencies"]
+[node name="CivilianFreq" type="Button" parent="MainSplit/LeftSection/FrequencySection/FrequencyContent/PresetFrequencies" unique_id=831048476]
 unique_name_in_owner = true
 layout_mode = 2
 text = "CIVILIAN"
 
-[node name="RightSection" type="VBoxContainer" parent="MainSplit"]
+[node name="RightSection" type="VBoxContainer" parent="MainSplit" unique_id=186637024]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="CommLog" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="CommLog" type="PanelContainer" parent="MainSplit/RightSection" unique_id=2118540739]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="CommLogContent" type="VBoxContainer" parent="MainSplit/RightSection/CommLog"]
+[node name="CommLogContent" type="VBoxContainer" parent="MainSplit/RightSection/CommLog" unique_id=1421978544]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="CommLogHeader" type="Label" parent="MainSplit/RightSection/CommLog/CommLogContent"]
+[node name="CommLogHeader" type="Label" parent="MainSplit/RightSection/CommLog/CommLogContent" unique_id=1961345442]
 layout_mode = 2
 text = "COMMUNICATIONS LOG"
 horizontal_alignment = 1
 
-[node name="CommLogText" type="RichTextLabel" parent="MainSplit/RightSection/CommLog/CommLogContent"]
+[node name="CommLogText" type="RichTextLabel" parent="MainSplit/RightSection/CommLog/CommLogContent" unique_id=322955529]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
 scroll_following = true
 
-[node name="TransmitSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="TransmitSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=468993653]
 layout_mode = 2
 
-[node name="TransmitContent" type="VBoxContainer" parent="MainSplit/RightSection/TransmitSection"]
+[node name="TransmitContent" type="VBoxContainer" parent="MainSplit/RightSection/TransmitSection" unique_id=610804325]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="TransmitHeader" type="Label" parent="MainSplit/RightSection/TransmitSection/TransmitContent"]
+[node name="TransmitHeader" type="Label" parent="MainSplit/RightSection/TransmitSection/TransmitContent" unique_id=1288174441]
 layout_mode = 2
 text = "TRANSMIT"
 horizontal_alignment = 1
 
-[node name="MessagePresets" type="GridContainer" parent="MainSplit/RightSection/TransmitSection/TransmitContent"]
+[node name="MessagePresets" type="GridContainer" parent="MainSplit/RightSection/TransmitSection/TransmitContent" unique_id=706246254]
 layout_mode = 2
 columns = 2
 
-[node name="IdentifyBtn" type="Button" parent="MainSplit/RightSection/TransmitSection/TransmitContent/MessagePresets"]
+[node name="IdentifyBtn" type="Button" parent="MainSplit/RightSection/TransmitSection/TransmitContent/MessagePresets" unique_id=1786012645]
 unique_name_in_owner = true
 layout_mode = 2
 text = "IDENTIFY"
 
-[node name="RequestDockBtn" type="Button" parent="MainSplit/RightSection/TransmitSection/TransmitContent/MessagePresets"]
+[node name="RequestDockBtn" type="Button" parent="MainSplit/RightSection/TransmitSection/TransmitContent/MessagePresets" unique_id=1982572358]
 unique_name_in_owner = true
 layout_mode = 2
 text = "REQUEST DOCK"
 
-[node name="MaydayBtn" type="Button" parent="MainSplit/RightSection/TransmitSection/TransmitContent/MessagePresets"]
+[node name="MaydayBtn" type="Button" parent="MainSplit/RightSection/TransmitSection/TransmitContent/MessagePresets" unique_id=1056132243]
 unique_name_in_owner = true
 layout_mode = 2
 text = "MAYDAY"
 
-[node name="SurrenderBtn" type="Button" parent="MainSplit/RightSection/TransmitSection/TransmitContent/MessagePresets"]
+[node name="SurrenderBtn" type="Button" parent="MainSplit/RightSection/TransmitSection/TransmitContent/MessagePresets" unique_id=291968678]
 unique_name_in_owner = true
 layout_mode = 2
 text = "SURRENDER"
 
-[node name="CustomMessage" type="HBoxContainer" parent="MainSplit/RightSection/TransmitSection/TransmitContent"]
+[node name="CustomMessage" type="HBoxContainer" parent="MainSplit/RightSection/TransmitSection/TransmitContent" unique_id=1431172934]
 layout_mode = 2
 
-[node name="MessageInput" type="LineEdit" parent="MainSplit/RightSection/TransmitSection/TransmitContent/CustomMessage"]
+[node name="MessageInput" type="LineEdit" parent="MainSplit/RightSection/TransmitSection/TransmitContent/CustomMessage" unique_id=1659666826]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Enter message..."
 
-[node name="SendBtn" type="Button" parent="MainSplit/RightSection/TransmitSection/TransmitContent/CustomMessage"]
+[node name="SendBtn" type="Button" parent="MainSplit/RightSection/TransmitSection/TransmitContent/CustomMessage" unique_id=339253828]
 unique_name_in_owner = true
 layout_mode = 2
 text = "SEND"
 
-[node name="TransmitStatus" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="TransmitStatus" type="PanelContainer" parent="MainSplit/RightSection" unique_id=1657758802]
 layout_mode = 2
 
-[node name="StatusContent" type="HBoxContainer" parent="MainSplit/RightSection/TransmitStatus"]
+[node name="StatusContent" type="HBoxContainer" parent="MainSplit/RightSection/TransmitStatus" unique_id=2086471097]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="SignalStrength" type="VBoxContainer" parent="MainSplit/RightSection/TransmitStatus/StatusContent"]
+[node name="SignalStrength" type="VBoxContainer" parent="MainSplit/RightSection/TransmitStatus/StatusContent" unique_id=541543223]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SignalLabel" type="Label" parent="MainSplit/RightSection/TransmitStatus/StatusContent/SignalStrength"]
+[node name="SignalLabel" type="Label" parent="MainSplit/RightSection/TransmitStatus/StatusContent/SignalStrength" unique_id=2144795485]
 layout_mode = 2
 text = "Signal Strength"
 horizontal_alignment = 1
 
-[node name="SignalBar" type="ProgressBar" parent="MainSplit/RightSection/TransmitStatus/StatusContent/SignalStrength"]
+[node name="SignalBar" type="ProgressBar" parent="MainSplit/RightSection/TransmitStatus/StatusContent/SignalStrength" unique_id=1499064232]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="JammingStatus" type="VBoxContainer" parent="MainSplit/RightSection/TransmitStatus/StatusContent"]
+[node name="JammingStatus" type="VBoxContainer" parent="MainSplit/RightSection/TransmitStatus/StatusContent" unique_id=1417011956]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="JammingLabel" type="Label" parent="MainSplit/RightSection/TransmitStatus/StatusContent/JammingStatus"]
+[node name="JammingLabel" type="Label" parent="MainSplit/RightSection/TransmitStatus/StatusContent/JammingStatus" unique_id=945215073]
 layout_mode = 2
 text = "Jamming"
 horizontal_alignment = 1
 
-[node name="JammingValue" type="Label" parent="MainSplit/RightSection/TransmitStatus/StatusContent/JammingStatus"]
+[node name="JammingValue" type="Label" parent="MainSplit/RightSection/TransmitStatus/StatusContent/JammingStatus" unique_id=929201722]
 unique_name_in_owner = true
 layout_mode = 2
 text = "NONE DETECTED"

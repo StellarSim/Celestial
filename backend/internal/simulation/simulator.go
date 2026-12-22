@@ -4,6 +4,7 @@ import (
 	"celestial/internal/ai"
 	"celestial/internal/config"
 	"celestial/internal/ship"
+	"celestial/internal/universe"
 	"fmt"
 	"log"
 	"math"
@@ -30,6 +31,9 @@ type Simulator struct {
 	ShipClasses   map[string]*config.ShipClass
 	ObjectClasses map[string]*config.ObjectClass
 	Factions      map[string]*config.Faction
+
+	Universe *universe.Universe
+	SystemID string
 
 	AIControllers map[string]*ai.Controller
 
@@ -77,6 +81,9 @@ type Object struct {
 	Type     string
 	Name     string
 	Category string
+	Visual   string
+	SystemID string
+	Color    string
 	Position ship.Vector3
 	Velocity ship.Vector3
 	Rotation ship.Quaternion
@@ -87,6 +94,7 @@ type Object struct {
 
 type Snapshot struct {
 	Time          float64
+	SystemID      string
 	Ships         map[string]*ship.Ship
 	Projectiles   map[string]*Projectile
 	Objects       map[string]*Object
@@ -110,6 +118,156 @@ func NewSimulator(tickRate int, shipClasses map[string]*config.ShipClass, object
 		criticalReported: make(map[string]bool),
 		waypointHits:     make(map[string]bool),
 	}
+}
+
+// SetUniverse installs the galaxy graph and enters its active system.
+func (s *Simulator) SetUniverse(u *universe.Universe) error {
+	if u == nil {
+		return fmt.Errorf("universe is nil")
+	}
+	s.mu.Lock()
+	previous := s.Universe
+	s.Universe = u
+	s.mu.Unlock()
+
+	if err := s.EnterSystem(u.Active); err != nil {
+		s.mu.Lock()
+		s.Universe = previous
+		s.mu.Unlock()
+		return err
+	}
+	return nil
+}
+
+// EnterSystem swaps the active system's authored objects out and spawns the
+// new system's star and bodies. Mission and GM objects are left alone.
+func (s *Simulator) EnterSystem(id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.Universe == nil {
+		return fmt.Errorf("no universe loaded")
+	}
+	system, ok := s.Universe.Systems[id]
+	if !ok {
+		return fmt.Errorf("unknown system: %s", id)
+	}
+	if s.SystemID == id {
+		return nil
+	}
+	if s.ObjectClasses == nil {
+		return fmt.Errorf("no object classes loaded")
+	}
+	if _, ok := s.ObjectClasses[system.Star.Class]; !ok {
+		return fmt.Errorf("system %s star uses unknown object class %q", id, system.Star.Class)
+	}
+	for _, spec := range system.Objects {
+		if _, ok := s.ObjectClasses[spec.Class]; !ok {
+			return fmt.Errorf("system %s object %s uses unknown object class %q", id, spec.ID, spec.Class)
+		}
+	}
+
+	for objID, obj := range s.Objects {
+		if obj.SystemID != "" {
+			s.removeObjectLocked(objID)
+		}
+	}
+
+	s.SystemID = id
+	if err := s.spawnObjectLocked(system.Star.ID, system.Star.Class, system.Star.Name, toShipVector(system.Star.Position), id, nil); err != nil {
+		return err
+	}
+	for _, spec := range system.Objects {
+		if err := s.spawnObjectLocked(spec.ID, spec.Class, spec.Name, toShipVector(spec.Position), id, spec.Data); err != nil {
+			return err
+		}
+	}
+
+	log.Printf("Entered system: %s (%d objects)", system.Name, len(system.Objects)+1)
+	return nil
+}
+
+// UniverseSnapshot returns the static galaxy graph.
+func (s *Simulator) UniverseSnapshot() map[string]interface{} {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	active := s.SystemID
+	if active == "" && s.Universe != nil {
+		active = s.Universe.Active
+	}
+	out := map[string]interface{}{
+		"active_system": active,
+		"systems":       []interface{}{},
+		"links":         []interface{}{},
+	}
+	if s.Universe == nil {
+		return out
+	}
+
+	systems := make([]interface{}, 0, len(s.Universe.Systems))
+	for _, id := range s.Universe.SystemIDs() {
+		system := s.Universe.Systems[id]
+		systems = append(systems, map[string]interface{}{
+			"id":          system.ID,
+			"name":        system.Name,
+			"description": system.Description,
+			"position":    vec3Map(system.Position),
+		})
+	}
+	links := make([]interface{}, 0, len(s.Universe.Links))
+	for _, link := range s.Universe.Links {
+		links = append(links, map[string]interface{}{
+			"from":           link.From,
+			"to":             link.To,
+			"type":           link.Type,
+			"travel_seconds": link.TravelSeconds,
+		})
+	}
+	out["systems"] = systems
+	out["links"] = links
+	return out
+}
+
+// SystemSnapshot returns the active system's metadata and primary star.
+func (s *Simulator) SystemSnapshot() map[string]interface{} {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	if s.Universe == nil || s.SystemID == "" {
+		return nil
+	}
+	system, ok := s.Universe.Systems[s.SystemID]
+	if !ok {
+		return nil
+	}
+
+	star := map[string]interface{}{
+		"id":           system.Star.ID,
+		"name":         system.Star.Name,
+		"class":        system.Star.Class,
+		"position":     vec3Map(system.Star.Position),
+		"light_energy": system.Star.LightEnergy,
+	}
+	if class, ok := s.ObjectClasses[system.Star.Class]; ok && class != nil {
+		star["visual"] = class.Visual
+		star["color"] = class.Color
+		star["radius"] = class.Radius
+	}
+	return map[string]interface{}{
+		"id":          system.ID,
+		"name":        system.Name,
+		"description": system.Description,
+		"star":        star,
+	}
+}
+
+func toShipVector(v universe.Vec3) ship.Vector3 {
+	return ship.Vector3{X: v.X, Y: v.Y, Z: v.Z}
+}
+
+func vec3Map(v universe.Vec3) map[string]float64 {
+	return map[string]float64{"x": v.X, "y": v.Y, "z": v.Z}
 }
 
 func (s *Simulator) Start() {
@@ -540,7 +698,12 @@ func (s *Simulator) spawnTorpedoLocked(shooter *ship.Ship, target *ship.Ship, we
 func (s *Simulator) SpawnObject(id, objType string, position ship.Vector3) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.spawnObjectLocked(id, objType, "", position, "", nil)
+}
 
+// spawnObjectLocked creates an object from its class. SystemID is empty for
+// mission and GM objects so EnterSystem never removes them.
+func (s *Simulator) spawnObjectLocked(id, objType, name string, position ship.Vector3, systemID string, data map[string]interface{}) error {
 	if objType == "" {
 		return fmt.Errorf("unknown object class: %q", objType)
 	}
@@ -557,16 +720,25 @@ func (s *Simulator) SpawnObject(id, objType string, position ship.Vector3) error
 	obj := &Object{
 		ID:       id,
 		Type:     objType,
+		Name:     name,
+		SystemID: systemID,
 		Position: position,
 		Velocity: ship.Vector3{X: 0, Y: 0, Z: 0},
 		Rotation: ship.Quaternion{W: 1, X: 0, Y: 0, Z: 0},
 		Data:     make(map[string]interface{}),
 	}
 	if class != nil {
-		obj.Name = class.Name
+		if obj.Name == "" {
+			obj.Name = class.Name
+		}
 		obj.Category = class.Category
+		obj.Visual = class.Visual
 		obj.Radius = class.Radius
 		obj.Solid = class.Solid
+		obj.Color = class.Color
+	}
+	for key, value := range data {
+		obj.Data[key] = value
 	}
 
 	s.Objects[id] = obj
@@ -577,7 +749,10 @@ func (s *Simulator) SpawnObject(id, objType string, position ship.Vector3) error
 func (s *Simulator) RemoveObject(id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.removeObjectLocked(id)
+}
 
+func (s *Simulator) removeObjectLocked(id string) {
 	delete(s.Objects, id)
 	for key := range s.waypointHits {
 		if len(key) > len(id) && key[:len(id)+1] == id+":" {
@@ -707,7 +882,7 @@ func (s *Simulator) ObjectClassCatalog() []map[string]interface{} {
 			continue
 		}
 		out = append(out, map[string]interface{}{
-			"id": c.ID, "name": c.Name, "category": c.Category,
+			"id": c.ID, "name": c.Name, "category": c.Category, "visual": c.Visual,
 		})
 	}
 	sortMaps(out)
@@ -810,6 +985,7 @@ func (s *Simulator) CreateSnapshot() {
 
 	snapshot := &Snapshot{
 		Time:          s.CurrentTime,
+		SystemID:      s.SystemID,
 		Ships:         s.copyShips(),
 		Projectiles:   s.copyProjectiles(),
 		Objects:       s.copyObjects(),
@@ -830,6 +1006,7 @@ func (s *Simulator) RestoreSnapshot(index int) error {
 
 	snapshot := s.Snapshots[index]
 	s.CurrentTime = snapshot.Time
+	s.SystemID = snapshot.SystemID
 	// Deep-copy on restore so post-restore ticks never mutate the stored
 	// snapshot. The old code aliased the snapshot maps directly.
 	restoredShips := make(map[string]*ship.Ship, len(snapshot.Ships))

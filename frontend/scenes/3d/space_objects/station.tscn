@@ -1,0 +1,115 @@
+[gd_scene format=3 uid="uid://ded11ml41pxax"]
+
+[ext_resource type="Script" uid="uid://cy8ynkisvrp2n" path="res://scripts/3d/space_object_visual.gd" id="1_visual"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 0.62
+outer_radius = 0.92
+rings = 32
+ring_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hull"]
+metallic = 0.7
+roughness = 0.55
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_core"]
+top_radius = 0.16
+bottom_radius = 0.22
+height = 1.35
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="BoxMesh_spine"]
+size = Vector3(0.08, 1.7, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spine"]
+albedo_color = Color(0.3, 0.3, 0.35, 1)
+metallic = 0.8
+roughness = 0.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_window"]
+radius = 0.025
+height = 0.05
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_window"]
+shading_mode = 2
+albedo_color = Color(1, 0.82, 0.55, 1)
+emission_enabled = true
+emission = Color(1, 0.82, 0.55, 1)
+emission_energy_multiplier = 3.0
+
+[node name="Station" type="Node3D" unique_id=748392682]
+script = ExtResource("1_visual")
+spin_speed = 0.05
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=1164955527]
+mesh = SubResource("TorusMesh_ring")
+surface_material_override/0 = SubResource("StandardMaterial3D_hull")
+metadata/tint = true
+
+[node name="Core" type="MeshInstance3D" parent="." unique_id=1639361750]
+mesh = SubResource("CylinderMesh_core")
+surface_material_override/0 = SubResource("StandardMaterial3D_hull")
+metadata/tint = true
+
+[node name="Spine" type="MeshInstance3D" parent="." unique_id=223404051]
+mesh = SubResource("BoxMesh_spine")
+surface_material_override/0 = SubResource("StandardMaterial3D_spine")
+
+[node name="Windows" type="Node3D" parent="." unique_id=1887902094]
+
+[node name="Window0" type="MeshInstance3D" parent="Windows" unique_id=2081807297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0, 0)
+mesh = SubResource("SphereMesh_window")
+surface_material_override/0 = SubResource("StandardMaterial3D_window")
+
+[node name="Window1" type="MeshInstance3D" parent="Windows" unique_id=741775714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.631, 0, 0.458)
+mesh = SubResource("SphereMesh_window")
+surface_material_override/0 = SubResource("StandardMaterial3D_window")
+
+[node name="Window2" type="MeshInstance3D" parent="Windows" unique_id=1313281920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.241, 0, 0.742)
+mesh = SubResource("SphereMesh_window")
+surface_material_override/0 = SubResource("StandardMaterial3D_window")
+
+[node name="Window3" type="MeshInstance3D" parent="Windows" unique_id=1191081653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.241, 0, 0.742)
+mesh = SubResource("SphereMesh_window")
+surface_material_override/0 = SubResource("StandardMaterial3D_window")
+
+[node name="Window4" type="MeshInstance3D" parent="Windows" unique_id=1568650417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.631, 0, 0.458)
+mesh = SubResource("SphereMesh_window")
+surface_material_override/0 = SubResource("StandardMaterial3D_window")
+
+[node name="Window5" type="MeshInstance3D" parent="Windows" unique_id=1046022502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0, 0)
+mesh = SubResource("SphereMesh_window")
+surface_material_override/0 = SubResource("StandardMaterial3D_window")
+
+[node name="Window6" type="MeshInstance3D" parent="Windows" unique_id=640416500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.631, 0, -0.458)
+mesh = SubResource("SphereMesh_window")
+surface_material_override/0 = SubResource("StandardMaterial3D_window")
+
+[node name="Window7" type="MeshInstance3D" parent="Windows" unique_id=1203267612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.241, 0, -0.742)
+mesh = SubResource("SphereMesh_window")
+surface_material_override/0 = SubResource("StandardMaterial3D_window")
+
+[node name="Window8" type="MeshInstance3D" parent="Windows" unique_id=484211125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.241, 0, -0.742)
+mesh = SubResource("SphereMesh_window")
+surface_material_override/0 = SubResource("StandardMaterial3D_window")
+
+[node name="Window9" type="MeshInstance3D" parent="Windows" unique_id=678826117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.631, 0, -0.458)
+mesh = SubResource("SphereMesh_window")
+surface_material_override/0 = SubResource("StandardMaterial3D_window")
+
+[node name="Beacon" type="OmniLight3D" parent="." unique_id=1942459770]
+light_color = Color(1, 0.78, 0.45, 1)
+light_energy = 1.2
+omni_range = 3.0

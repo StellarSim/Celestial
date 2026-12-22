@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://cxk7mpw4r2q08"]
+[gd_scene format=3 uid="uid://cxk7mpw4r2q08"]
 
-[ext_resource type="Script" path="res://scripts/ui/relay_panel.gd" id="1_relay"]
+[ext_resource type="Script" uid="uid://di68goc8x6w86" path="res://scripts/ui/relay_panel.gd" id="1_relay"]
 
-[node name="RelayPanel" type="Control"]
+[node name="RelayPanel" type="Control" unique_id=1697417955]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_relay")
 
-[node name="MainSplit" type="HSplitContainer" parent="."]
+[node name="MainSplit" type="HSplitContainer" parent="." unique_id=1857185445]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,214 +20,217 @@ offset_left = 10.0
 offset_top = 10.0
 offset_right = -10.0
 offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+split_offsets = PackedInt32Array(600)
 split_offset = 600
 
-[node name="MapSection" type="PanelContainer" parent="MainSplit"]
+[node name="MapSection" type="PanelContainer" parent="MainSplit" unique_id=1730847266]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="MapContent" type="VBoxContainer" parent="MainSplit/MapSection"]
+[node name="MapContent" type="VBoxContainer" parent="MainSplit/MapSection" unique_id=1358991570]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="MapHeader" type="HBoxContainer" parent="MainSplit/MapSection/MapContent"]
+[node name="MapHeader" type="HBoxContainer" parent="MainSplit/MapSection/MapContent" unique_id=540442336]
 layout_mode = 2
 
-[node name="MapTitle" type="Label" parent="MainSplit/MapSection/MapContent/MapHeader"]
+[node name="MapTitle" type="Label" parent="MainSplit/MapSection/MapContent/MapHeader" unique_id=439090042]
 layout_mode = 2
 text = "SECTOR MAP"
 
-[node name="Spacer" type="Control" parent="MainSplit/MapSection/MapContent/MapHeader"]
+[node name="Spacer" type="Control" parent="MainSplit/MapSection/MapContent/MapHeader" unique_id=1674082907]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ZoomOut" type="Button" parent="MainSplit/MapSection/MapContent/MapHeader"]
+[node name="ZoomOut" type="Button" parent="MainSplit/MapSection/MapContent/MapHeader" unique_id=916153104]
 unique_name_in_owner = true
 layout_mode = 2
 text = "-"
 
-[node name="ZoomLevel" type="Label" parent="MainSplit/MapSection/MapContent/MapHeader"]
+[node name="ZoomLevel" type="Label" parent="MainSplit/MapSection/MapContent/MapHeader" unique_id=629709492]
 unique_name_in_owner = true
 layout_mode = 2
 text = "100%"
 
-[node name="ZoomIn" type="Button" parent="MainSplit/MapSection/MapContent/MapHeader"]
+[node name="ZoomIn" type="Button" parent="MainSplit/MapSection/MapContent/MapHeader" unique_id=746423419]
 unique_name_in_owner = true
 layout_mode = 2
 text = "+"
 
-[node name="TacticalMap" type="Control" parent="MainSplit/MapSection/MapContent"]
+[node name="TacticalMap" type="Control" parent="MainSplit/MapSection/MapContent" unique_id=608736830]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="MapControls" type="HBoxContainer" parent="MainSplit/MapSection/MapContent"]
+[node name="MapControls" type="HBoxContainer" parent="MainSplit/MapSection/MapContent" unique_id=688460419]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="CenterPlayer" type="Button" parent="MainSplit/MapSection/MapContent/MapControls"]
+[node name="CenterPlayer" type="Button" parent="MainSplit/MapSection/MapContent/MapControls" unique_id=759165941]
 unique_name_in_owner = true
 layout_mode = 2
 text = "CENTER ON SHIP"
 
-[node name="ShowWaypoints" type="CheckButton" parent="MainSplit/MapSection/MapContent/MapControls"]
+[node name="ShowWaypoints" type="CheckButton" parent="MainSplit/MapSection/MapContent/MapControls" unique_id=1851806785]
 unique_name_in_owner = true
 layout_mode = 2
 button_pressed = true
 text = "WAYPOINTS"
 
-[node name="ShowGrid" type="CheckButton" parent="MainSplit/MapSection/MapContent/MapControls"]
+[node name="ShowGrid" type="CheckButton" parent="MainSplit/MapSection/MapContent/MapControls" unique_id=1415005266]
 unique_name_in_owner = true
 layout_mode = 2
 button_pressed = true
 text = "GRID"
 
-[node name="RightSection" type="VBoxContainer" parent="MainSplit"]
+[node name="RightSection" type="VBoxContainer" parent="MainSplit" unique_id=1594355993]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="WaypointSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="WaypointSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=149704584]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="WaypointContent" type="VBoxContainer" parent="MainSplit/RightSection/WaypointSection"]
+[node name="WaypointContent" type="VBoxContainer" parent="MainSplit/RightSection/WaypointSection" unique_id=1982848025]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="WaypointHeader" type="Label" parent="MainSplit/RightSection/WaypointSection/WaypointContent"]
+[node name="WaypointHeader" type="Label" parent="MainSplit/RightSection/WaypointSection/WaypointContent" unique_id=1361147026]
 layout_mode = 2
 text = "WAYPOINT MANAGEMENT"
 horizontal_alignment = 1
 
-[node name="WaypointList" type="ItemList" parent="MainSplit/RightSection/WaypointSection/WaypointContent"]
+[node name="WaypointList" type="ItemList" parent="MainSplit/RightSection/WaypointSection/WaypointContent" unique_id=127845825]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="WaypointActions" type="HBoxContainer" parent="MainSplit/RightSection/WaypointSection/WaypointContent"]
+[node name="WaypointActions" type="HBoxContainer" parent="MainSplit/RightSection/WaypointSection/WaypointContent" unique_id=286002884]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="AddWaypoint" type="Button" parent="MainSplit/RightSection/WaypointSection/WaypointContent/WaypointActions"]
+[node name="AddWaypoint" type="Button" parent="MainSplit/RightSection/WaypointSection/WaypointContent/WaypointActions" unique_id=1382632306]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "ADD"
 
-[node name="RemoveWaypoint" type="Button" parent="MainSplit/RightSection/WaypointSection/WaypointContent/WaypointActions"]
+[node name="RemoveWaypoint" type="Button" parent="MainSplit/RightSection/WaypointSection/WaypointContent/WaypointActions" unique_id=1340222322]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "REMOVE"
 
-[node name="SendToFlight" type="Button" parent="MainSplit/RightSection/WaypointSection/WaypointContent/WaypointActions"]
+[node name="SendToFlight" type="Button" parent="MainSplit/RightSection/WaypointSection/WaypointContent/WaypointActions" unique_id=1772983098]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "→ FLIGHT"
 
-[node name="SelectedInfo" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="SelectedInfo" type="PanelContainer" parent="MainSplit/RightSection" unique_id=511546237]
 layout_mode = 2
 
-[node name="SelectedContent" type="VBoxContainer" parent="MainSplit/RightSection/SelectedInfo"]
+[node name="SelectedContent" type="VBoxContainer" parent="MainSplit/RightSection/SelectedInfo" unique_id=250210995]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="SelectedHeader" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent"]
+[node name="SelectedHeader" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent" unique_id=650355272]
 layout_mode = 2
 text = "SELECTED CONTACT"
 horizontal_alignment = 1
 
-[node name="SelectedName" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent"]
+[node name="SelectedName" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent" unique_id=1824749686]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "---"
 horizontal_alignment = 1
 
-[node name="SelectedDetails" type="GridContainer" parent="MainSplit/RightSection/SelectedInfo/SelectedContent"]
+[node name="SelectedDetails" type="GridContainer" parent="MainSplit/RightSection/SelectedInfo/SelectedContent" unique_id=1416299546]
 layout_mode = 2
 columns = 2
 
-[node name="DistLabel" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails"]
+[node name="DistLabel" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails" unique_id=617382233]
 layout_mode = 2
 text = "Distance:"
 
-[node name="DistValue" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails"]
+[node name="DistValue" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails" unique_id=1431619479]
 unique_name_in_owner = true
 layout_mode = 2
 text = "---"
 
-[node name="BearingLabel" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails"]
+[node name="BearingLabel" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails" unique_id=1288361750]
 layout_mode = 2
 text = "Bearing:"
 
-[node name="BearingValue" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails"]
+[node name="BearingValue" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails" unique_id=343155204]
 unique_name_in_owner = true
 layout_mode = 2
 text = "---"
 
-[node name="TypeLabel" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails"]
+[node name="TypeLabel" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails" unique_id=1808612089]
 layout_mode = 2
 text = "Type:"
 
-[node name="TypeValue" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails"]
+[node name="TypeValue" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails" unique_id=1832792220]
 unique_name_in_owner = true
 layout_mode = 2
 text = "---"
 
-[node name="FactionLabel" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails"]
+[node name="FactionLabel" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails" unique_id=1276466757]
 layout_mode = 2
 text = "Faction:"
 
-[node name="FactionValue" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails"]
+[node name="FactionValue" type="Label" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedDetails" unique_id=1354196472]
 unique_name_in_owner = true
 layout_mode = 2
 text = "---"
 
-[node name="SelectedActions" type="HBoxContainer" parent="MainSplit/RightSection/SelectedInfo/SelectedContent"]
+[node name="SelectedActions" type="HBoxContainer" parent="MainSplit/RightSection/SelectedInfo/SelectedContent" unique_id=1547205156]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="MarkTarget" type="Button" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedActions"]
+[node name="MarkTarget" type="Button" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedActions" unique_id=162331349]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "MARK TARGET"
 
-[node name="SetWaypoint" type="Button" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedActions"]
+[node name="SetWaypoint" type="Button" parent="MainSplit/RightSection/SelectedInfo/SelectedContent/SelectedActions" unique_id=1365047773]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SET WAYPOINT"
 
-[node name="ProbeSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="ProbeSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=864712372]
 layout_mode = 2
 
-[node name="ProbeContent" type="VBoxContainer" parent="MainSplit/RightSection/ProbeSection"]
+[node name="ProbeContent" type="VBoxContainer" parent="MainSplit/RightSection/ProbeSection" unique_id=1017477540]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ProbeHeader" type="Label" parent="MainSplit/RightSection/ProbeSection/ProbeContent"]
+[node name="ProbeHeader" type="Label" parent="MainSplit/RightSection/ProbeSection/ProbeContent" unique_id=1974914830]
 layout_mode = 2
 text = "PROBE CONTROL"
 horizontal_alignment = 1
 
-[node name="ProbeInventory" type="HBoxContainer" parent="MainSplit/RightSection/ProbeSection/ProbeContent"]
+[node name="ProbeInventory" type="HBoxContainer" parent="MainSplit/RightSection/ProbeSection/ProbeContent" unique_id=1198112958]
 layout_mode = 2
 
-[node name="ProbeLabel" type="Label" parent="MainSplit/RightSection/ProbeSection/ProbeContent/ProbeInventory"]
+[node name="ProbeLabel" type="Label" parent="MainSplit/RightSection/ProbeSection/ProbeContent/ProbeInventory" unique_id=568781424]
 layout_mode = 2
 text = "Probes Available:"
 
-[node name="ProbeCount" type="Label" parent="MainSplit/RightSection/ProbeSection/ProbeContent/ProbeInventory"]
+[node name="ProbeCount" type="Label" parent="MainSplit/RightSection/ProbeSection/ProbeContent/ProbeInventory" unique_id=1632129135]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "5"
 horizontal_alignment = 2
 
-[node name="LaunchProbe" type="Button" parent="MainSplit/RightSection/ProbeSection/ProbeContent"]
+[node name="LaunchProbe" type="Button" parent="MainSplit/RightSection/ProbeSection/ProbeContent" unique_id=326932815]
 unique_name_in_owner = true
 layout_mode = 2
 text = "LAUNCH PROBE"

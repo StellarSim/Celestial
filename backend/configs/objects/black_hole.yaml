@@ -1,6 +1,7 @@
 id: black_hole
 name: Black Hole
 category: hazard
+visual: black_hole
 description: Gravitational hazard. Keep clear.
 radius: 500.0
 solid: false

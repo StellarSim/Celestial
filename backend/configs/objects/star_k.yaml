@@ -1,0 +1,10 @@
+id: star_k
+name: K-Type Star
+category: star
+visual: star
+description: An orange main-sequence star.
+radius: 900.0
+solid: true
+scannable: true
+sensor_signature: 400.0
+color: "#ffc078"

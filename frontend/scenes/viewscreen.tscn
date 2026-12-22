@@ -13,6 +13,7 @@ shader_parameter/nebula_color_c = Color(0.32, 0.09, 0.17, 1)
 shader_parameter/nebula_scale = 2.0
 shader_parameter/nebula_intensity = 0.18
 shader_parameter/nebula_coverage = 0.45
+shader_parameter/travel = Vector3(0, 0, 0)
 
 [sub_resource type="Sky" id="Sky_nebula"]
 sky_material = SubResource("SkyMat_nebula")
@@ -62,6 +63,8 @@ light_energy = 0.3
 
 [node name="Ships" type="Node3D" parent="." unique_id=1822142935]
 
+[node name="Objects" type="Node3D" parent="." unique_id=634626886]
+
 [node name="Projectiles" type="Node3D" parent="." unique_id=894896507]
 
 [node name="Effects" type="Node3D" parent="." unique_id=8857859]
@@ -104,6 +107,12 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 14
 text = "Heavy Cruiser"
+
+[node name="SystemName" type="Label" parent="UI/HUD/TopHUD/LeftInfo" unique_id=778443174]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.75, 1, 1)
+theme_override_font_sizes/font_size = 12
 
 [node name="Spacer" type="Control" parent="UI/HUD/TopHUD" unique_id=1893233908]
 layout_mode = 2

@@ -1,0 +1,11 @@
+active_system: sol
+
+links:
+  - from: sol
+    to: alpha_centauri
+    type: jump_gate
+    travel_seconds: 300.0
+  - from: alpha_centauri
+    to: sol
+    type: jump_gate
+    travel_seconds: 300.0

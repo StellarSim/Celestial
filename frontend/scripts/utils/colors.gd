@@ -120,3 +120,16 @@ static func get_damage_section_color(health_percent: float) -> Color:
 		return DAMAGE_HEAVY
 	else:
 		return DAMAGE_CRITICAL
+
+
+## Parses a CSS-style colour from the server, falling back when the value is
+## empty or malformed. Server colours are authored as "#rrggbb".
+static func from_hex(value: Variant, fallback: Color = Color(0.78, 0.84, 0.9)) -> Color:
+	if value is Color:
+		return value
+	var text := str(value).strip_edges()
+	if text.is_empty():
+		return fallback
+	if text.begins_with("#"):
+		return Color.html(text)
+	return Color.from_string(text, fallback)

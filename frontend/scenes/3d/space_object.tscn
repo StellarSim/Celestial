@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://dc6626u7a44av"]
+
+[ext_resource type="Script" uid="uid://b07y2sqnakacg" path="res://scripts/3d/space_object.gd" id="1_object"]
+
+[node name="SpaceObject" type="Node3D" unique_id=1142854754]
+script = ExtResource("1_object")
+
+[node name="Visual" type="Node3D" parent="." unique_id=1192640521]
+
+[node name="Label" type="Label3D" parent="." unique_id=1961179402]
+visible = false
+pixel_size = 0.001
+billboard = 1
+fixed_size = true
+modulate = Color(0.78, 0.88, 1, 0.9)
+outline_modulate = Color(0, 0, 0, 0.85)
+font_size = 20
+outline_size = 5

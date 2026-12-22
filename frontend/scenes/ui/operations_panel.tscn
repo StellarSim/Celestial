@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://dwk7mp4r2q08j"]
+[gd_scene format=3 uid="uid://dwk7mp4r2q08j"]
 
-[ext_resource type="Script" path="res://scripts/ui/operations_panel.gd" id="1_ops"]
+[ext_resource type="Script" uid="uid://ehdwi7827vx4" path="res://scripts/ui/operations_panel.gd" id="1_ops"]
 
-[node name="OperationsPanel" type="Control"]
+[node name="OperationsPanel" type="Control" unique_id=1402151403]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ops")
 
-[node name="MainSplit" type="HSplitContainer" parent="."]
+[node name="MainSplit" type="HSplitContainer" parent="." unique_id=296879561]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,319 +20,322 @@ offset_left = 10.0
 offset_top = 10.0
 offset_right = -10.0
 offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+split_offsets = PackedInt32Array(500)
 split_offset = 500
 
-[node name="LeftSection" type="VBoxContainer" parent="MainSplit"]
+[node name="LeftSection" type="VBoxContainer" parent="MainSplit" unique_id=197173576]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="SensorSection" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="SensorSection" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=222861079]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="SensorContent" type="VBoxContainer" parent="MainSplit/LeftSection/SensorSection"]
+[node name="SensorContent" type="VBoxContainer" parent="MainSplit/LeftSection/SensorSection" unique_id=957188087]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="SensorHeader" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent"]
+[node name="SensorHeader" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent" unique_id=1447685203]
 layout_mode = 2
 text = "SENSOR ARRAY"
 horizontal_alignment = 1
 
-[node name="SensorStatus" type="GridContainer" parent="MainSplit/LeftSection/SensorSection/SensorContent"]
+[node name="SensorStatus" type="GridContainer" parent="MainSplit/LeftSection/SensorSection/SensorContent" unique_id=1133197268]
 layout_mode = 2
 columns = 2
 
-[node name="ShortRangeLabel" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus"]
+[node name="ShortRangeLabel" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus" unique_id=1564949533]
 layout_mode = 2
 text = "Short Range:"
 
-[node name="ShortRangeValue" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus"]
+[node name="ShortRangeValue" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus" unique_id=919131675]
 unique_name_in_owner = true
 layout_mode = 2
 text = "ONLINE"
 horizontal_alignment = 2
 
-[node name="LongRangeLabel" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus"]
+[node name="LongRangeLabel" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus" unique_id=541035071]
 layout_mode = 2
 text = "Long Range:"
 
-[node name="LongRangeValue" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus"]
+[node name="LongRangeValue" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus" unique_id=706032263]
 unique_name_in_owner = true
 layout_mode = 2
 text = "ONLINE"
 horizontal_alignment = 2
 
-[node name="ScanResolution" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus"]
+[node name="ScanResolution" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus" unique_id=330616136]
 layout_mode = 2
 text = "Resolution:"
 
-[node name="ResolutionValue" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus"]
+[node name="ResolutionValue" type="Label" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorStatus" unique_id=846784566]
 unique_name_in_owner = true
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="SensorModes" type="HBoxContainer" parent="MainSplit/LeftSection/SensorSection/SensorContent"]
+[node name="SensorModes" type="HBoxContainer" parent="MainSplit/LeftSection/SensorSection/SensorContent" unique_id=1125920370]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="PassiveBtn" type="Button" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorModes"]
+[node name="PassiveBtn" type="Button" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorModes" unique_id=962145457]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+toggle_mode = true
 text = "PASSIVE"
-toggle_mode = true
 
-[node name="ActiveBtn" type="Button" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorModes"]
+[node name="ActiveBtn" type="Button" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorModes" unique_id=986016127]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+toggle_mode = true
 text = "ACTIVE"
-toggle_mode = true
 
-[node name="DeepScanBtn" type="Button" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorModes"]
+[node name="DeepScanBtn" type="Button" parent="MainSplit/LeftSection/SensorSection/SensorContent/SensorModes" unique_id=890359314]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "DEEP SCAN"
 toggle_mode = true
+text = "DEEP SCAN"
 
-[node name="ScanProgress" type="ProgressBar" parent="MainSplit/LeftSection/SensorSection/SensorContent"]
+[node name="ScanProgress" type="ProgressBar" parent="MainSplit/LeftSection/SensorSection/SensorContent" unique_id=79425267]
 unique_name_in_owner = true
 layout_mode = 2
 show_percentage = false
 
-[node name="ContactList" type="ItemList" parent="MainSplit/LeftSection/SensorSection/SensorContent"]
+[node name="ContactList" type="ItemList" parent="MainSplit/LeftSection/SensorSection/SensorContent" unique_id=505137030]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ShieldSection" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="ShieldSection" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=2086402895]
 layout_mode = 2
 
-[node name="ShieldContent" type="VBoxContainer" parent="MainSplit/LeftSection/ShieldSection"]
+[node name="ShieldContent" type="VBoxContainer" parent="MainSplit/LeftSection/ShieldSection" unique_id=1712023494]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ShieldHeader" type="Label" parent="MainSplit/LeftSection/ShieldSection/ShieldContent"]
+[node name="ShieldHeader" type="Label" parent="MainSplit/LeftSection/ShieldSection/ShieldContent" unique_id=807317559]
 layout_mode = 2
 text = "SHIELD CONTROL"
 horizontal_alignment = 1
 
-[node name="ShieldDiagram" type="Control" parent="MainSplit/LeftSection/ShieldSection/ShieldContent"]
+[node name="ShieldDiagram" type="Control" parent="MainSplit/LeftSection/ShieldSection/ShieldContent" unique_id=750687854]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 
-[node name="ShieldControls" type="HBoxContainer" parent="MainSplit/LeftSection/ShieldSection/ShieldContent"]
+[node name="ShieldControls" type="HBoxContainer" parent="MainSplit/LeftSection/ShieldSection/ShieldContent" unique_id=687842403]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ShieldsUp" type="Button" parent="MainSplit/LeftSection/ShieldSection/ShieldContent/ShieldControls"]
+[node name="ShieldsUp" type="Button" parent="MainSplit/LeftSection/ShieldSection/ShieldContent/ShieldControls" unique_id=1889187560]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SHIELDS UP"
 
-[node name="ShieldsDown" type="Button" parent="MainSplit/LeftSection/ShieldSection/ShieldContent/ShieldControls"]
+[node name="ShieldsDown" type="Button" parent="MainSplit/LeftSection/ShieldSection/ShieldContent/ShieldControls" unique_id=657054862]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SHIELDS DOWN"
 
-[node name="ShieldFrequency" type="HBoxContainer" parent="MainSplit/LeftSection/ShieldSection/ShieldContent"]
+[node name="ShieldFrequency" type="HBoxContainer" parent="MainSplit/LeftSection/ShieldSection/ShieldContent" unique_id=676306039]
 layout_mode = 2
 
-[node name="FreqLabel" type="Label" parent="MainSplit/LeftSection/ShieldSection/ShieldContent/ShieldFrequency"]
+[node name="FreqLabel" type="Label" parent="MainSplit/LeftSection/ShieldSection/ShieldContent/ShieldFrequency" unique_id=1094342238]
 layout_mode = 2
 text = "Frequency:"
 
-[node name="FreqSlider" type="HSlider" parent="MainSplit/LeftSection/ShieldSection/ShieldContent/ShieldFrequency"]
+[node name="FreqSlider" type="HSlider" parent="MainSplit/LeftSection/ShieldSection/ShieldContent/ShieldFrequency" unique_id=1768617167]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 999.0
 value = 500.0
 
-[node name="RotateBtn" type="Button" parent="MainSplit/LeftSection/ShieldSection/ShieldContent/ShieldFrequency"]
+[node name="RotateBtn" type="Button" parent="MainSplit/LeftSection/ShieldSection/ShieldContent/ShieldFrequency" unique_id=775607652]
 unique_name_in_owner = true
 layout_mode = 2
 text = "ROTATE"
 
-[node name="RightSection" type="VBoxContainer" parent="MainSplit"]
+[node name="RightSection" type="VBoxContainer" parent="MainSplit" unique_id=1278265813]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="SystemsSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="SystemsSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=1617585504]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="SystemsContent" type="VBoxContainer" parent="MainSplit/RightSection/SystemsSection"]
+[node name="SystemsContent" type="VBoxContainer" parent="MainSplit/RightSection/SystemsSection" unique_id=1416374001]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SystemsHeader" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent"]
+[node name="SystemsHeader" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent" unique_id=160636658]
 layout_mode = 2
 text = "SHIP SYSTEMS"
 horizontal_alignment = 1
 
-[node name="SystemsList" type="VBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent"]
+[node name="SystemsList" type="VBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent" unique_id=418035292]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ReactorSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList"]
+[node name="ReactorSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList" unique_id=1514943044]
 layout_mode = 2
 
-[node name="ReactorLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ReactorSystem"]
-layout_mode = 2
+[node name="ReactorLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ReactorSystem" unique_id=531836738]
 custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
 text = "Reactor"
 
-[node name="ReactorBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ReactorSystem"]
+[node name="ReactorBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ReactorSystem" unique_id=1280600691]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ReactorValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ReactorSystem"]
+[node name="ReactorValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ReactorSystem" unique_id=1908513364]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="EnginesSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList"]
+[node name="EnginesSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList" unique_id=1272680896]
 layout_mode = 2
 
-[node name="EnginesLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/EnginesSystem"]
-layout_mode = 2
+[node name="EnginesLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/EnginesSystem" unique_id=185091229]
 custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
 text = "Engines"
 
-[node name="EnginesBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/EnginesSystem"]
+[node name="EnginesBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/EnginesSystem" unique_id=251925578]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="EnginesValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/EnginesSystem"]
+[node name="EnginesValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/EnginesSystem" unique_id=1874439799]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="WeaponsSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList"]
+[node name="WeaponsSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList" unique_id=1679503786]
 layout_mode = 2
 
-[node name="WeaponsLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/WeaponsSystem"]
-layout_mode = 2
+[node name="WeaponsLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/WeaponsSystem" unique_id=1908801983]
 custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
 text = "Weapons"
 
-[node name="WeaponsBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/WeaponsSystem"]
+[node name="WeaponsBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/WeaponsSystem" unique_id=1528567820]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="WeaponsValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/WeaponsSystem"]
+[node name="WeaponsValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/WeaponsSystem" unique_id=664577300]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="ShieldsSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList"]
+[node name="ShieldsSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList" unique_id=1069360241]
 layout_mode = 2
 
-[node name="ShieldsLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ShieldsSystem"]
-layout_mode = 2
+[node name="ShieldsLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ShieldsSystem" unique_id=1116557300]
 custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
 text = "Shields"
 
-[node name="ShieldsBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ShieldsSystem"]
+[node name="ShieldsBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ShieldsSystem" unique_id=416506543]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ShieldsValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ShieldsSystem"]
+[node name="ShieldsValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/ShieldsSystem" unique_id=1850885154]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="SensorsSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList"]
+[node name="SensorsSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList" unique_id=281244086]
 layout_mode = 2
 
-[node name="SensorsLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/SensorsSystem"]
-layout_mode = 2
+[node name="SensorsLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/SensorsSystem" unique_id=707567868]
 custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
 text = "Sensors"
 
-[node name="SensorsBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/SensorsSystem"]
+[node name="SensorsBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/SensorsSystem" unique_id=560679018]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SensorsValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/SensorsSystem"]
+[node name="SensorsValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/SensorsSystem" unique_id=1699619501]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="LifeSupportSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList"]
+[node name="LifeSupportSystem" type="HBoxContainer" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList" unique_id=1063144280]
 layout_mode = 2
 
-[node name="LifeSupportLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/LifeSupportSystem"]
-layout_mode = 2
+[node name="LifeSupportLabel" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/LifeSupportSystem" unique_id=2032583189]
 custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
 text = "Life Support"
 
-[node name="LifeSupportBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/LifeSupportSystem"]
+[node name="LifeSupportBar" type="ProgressBar" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/LifeSupportSystem" unique_id=802081345]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="LifeSupportValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/LifeSupportSystem"]
+[node name="LifeSupportValue" type="Label" parent="MainSplit/RightSection/SystemsSection/SystemsContent/SystemsList/LifeSupportSystem" unique_id=795526214]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="TransporterSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="TransporterSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=97428529]
 layout_mode = 2
 
-[node name="TransporterContent" type="VBoxContainer" parent="MainSplit/RightSection/TransporterSection"]
+[node name="TransporterContent" type="VBoxContainer" parent="MainSplit/RightSection/TransporterSection" unique_id=1222865477]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="TransporterHeader" type="Label" parent="MainSplit/RightSection/TransporterSection/TransporterContent"]
+[node name="TransporterHeader" type="Label" parent="MainSplit/RightSection/TransporterSection/TransporterContent" unique_id=1943982436]
 layout_mode = 2
 text = "TRANSPORTER CONTROL"
 horizontal_alignment = 1
 
-[node name="TransporterStatus" type="HBoxContainer" parent="MainSplit/RightSection/TransporterSection/TransporterContent"]
+[node name="TransporterStatus" type="HBoxContainer" parent="MainSplit/RightSection/TransporterSection/TransporterContent" unique_id=684635585]
 layout_mode = 2
 
-[node name="StatusLabel" type="Label" parent="MainSplit/RightSection/TransporterSection/TransporterContent/TransporterStatus"]
+[node name="StatusLabel" type="Label" parent="MainSplit/RightSection/TransporterSection/TransporterContent/TransporterStatus" unique_id=749153724]
 layout_mode = 2
 text = "Status:"
 
-[node name="StatusValue" type="Label" parent="MainSplit/RightSection/TransporterSection/TransporterContent/TransporterStatus"]
+[node name="StatusValue" type="Label" parent="MainSplit/RightSection/TransporterSection/TransporterContent/TransporterStatus" unique_id=804555129]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "READY"
 horizontal_alignment = 2
 
-[node name="TransporterControls" type="HBoxContainer" parent="MainSplit/RightSection/TransporterSection/TransporterContent"]
+[node name="TransporterControls" type="HBoxContainer" parent="MainSplit/RightSection/TransporterSection/TransporterContent" unique_id=293556208]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="BeamUpBtn" type="Button" parent="MainSplit/RightSection/TransporterSection/TransporterContent/TransporterControls"]
+[node name="BeamUpBtn" type="Button" parent="MainSplit/RightSection/TransporterSection/TransporterContent/TransporterControls" unique_id=1820598374]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "BEAM UP"
 
-[node name="BeamDownBtn" type="Button" parent="MainSplit/RightSection/TransporterSection/TransporterContent/TransporterControls"]
+[node name="BeamDownBtn" type="Button" parent="MainSplit/RightSection/TransporterSection/TransporterContent/TransporterControls" unique_id=1151448240]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "BEAM DOWN"
 
-[node name="EmergencyBtn" type="Button" parent="MainSplit/RightSection/TransporterSection/TransporterContent/TransporterControls"]
+[node name="EmergencyBtn" type="Button" parent="MainSplit/RightSection/TransporterSection/TransporterContent/TransporterControls" unique_id=1726851356]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

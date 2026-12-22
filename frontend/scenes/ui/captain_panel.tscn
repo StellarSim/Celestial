@@ -1,10 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://cfqk2mwp7r8aj"]
+[gd_scene format=3 uid="uid://cfqk2mwp7r8aj"]
 
-[ext_resource type="Script" path="res://scripts/ui/captain_panel.gd" id="1_captain"]
+[ext_resource type="Script" uid="uid://batd4k0n7mu2v" path="res://scripts/ui/captain_panel.gd" id="1_captain"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_alert"]
 
-[node name="CaptainPanel" type="Control"]
+[node name="CaptainPanel" type="Control" unique_id=833551086]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,7 +13,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_captain")
 
-[node name="MainSplit" type="HSplitContainer" parent="."]
+[node name="MainSplit" type="HSplitContainer" parent="." unique_id=1212141050]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,232 +22,232 @@ offset_left = 10.0
 offset_top = 10.0
 offset_right = -10.0
 offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+split_offsets = PackedInt32Array(500)
 split_offset = 500
 
-[node name="LeftSection" type="VBoxContainer" parent="MainSplit"]
+[node name="LeftSection" type="VBoxContainer" parent="MainSplit" unique_id=842588250]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ShipStatus" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="ShipStatus" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=1146807095]
 layout_mode = 2
 
-[node name="StatusContent" type="VBoxContainer" parent="MainSplit/LeftSection/ShipStatus"]
+[node name="StatusContent" type="VBoxContainer" parent="MainSplit/LeftSection/ShipStatus" unique_id=215181435]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="StatusHeader" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent"]
+[node name="StatusHeader" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent" unique_id=773513126]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "SHIP STATUS"
 horizontal_alignment = 1
 
-[node name="ShipName" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent"]
+[node name="ShipName" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent" unique_id=1509513784]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "USS ENTERPRISE"
 horizontal_alignment = 1
 
-[node name="StatusGrid" type="GridContainer" parent="MainSplit/LeftSection/ShipStatus/StatusContent"]
+[node name="StatusGrid" type="GridContainer" parent="MainSplit/LeftSection/ShipStatus/StatusContent" unique_id=4471466]
 layout_mode = 2
 columns = 2
 
-[node name="HullLabel" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid"]
+[node name="HullLabel" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid" unique_id=674512983]
 layout_mode = 2
 text = "Hull Integrity:"
 
-[node name="HullBar" type="ProgressBar" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid"]
+[node name="HullBar" type="ProgressBar" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid" unique_id=1844856559]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-max_value = 100.0
 
-[node name="ShieldsLabel" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid"]
+[node name="ShieldsLabel" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid" unique_id=406667034]
 layout_mode = 2
 text = "Shield Power:"
 
-[node name="ShieldsBar" type="ProgressBar" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid"]
+[node name="ShieldsBar" type="ProgressBar" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid" unique_id=683022227]
 unique_name_in_owner = true
 layout_mode = 2
-max_value = 100.0
 
-[node name="PowerLabel" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid"]
+[node name="PowerLabel" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid" unique_id=722483373]
 layout_mode = 2
 text = "Power Available:"
 
-[node name="PowerBar" type="ProgressBar" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid"]
+[node name="PowerBar" type="ProgressBar" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid" unique_id=989350733]
 unique_name_in_owner = true
 layout_mode = 2
-max_value = 100.0
 
-[node name="CrewLabel" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid"]
+[node name="CrewLabel" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid" unique_id=759628583]
 layout_mode = 2
 text = "Crew Status:"
 
-[node name="CrewValue" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid"]
+[node name="CrewValue" type="Label" parent="MainSplit/LeftSection/ShipStatus/StatusContent/StatusGrid" unique_id=1506442215]
 unique_name_in_owner = true
 layout_mode = 2
 text = "NOMINAL"
 
-[node name="AlertSection" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="AlertSection" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=2145830520]
 layout_mode = 2
 
-[node name="AlertContent" type="VBoxContainer" parent="MainSplit/LeftSection/AlertSection"]
+[node name="AlertContent" type="VBoxContainer" parent="MainSplit/LeftSection/AlertSection" unique_id=757128131]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="AlertHeader" type="Label" parent="MainSplit/LeftSection/AlertSection/AlertContent"]
+[node name="AlertHeader" type="Label" parent="MainSplit/LeftSection/AlertSection/AlertContent" unique_id=1971333959]
 layout_mode = 2
 text = "ALERT STATUS"
 horizontal_alignment = 1
 
-[node name="AlertButtons" type="HBoxContainer" parent="MainSplit/LeftSection/AlertSection/AlertContent"]
+[node name="AlertButtons" type="HBoxContainer" parent="MainSplit/LeftSection/AlertSection/AlertContent" unique_id=537389286]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="GreenAlert" type="Button" parent="MainSplit/LeftSection/AlertSection/AlertContent/AlertButtons"]
+[node name="GreenAlert" type="Button" parent="MainSplit/LeftSection/AlertSection/AlertContent/AlertButtons" unique_id=1359942787]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("ButtonGroup_alert")
 text = "GREEN"
-toggle_mode = true
-button_group = SubResource("ButtonGroup_alert")
 
-[node name="YellowAlert" type="Button" parent="MainSplit/LeftSection/AlertSection/AlertContent/AlertButtons"]
+[node name="YellowAlert" type="Button" parent="MainSplit/LeftSection/AlertSection/AlertContent/AlertButtons" unique_id=1477138082]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+toggle_mode = true
+button_group = SubResource("ButtonGroup_alert")
 text = "YELLOW"
-toggle_mode = true
-button_group = SubResource("ButtonGroup_alert")
 
-[node name="RedAlert" type="Button" parent="MainSplit/LeftSection/AlertSection/AlertContent/AlertButtons"]
+[node name="RedAlert" type="Button" parent="MainSplit/LeftSection/AlertSection/AlertContent/AlertButtons" unique_id=886797715]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "RED"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_alert")
+text = "RED"
 
-[node name="CurrentAlert" type="Label" parent="MainSplit/LeftSection/AlertSection/AlertContent"]
+[node name="CurrentAlert" type="Label" parent="MainSplit/LeftSection/AlertSection/AlertContent" unique_id=892898206]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "CONDITION GREEN"
 horizontal_alignment = 1
 
-[node name="Orders" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="Orders" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=42596136]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="OrdersContent" type="VBoxContainer" parent="MainSplit/LeftSection/Orders"]
+[node name="OrdersContent" type="VBoxContainer" parent="MainSplit/LeftSection/Orders" unique_id=834932569]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="OrdersHeader" type="Label" parent="MainSplit/LeftSection/Orders/OrdersContent"]
+[node name="OrdersHeader" type="Label" parent="MainSplit/LeftSection/Orders/OrdersContent" unique_id=1954682449]
 layout_mode = 2
 text = "STANDING ORDERS"
 horizontal_alignment = 1
 
-[node name="OrdersList" type="ItemList" parent="MainSplit/LeftSection/Orders/OrdersContent"]
+[node name="OrdersList" type="ItemList" parent="MainSplit/LeftSection/Orders/OrdersContent" unique_id=1149379192]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="OrderActions" type="HBoxContainer" parent="MainSplit/LeftSection/Orders/OrdersContent"]
+[node name="OrderActions" type="HBoxContainer" parent="MainSplit/LeftSection/Orders/OrdersContent" unique_id=1087103798]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="AddOrder" type="Button" parent="MainSplit/LeftSection/Orders/OrdersContent/OrderActions"]
+[node name="AddOrder" type="Button" parent="MainSplit/LeftSection/Orders/OrdersContent/OrderActions" unique_id=866130022]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "ADD ORDER"
 
-[node name="ClearOrders" type="Button" parent="MainSplit/LeftSection/Orders/OrdersContent/OrderActions"]
+[node name="ClearOrders" type="Button" parent="MainSplit/LeftSection/Orders/OrdersContent/OrderActions" unique_id=1960735051]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "CLEAR ALL"
 
-[node name="RightSection" type="VBoxContainer" parent="MainSplit"]
+[node name="RightSection" type="VBoxContainer" parent="MainSplit" unique_id=1602675955]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="MissionSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="MissionSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=2083695650]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="MissionContent" type="VBoxContainer" parent="MainSplit/RightSection/MissionSection"]
+[node name="MissionContent" type="VBoxContainer" parent="MainSplit/RightSection/MissionSection" unique_id=1854423609]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="MissionHeader" type="Label" parent="MainSplit/RightSection/MissionSection/MissionContent"]
+[node name="MissionHeader" type="Label" parent="MainSplit/RightSection/MissionSection/MissionContent" unique_id=1660997125]
 layout_mode = 2
 text = "MISSION OBJECTIVES"
 horizontal_alignment = 1
 
-[node name="MissionName" type="Label" parent="MainSplit/RightSection/MissionSection/MissionContent"]
+[node name="MissionName" type="Label" parent="MainSplit/RightSection/MissionSection/MissionContent" unique_id=1932947434]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Current Mission: ---"
 
-[node name="ObjectiveList" type="ItemList" parent="MainSplit/RightSection/MissionSection/MissionContent"]
+[node name="ObjectiveList" type="ItemList" parent="MainSplit/RightSection/MissionSection/MissionContent" unique_id=152330650]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="CommSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="CommSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=1132298663]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="CommContent" type="VBoxContainer" parent="MainSplit/RightSection/CommSection"]
+[node name="CommContent" type="VBoxContainer" parent="MainSplit/RightSection/CommSection" unique_id=1558806744]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="CommHeader" type="Label" parent="MainSplit/RightSection/CommSection/CommContent"]
+[node name="CommHeader" type="Label" parent="MainSplit/RightSection/CommSection/CommContent" unique_id=840037529]
 layout_mode = 2
 text = "COMMUNICATIONS LOG"
 horizontal_alignment = 1
 
-[node name="CommLog" type="RichTextLabel" parent="MainSplit/RightSection/CommSection/CommContent"]
+[node name="CommLog" type="RichTextLabel" parent="MainSplit/RightSection/CommSection/CommContent" unique_id=1819628167]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
 scroll_following = true
 
-[node name="QuickComm" type="HBoxContainer" parent="MainSplit/RightSection/CommSection/CommContent"]
+[node name="QuickComm" type="HBoxContainer" parent="MainSplit/RightSection/CommSection/CommContent" unique_id=758561768]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="HailBtn" type="Button" parent="MainSplit/RightSection/CommSection/CommContent/QuickComm"]
+[node name="HailBtn" type="Button" parent="MainSplit/RightSection/CommSection/CommContent/QuickComm" unique_id=1351292071]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "HAIL"
 
-[node name="BroadcastBtn" type="Button" parent="MainSplit/RightSection/CommSection/CommContent/QuickComm"]
+[node name="BroadcastBtn" type="Button" parent="MainSplit/RightSection/CommSection/CommContent/QuickComm" unique_id=537657495]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "BROADCAST"
 
-[node name="SelfDestruct" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="SelfDestruct" type="PanelContainer" parent="MainSplit/RightSection" unique_id=736974824]
 layout_mode = 2
 
-[node name="SelfDestructContent" type="HBoxContainer" parent="MainSplit/RightSection/SelfDestruct"]
+[node name="SelfDestructContent" type="HBoxContainer" parent="MainSplit/RightSection/SelfDestruct" unique_id=29822383]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="SelfDestructBtn" type="Button" parent="MainSplit/RightSection/SelfDestruct/SelfDestructContent"]
+[node name="SelfDestructBtn" type="Button" parent="MainSplit/RightSection/SelfDestruct/SelfDestructContent" unique_id=485535452]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SELF DESTRUCT"
 
-[node name="AbortBtn" type="Button" parent="MainSplit/RightSection/SelfDestruct/SelfDestructContent"]
+[node name="AbortBtn" type="Button" parent="MainSplit/RightSection/SelfDestruct/SelfDestructContent" unique_id=179886921]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

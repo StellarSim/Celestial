@@ -1,0 +1,11 @@
+id: station_core
+name: Major Station
+category: station
+visual: station
+description: A large orbital station with docking facilities.
+radius: 400.0
+solid: true
+scannable: true
+sensor_signature: 140.0
+arrival_radius: 600.0
+color: "#c8b273"

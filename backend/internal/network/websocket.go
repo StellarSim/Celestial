@@ -382,6 +382,21 @@ func (ws *WebSocketServer) handleGMCommand(client *Client, raw map[string]interf
 			return
 		}
 		ws.sendFeedback(client, "success", command, "")
+	case "enter_system":
+		systemID, _ := raw["system_id"].(string)
+		if systemID == "" {
+			systemID, _ = raw["system"].(string)
+		}
+		if systemID == "" {
+			ws.sendError(client, "enter_system requires system_id")
+			return
+		}
+		if err := ws.simulator.EnterSystem(systemID); err != nil {
+			ws.sendError(client, err.Error())
+			return
+		}
+		ws.sendFeedback(client, "success", command, "")
+		ws.broadcastFullState()
 	case "remove_object":
 		objID, _ := raw["object_id"].(string)
 		if objID == "" {
@@ -824,12 +839,16 @@ func (ws *WebSocketServer) buildStateMessage() map[string]interface{} {
 	objArr := make([]interface{}, 0, len(sortedObjs))
 	for _, o := range sortedObjs {
 		objArr = append(objArr, map[string]interface{}{
-			"id":       o.ID,
-			"type":     o.Type,
-			"name":     o.Name,
-			"category": o.Category,
-			"radius":   o.Radius,
-			"position": map[string]float64{"x": o.Position.X, "y": o.Position.Y, "z": o.Position.Z},
+			"id":        o.ID,
+			"type":      o.Type,
+			"name":      o.Name,
+			"category":  o.Category,
+			"visual":    o.Visual,
+			"system_id": o.SystemID,
+			"color":     o.Color,
+			"radius":    o.Radius,
+			"position":  map[string]float64{"x": o.Position.X, "y": o.Position.Y, "z": o.Position.Z},
+			"data":      o.Data,
 		})
 	}
 
@@ -841,6 +860,8 @@ func (ws *WebSocketServer) buildStateMessage() map[string]interface{} {
 		"ships":              shipArr,
 		"projectiles":        projArr,
 		"objects":            objArr,
+		"universe":           ws.simulator.UniverseSnapshot(),
+		"system":             ws.simulator.SystemSnapshot(),
 		"ship_classes":       ws.simulator.ShipClassCatalog(),
 		"object_classes":     ws.simulator.ObjectClassCatalog(),
 		"factions":           ws.simulator.FactionCatalog(),

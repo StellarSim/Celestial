@@ -1,0 +1,10 @@
+id: star_g
+name: G-Type Star
+category: star
+visual: star
+description: A yellow main-sequence star.
+radius: 1200.0
+solid: true
+scannable: true
+sensor_signature: 500.0
+color: "#fff3d6"

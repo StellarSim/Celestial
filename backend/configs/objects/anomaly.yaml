@@ -1,6 +1,7 @@
 id: anomaly
 name: Anomaly
 category: anomaly
+visual: anomaly
 description: Sensor anomaly worth scanning.
 radius: 100.0
 solid: false

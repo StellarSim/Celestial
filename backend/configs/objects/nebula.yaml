@@ -1,0 +1,10 @@
+id: nebula
+name: Nebula
+category: nebula
+visual: nebula
+description: A diffuse cloud of gas and dust.
+radius: 4500.0
+solid: false
+scannable: true
+sensor_signature: 30.0
+color: "#7a5aa8"

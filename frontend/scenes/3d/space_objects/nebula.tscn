@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://cvclbp3cmveiq"]
+
+[ext_resource type="Script" uid="uid://cqmh060n5ha1r" path="res://scripts/3d/nebula_visual.gd" id="1_visual"]
+
+[sub_resource type="Gradient" id="Gradient_cloud"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_cloud"]
+gradient = SubResource("Gradient_cloud")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cloud"]
+transparency = 1
+blend_mode = 1
+shading_mode = 2
+albedo_color = Color(1, 1, 1, 0.14)
+albedo_texture = SubResource("GradientTexture2D_cloud")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_cloud"]
+material = SubResource("StandardMaterial3D_cloud")
+
+[node name="Nebula" type="Node3D" unique_id=203145352]
+script = ExtResource("1_visual")
+light_energy = 0.8
+light_range_multiplier = 1.5
+label_inside = true
+
+[node name="Clouds" type="Node3D" parent="." unique_id=1866674302]
+
+[node name="Cloud" type="MeshInstance3D" parent="Clouds" unique_id=1348400810]
+mesh = SubResource("QuadMesh_cloud")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=860351270]
+light_energy = 0.8
+omni_range = 1.5
+metadata/tint = true

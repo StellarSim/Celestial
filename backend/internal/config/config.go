@@ -193,6 +193,7 @@ type ObjectClass struct {
 	ID              string  `yaml:"id"`
 	Name            string  `yaml:"name"`
 	Category        string  `yaml:"category"`
+	Visual          string  `yaml:"visual"`
 	Description     string  `yaml:"description"`
 	Radius          float64 `yaml:"radius"`
 	Solid           bool    `yaml:"solid"`
@@ -220,6 +221,9 @@ func LoadObjectClasses(dir string) (map[string]*ObjectClass, error) {
 		}
 		if class.Category == "" {
 			class.Category = class.ID
+		}
+		if class.Visual == "" {
+			class.Visual = class.Category
 		}
 
 		classes[class.ID] = &class

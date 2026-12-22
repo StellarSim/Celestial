@@ -1,6 +1,7 @@
 id: asteroid
 name: Asteroid
 category: asteroid
+visual: asteroid
 description: Solid navigational hazard and potential cover.
 radius: 80.0
 solid: true

@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://csexrjf3ekhnb"]
+
+[ext_resource type="Script" uid="uid://cy8ynkisvrp2n" path="res://scripts/3d/space_object_visual.gd" id="1_visual"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_body"]
+radius = 1.0
+height = 2.0
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.7, 0.7, 0.7, 1)
+
+[node name="Asteroid" type="Node3D" unique_id=370776139]
+script = ExtResource("1_visual")
+spin_speed = 0.08
+spin_axis = Vector3(0.707, 0.707, 0)
+show_label = false
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=126924744]
+transform = Transform3D(1, 0, 0, 0, 0.7, 0, 0, 0, 1.2, 0, 0, 0)
+mesh = SubResource("SphereMesh_body")
+surface_material_override/0 = SubResource("StandardMaterial3D_body")
+metadata/tint = true

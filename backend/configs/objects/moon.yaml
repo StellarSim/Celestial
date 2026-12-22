@@ -1,0 +1,10 @@
+id: moon
+name: Moon
+category: moon
+visual: planet
+description: A natural satellite.
+radius: 180.0
+solid: true
+scannable: true
+sensor_signature: 20.0
+color: "#9a9a9a"

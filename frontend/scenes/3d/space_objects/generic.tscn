@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://d3wthal6vkuyo"]
+
+[ext_resource type="Script" uid="uid://cy8ynkisvrp2n" path="res://scripts/3d/space_object_visual.gd" id="1_visual"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_body"]
+radius = 1.0
+height = 2.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+roughness = 0.7
+
+[node name="GenericObject" type="Node3D" unique_id=645306445]
+script = ExtResource("1_visual")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=628034481]
+mesh = SubResource("SphereMesh_body")
+surface_material_override/0 = SubResource("StandardMaterial3D_body")
+metadata/tint = true

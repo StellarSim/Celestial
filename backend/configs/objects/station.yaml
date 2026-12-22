@@ -1,6 +1,7 @@
 id: station
 name: Station
 category: station
+visual: station
 description: Dockable structure and mission hub.
 radius: 150.0
 solid: true

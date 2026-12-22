@@ -23,6 +23,11 @@ var is_paused: bool = false
 var alert_level: String = "normal"
 var mission: Dictionary = {}
 
+# Universe state. `universe` is the static galaxy graph, `active_system` is
+# the system the server is currently simulating.
+var universe: Dictionary = {}
+var active_system: Dictionary = {}
+
 # GM discovery state (snapshot list, mission picker).
 var snapshots: Array = []
 var snapshot_count: int = 0
@@ -517,6 +522,10 @@ func apply_state_update(data: Dictionary) -> void:
 		autopilot = data.autopilot
 	if data.has("objects"):
 		space_objects = data.objects
+	if data.has("universe") and data.universe is Dictionary:
+		universe = data.universe
+	if data.has("system"):
+		active_system = data.system if data.system is Dictionary else {}
 	if data.has("snapshots"):
 		snapshots = data.snapshots
 	if data.has("snapshot_count"):
@@ -706,6 +715,8 @@ func clear_state() -> void:
 	is_paused = false
 	alert_level = "normal"
 	mission = {}
+	universe = {}
+	active_system = {}
 	snapshots = []
 	snapshot_count = 0
 	missions = []

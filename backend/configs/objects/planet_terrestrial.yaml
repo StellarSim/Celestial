@@ -1,0 +1,10 @@
+id: planet_terrestrial
+name: Terrestrial Planet
+category: planet
+visual: planet
+description: A rocky world with a solid surface.
+radius: 500.0
+solid: true
+scannable: true
+sensor_signature: 80.0
+color: "#4a7fb5"

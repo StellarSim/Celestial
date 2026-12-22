@@ -3,6 +3,7 @@ package simulation
 import (
 	"celestial/internal/config"
 	"celestial/internal/ship"
+	"celestial/internal/universe"
 	"math"
 	"testing"
 	"time"
@@ -50,8 +51,46 @@ func newTestSim() *Simulator {
 
 func testObjects() map[string]*config.ObjectClass {
 	return map[string]*config.ObjectClass{
-		"waypoint": {ID: "waypoint", Name: "Waypoint", Category: "waypoint", ArrivalRadius: 400},
-		"station":  {ID: "station", Name: "Station", Category: "station", Radius: 150, Solid: true},
+		"waypoint":           {ID: "waypoint", Name: "Waypoint", Category: "waypoint", Visual: "waypoint", ArrivalRadius: 400},
+		"station":            {ID: "station", Name: "Station", Category: "station", Visual: "station", Radius: 150, Solid: true},
+		"station_core":       {ID: "station_core", Name: "Major Station", Category: "station", Visual: "station", Radius: 400, Solid: true, Color: "#c8b273"},
+		"star_g":             {ID: "star_g", Name: "G-Type Star", Category: "star", Visual: "star", Radius: 1200, Solid: true, Color: "#fff3d6"},
+		"planet_terrestrial": {ID: "planet_terrestrial", Name: "Terrestrial Planet", Category: "planet", Visual: "planet", Radius: 500, Solid: true, Color: "#4a7fb5"},
+	}
+}
+
+func testUniverse() *universe.Universe {
+	return &universe.Universe{
+		Active: "sol",
+		Systems: map[string]*universe.System{
+			"sol": {
+				ID:   "sol",
+				Name: "Sol",
+				Star: universe.Star{
+					ID: "sol_star", Class: "star_g", Name: "Sol",
+					Position: universe.Vec3{X: 1, Y: 2, Z: 3}, LightEnergy: 1.4,
+				},
+				Objects: []universe.ObjectSpec{
+					{ID: "sol_planet", Class: "planet_terrestrial", Name: "Earth", Position: universe.Vec3{X: 10}},
+					{ID: "sol_station", Class: "station_core", Name: "Station", Position: universe.Vec3{X: 20}},
+				},
+			},
+			"alpha_centauri": {
+				ID:   "alpha_centauri",
+				Name: "Alpha Centauri",
+				Star: universe.Star{
+					ID: "alpha_star", Class: "star_g", Name: "Alpha Centauri A",
+					Position: universe.Vec3{X: 30}, LightEnergy: 0.9,
+				},
+				Objects: []universe.ObjectSpec{
+					{ID: "alpha_planet", Class: "planet_terrestrial", Name: "Achilles", Position: universe.Vec3{X: 40}},
+				},
+			},
+		},
+		Links: []universe.Link{
+			{From: "sol", To: "alpha_centauri", Type: "jump_gate", TravelSeconds: 300},
+			{From: "alpha_centauri", To: "sol", Type: "jump_gate", TravelSeconds: 300},
+		},
 	}
 }
 
@@ -428,7 +467,7 @@ func TestSpawnObjectCopiesClassFields(t *testing.T) {
 	if !ok {
 		t.Fatal("object should exist after spawning")
 	}
-	if obj.Category != "station" || !obj.Solid || obj.Radius != 150 {
+	if obj.Category != "station" || obj.Visual != "station" || !obj.Solid || obj.Radius != 150 {
 		t.Errorf("object should carry class fields, got %+v", obj)
 	}
 }
@@ -505,5 +544,123 @@ func TestWaypointFiresOnlyForWaypointCategory(t *testing.T) {
 	}
 	if !found {
 		t.Error("waypoint should emit waypoint_reached")
+	}
+}
+
+func TestSetUniverseSpawnsSystemObjects(t *testing.T) {
+	sim := newTestSim()
+	if err := sim.SetUniverse(testUniverse()); err != nil {
+		t.Fatalf("SetUniverse: %v", err)
+	}
+	if sim.SystemID != "sol" {
+		t.Errorf("system = %q, want sol", sim.SystemID)
+	}
+
+	star, ok := sim.GetObject("sol_star")
+	if !ok {
+		t.Fatal("star should be spawned")
+	}
+	if star.SystemID != "sol" || star.Category != "star" || star.Visual != "star" || star.Color != "#fff3d6" {
+		t.Errorf("star fields not copied from class: %+v", star)
+	}
+	if star.Position.X != 1 || star.Position.Y != 2 || star.Position.Z != 3 {
+		t.Errorf("star position = %+v", star.Position)
+	}
+
+	if _, ok := sim.GetObject("sol_planet"); !ok {
+		t.Error("planet should be spawned")
+	}
+	if _, ok := sim.GetObject("sol_station"); !ok {
+		t.Error("station should be spawned")
+	}
+
+	universeSnap := sim.UniverseSnapshot()
+	if universeSnap["active_system"] != "sol" {
+		t.Errorf("universe active_system = %v", universeSnap["active_system"])
+	}
+	if systems, ok := universeSnap["systems"].([]interface{}); !ok || len(systems) != 2 {
+		t.Errorf("universe systems = %v", universeSnap["systems"])
+	}
+
+	systemSnap := sim.SystemSnapshot()
+	if systemSnap == nil || systemSnap["id"] != "sol" {
+		t.Fatalf("system snapshot = %v", systemSnap)
+	}
+	starSnap, ok := systemSnap["star"].(map[string]interface{})
+	if !ok || starSnap["color"] != "#fff3d6" || starSnap["visual"] != "star" || starSnap["light_energy"] != 1.4 {
+		t.Errorf("system star snapshot = %v", systemSnap["star"])
+	}
+}
+
+func TestEnterSystemReplacesOnlySystemObjects(t *testing.T) {
+	sim := newTestSim()
+	if err := sim.SpawnObject("mission_wp", "waypoint", ship.Vector3{}); err != nil {
+		t.Fatalf("SpawnObject: %v", err)
+	}
+	if err := sim.SetUniverse(testUniverse()); err != nil {
+		t.Fatalf("SetUniverse: %v", err)
+	}
+	if err := sim.EnterSystem("alpha_centauri"); err != nil {
+		t.Fatalf("EnterSystem: %v", err)
+	}
+
+	if sim.SystemID != "alpha_centauri" {
+		t.Errorf("system = %q, want alpha_centauri", sim.SystemID)
+	}
+	if _, ok := sim.GetObject("sol_star"); ok {
+		t.Error("old system star should be removed")
+	}
+	if _, ok := sim.GetObject("alpha_star"); !ok {
+		t.Error("new system star should be spawned")
+	}
+	if _, ok := sim.GetObject("mission_wp"); !ok {
+		t.Error("mission object should survive a system change")
+	}
+}
+
+func TestEnterSystemRejectsUnknownSystem(t *testing.T) {
+	sim := newTestSim()
+	if err := sim.SetUniverse(testUniverse()); err != nil {
+		t.Fatalf("SetUniverse: %v", err)
+	}
+	if err := sim.EnterSystem("missing"); err == nil {
+		t.Error("unknown system should be rejected")
+	}
+	if sim.SystemID != "sol" {
+		t.Errorf("failed entry should keep the current system, got %q", sim.SystemID)
+	}
+}
+
+func TestEnterSystemRejectsUnknownObjectClass(t *testing.T) {
+	sim := newTestSim()
+	u := testUniverse()
+	u.Systems["sol"].Objects = append(u.Systems["sol"].Objects, universe.ObjectSpec{
+		ID: "bad", Class: "not_a_class", Position: universe.Vec3{},
+	})
+	if err := sim.SetUniverse(u); err == nil {
+		t.Fatal("unknown object class should be rejected")
+	}
+	if sim.SystemID != "" {
+		t.Errorf("failed entry should not change the active system, got %q", sim.SystemID)
+	}
+}
+
+func TestSnapshotRestoreKeepsSystem(t *testing.T) {
+	sim := newTestSim()
+	if err := sim.SetUniverse(testUniverse()); err != nil {
+		t.Fatalf("SetUniverse: %v", err)
+	}
+	sim.CreateSnapshot()
+	if err := sim.EnterSystem("alpha_centauri"); err != nil {
+		t.Fatalf("EnterSystem: %v", err)
+	}
+	if err := sim.RestoreSnapshot(0); err != nil {
+		t.Fatalf("RestoreSnapshot: %v", err)
+	}
+	if sim.SystemID != "sol" {
+		t.Errorf("system = %q, want sol", sim.SystemID)
+	}
+	if _, ok := sim.GetObject("sol_star"); !ok {
+		t.Error("restored system star should be present")
 	}
 }

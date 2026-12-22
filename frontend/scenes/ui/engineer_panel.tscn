@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c400dlghwk1iy"]
 
-[ext_resource type="Script" path="res://scripts/ui/engineer_panel.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://8paa8lcq6mix" path="res://scripts/ui/engineer_panel.gd" id="1_script"]
 
-[node name="EngineerPanel" type="Control"]
+[node name="EngineerPanel" type="Control" unique_id=376007743]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,40 +11,41 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="MainSplit" type="HSplitContainer" parent="."]
+[node name="MainSplit" type="HSplitContainer" parent="." unique_id=83986371]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+split_offsets = PackedInt32Array(-450)
 split_offset = -450
 
-[node name="LeftSection" type="VBoxContainer" parent="MainSplit"]
+[node name="LeftSection" type="VBoxContainer" parent="MainSplit" unique_id=1366912090]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 15
 
-[node name="DamageSection" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="DamageSection" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=330937414]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="DamageContent" type="VBoxContainer" parent="MainSplit/LeftSection/DamageSection"]
+[node name="DamageContent" type="VBoxContainer" parent="MainSplit/LeftSection/DamageSection" unique_id=165459693]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Header" type="Label" parent="MainSplit/LeftSection/DamageSection/DamageContent"]
+[node name="Header" type="Label" parent="MainSplit/LeftSection/DamageSection/DamageContent" unique_id=1881934525]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 18
 text = "DAMAGE CONTROL"
 
-[node name="ShipDiagram" type="Control" parent="MainSplit/LeftSection/DamageSection/DamageContent"]
+[node name="ShipDiagram" type="Control" parent="MainSplit/LeftSection/DamageSection/DamageContent" unique_id=38059481]
 custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ShipOutline" type="ColorRect" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram"]
+[node name="ShipOutline" type="ColorRect" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram" unique_id=223817951]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -59,7 +60,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.1, 0.15, 0.2, 1)
 
-[node name="BowSection" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram"]
+[node name="BowSection" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram" unique_id=1481412833]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -76,7 +77,7 @@ grow_vertical = 2
 text = "BOW
 100%"
 
-[node name="SternSection" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram"]
+[node name="SternSection" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram" unique_id=1407667616]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -93,7 +94,7 @@ grow_vertical = 2
 text = "STERN
 100%"
 
-[node name="PortSection" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram"]
+[node name="PortSection" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram" unique_id=1368871437]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -109,7 +110,7 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "PORT 100%"
 
-[node name="StarboardSection" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram"]
+[node name="StarboardSection" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram" unique_id=2112853877]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -125,289 +126,289 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "STARBOARD 100%"
 
-[node name="RepairActions" type="HBoxContainer" parent="MainSplit/LeftSection/DamageSection/DamageContent"]
+[node name="RepairActions" type="HBoxContainer" parent="MainSplit/LeftSection/DamageSection/DamageContent" unique_id=1071234870]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="RepairBtn" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/RepairActions"]
+[node name="RepairBtn" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/RepairActions" unique_id=1645429738]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "REPAIR"
 
-[node name="SealBreachBtn" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/RepairActions"]
+[node name="SealBreachBtn" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/RepairActions" unique_id=1846040486]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SEAL BREACH"
 
-[node name="ExtinguishBtn" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/RepairActions"]
+[node name="ExtinguishBtn" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/RepairActions" unique_id=2079509487]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "EXTINGUISH"
 
-[node name="DamageLog" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="DamageLog" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=3429463]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 
-[node name="DamageLogContent" type="VBoxContainer" parent="MainSplit/LeftSection/DamageLog"]
+[node name="DamageLogContent" type="VBoxContainer" parent="MainSplit/LeftSection/DamageLog" unique_id=1928646681]
 layout_mode = 2
 
-[node name="Header" type="Label" parent="MainSplit/LeftSection/DamageLog/DamageLogContent"]
+[node name="Header" type="Label" parent="MainSplit/LeftSection/DamageLog/DamageLogContent" unique_id=2083695316]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 14
 text = "DAMAGE LOG"
 
-[node name="LogList" type="ItemList" parent="MainSplit/LeftSection/DamageLog/DamageLogContent"]
+[node name="LogList" type="ItemList" parent="MainSplit/LeftSection/DamageLog/DamageLogContent" unique_id=1150054867]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="RightSection" type="VBoxContainer" parent="MainSplit"]
+[node name="RightSection" type="VBoxContainer" parent="MainSplit" unique_id=1491882128]
 custom_minimum_size = Vector2(450, 0)
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="PowerSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="PowerSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=64537593]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="PowerContent" type="VBoxContainer" parent="MainSplit/RightSection/PowerSection"]
+[node name="PowerContent" type="VBoxContainer" parent="MainSplit/RightSection/PowerSection" unique_id=266392962]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Header" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent"]
+[node name="Header" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent" unique_id=1277609391]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 18
 text = "POWER GRID"
 
-[node name="PowerOverview" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent"]
+[node name="PowerOverview" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent" unique_id=1409973532]
 layout_mode = 2
 theme_override_constants/separation = 30
 
-[node name="GenerationPanel" type="VBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview"]
+[node name="GenerationPanel" type="VBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview" unique_id=333339656]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/GenerationPanel"]
+[node name="Label" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/GenerationPanel" unique_id=1895967053]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 12
 text = "GENERATION"
 
-[node name="GenerationValue" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/GenerationPanel"]
+[node name="GenerationValue" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/GenerationPanel" unique_id=1072041899]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.5, 1)
 theme_override_font_sizes/font_size = 24
 text = "1000 MW"
 
-[node name="ConsumptionPanel" type="VBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview"]
+[node name="ConsumptionPanel" type="VBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview" unique_id=612519276]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/ConsumptionPanel"]
+[node name="Label" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/ConsumptionPanel" unique_id=342134764]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 12
 text = "CONSUMPTION"
 
-[node name="ConsumptionValue" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/ConsumptionPanel"]
+[node name="ConsumptionValue" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/ConsumptionPanel" unique_id=1118006354]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.7, 0.3, 1)
 theme_override_font_sizes/font_size = 24
 text = "850 MW"
 
-[node name="AvailablePanel" type="VBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview"]
+[node name="AvailablePanel" type="VBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview" unique_id=584300607]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/AvailablePanel"]
+[node name="Label" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/AvailablePanel" unique_id=615612219]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 12
 text = "AVAILABLE"
 
-[node name="AvailableValue" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/AvailablePanel"]
+[node name="AvailableValue" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/PowerOverview/AvailablePanel" unique_id=1218848965]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 24
 text = "150 MW"
 
-[node name="BreakerGrid" type="GridContainer" parent="MainSplit/RightSection/PowerSection/PowerContent"]
+[node name="BreakerGrid" type="GridContainer" parent="MainSplit/RightSection/PowerSection/PowerContent" unique_id=2768292]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 columns = 2
 
-[node name="ReactorBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid"]
+[node name="ReactorBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid" unique_id=539054852]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/ReactorBreaker"]
+[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/ReactorBreaker" unique_id=1390725654]
 layout_mode = 2
 button_pressed = true
 text = "Reactor"
 
-[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/ReactorBreaker"]
+[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/ReactorBreaker" unique_id=1115524855]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "ONLINE"
 
-[node name="EnginesBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid"]
+[node name="EnginesBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid" unique_id=91353423]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/EnginesBreaker"]
+[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/EnginesBreaker" unique_id=1250595974]
 layout_mode = 2
 button_pressed = true
 text = "Engines"
 
-[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/EnginesBreaker"]
+[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/EnginesBreaker" unique_id=439607648]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "ONLINE"
 
-[node name="ShieldsBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid"]
+[node name="ShieldsBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid" unique_id=61142153]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/ShieldsBreaker"]
+[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/ShieldsBreaker" unique_id=1632212025]
 layout_mode = 2
 button_pressed = true
 text = "Shields"
 
-[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/ShieldsBreaker"]
+[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/ShieldsBreaker" unique_id=850156076]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "ONLINE"
 
-[node name="WeaponsBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid"]
+[node name="WeaponsBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid" unique_id=1125257600]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/WeaponsBreaker"]
+[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/WeaponsBreaker" unique_id=303536706]
 layout_mode = 2
 button_pressed = true
 text = "Weapons"
 
-[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/WeaponsBreaker"]
+[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/WeaponsBreaker" unique_id=437983451]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "ONLINE"
 
-[node name="SensorsBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid"]
+[node name="SensorsBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid" unique_id=1546173600]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/SensorsBreaker"]
+[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/SensorsBreaker" unique_id=1420355600]
 layout_mode = 2
 button_pressed = true
 text = "Sensors"
 
-[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/SensorsBreaker"]
+[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/SensorsBreaker" unique_id=133676911]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "ONLINE"
 
-[node name="CommsBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid"]
+[node name="CommsBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid" unique_id=430369010]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/CommsBreaker"]
+[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/CommsBreaker" unique_id=1146180420]
 layout_mode = 2
 button_pressed = true
 text = "Comms"
 
-[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/CommsBreaker"]
+[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/CommsBreaker" unique_id=1590991115]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "ONLINE"
 
-[node name="LifeSupportBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid"]
+[node name="LifeSupportBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid" unique_id=1471147173]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/LifeSupportBreaker"]
+[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/LifeSupportBreaker" unique_id=232562224]
 layout_mode = 2
 button_pressed = true
 text = "Life Support"
 
-[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/LifeSupportBreaker"]
+[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/LifeSupportBreaker" unique_id=703462279]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "ONLINE"
 
-[node name="NavigationBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid"]
+[node name="NavigationBreaker" type="HBoxContainer" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid" unique_id=2058611822]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/NavigationBreaker"]
+[node name="Toggle" type="CheckButton" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/NavigationBreaker" unique_id=1056980432]
 layout_mode = 2
 button_pressed = true
 text = "Navigation"
 
-[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/NavigationBreaker"]
+[node name="Status" type="Label" parent="MainSplit/RightSection/PowerSection/PowerContent/BreakerGrid/NavigationBreaker" unique_id=18072226]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "ONLINE"
 
-[node name="EngineSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="EngineSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=797842263]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 
-[node name="EngineContent" type="VBoxContainer" parent="MainSplit/RightSection/EngineSection"]
+[node name="EngineContent" type="VBoxContainer" parent="MainSplit/RightSection/EngineSection" unique_id=157227393]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Header" type="Label" parent="MainSplit/RightSection/EngineSection/EngineContent"]
+[node name="Header" type="Label" parent="MainSplit/RightSection/EngineSection/EngineContent" unique_id=1980249199]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 14
 text = "ENGINE STATUS"
 
-[node name="EngineHealth" type="HBoxContainer" parent="MainSplit/RightSection/EngineSection/EngineContent"]
+[node name="EngineHealth" type="HBoxContainer" parent="MainSplit/RightSection/EngineSection/EngineContent" unique_id=1743617533]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainSplit/RightSection/EngineSection/EngineContent/EngineHealth"]
+[node name="Label" type="Label" parent="MainSplit/RightSection/EngineSection/EngineContent/EngineHealth" unique_id=990052924]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Health"
 
-[node name="EngineHealthBar" type="ProgressBar" parent="MainSplit/RightSection/EngineSection/EngineContent/EngineHealth"]
+[node name="EngineHealthBar" type="ProgressBar" parent="MainSplit/RightSection/EngineSection/EngineContent/EngineHealth" unique_id=1630508119]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 value = 100.0
 
-[node name="EngineTemp" type="HBoxContainer" parent="MainSplit/RightSection/EngineSection/EngineContent"]
+[node name="EngineTemp" type="HBoxContainer" parent="MainSplit/RightSection/EngineSection/EngineContent" unique_id=1937090213]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainSplit/RightSection/EngineSection/EngineContent/EngineTemp"]
+[node name="Label" type="Label" parent="MainSplit/RightSection/EngineSection/EngineContent/EngineTemp" unique_id=1645390433]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Temperature"
 
-[node name="EngineTempBar" type="ProgressBar" parent="MainSplit/RightSection/EngineSection/EngineContent/EngineTemp"]
+[node name="EngineTempBar" type="ProgressBar" parent="MainSplit/RightSection/EngineSection/EngineContent/EngineTemp" unique_id=1254238960]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 value = 45.0
 
-[node name="ThrustOutput" type="HBoxContainer" parent="MainSplit/RightSection/EngineSection/EngineContent"]
+[node name="ThrustOutput" type="HBoxContainer" parent="MainSplit/RightSection/EngineSection/EngineContent" unique_id=2776649]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainSplit/RightSection/EngineSection/EngineContent/ThrustOutput"]
+[node name="Label" type="Label" parent="MainSplit/RightSection/EngineSection/EngineContent/ThrustOutput" unique_id=771220326]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Thrust"
 
-[node name="ThrustValue" type="Label" parent="MainSplit/RightSection/EngineSection/EngineContent/ThrustOutput"]
+[node name="ThrustValue" type="Label" parent="MainSplit/RightSection/EngineSection/EngineContent/ThrustOutput" unique_id=916366836]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0%"

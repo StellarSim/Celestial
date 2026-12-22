@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://byhakju85rsdp"]
+
+[ext_resource type="Script" uid="uid://cy8ynkisvrp2n" path="res://scripts/3d/space_object_visual.gd" id="1_visual"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_shell"]
+radius = 1.0
+height = 2.0
+radial_segments = 32
+rings = 16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shell"]
+transparency = 1
+blend_mode = 1
+shading_mode = 2
+albedo_color = Color(1, 1, 1, 0.3)
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_core"]
+radius = 0.32
+height = 0.64
+radial_segments = 20
+rings = 10
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_core"]
+shading_mode = 2
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 3.5
+
+[node name="Anomaly" type="Node3D" unique_id=179817292]
+script = ExtResource("1_visual")
+spin_speed = 0.18
+pulse_speed = 1.8
+pulse_amount = 0.035
+light_energy = 1.8
+light_range_multiplier = 6.0
+
+[node name="Pulse" type="Node3D" parent="." unique_id=1532523943]
+
+[node name="Shell" type="MeshInstance3D" parent="Pulse" unique_id=2141966045]
+mesh = SubResource("SphereMesh_shell")
+surface_material_override/0 = SubResource("StandardMaterial3D_shell")
+metadata/tint = true
+
+[node name="Core" type="MeshInstance3D" parent="Pulse" unique_id=2067349839]
+mesh = SubResource("SphereMesh_core")
+surface_material_override/0 = SubResource("StandardMaterial3D_core")
+metadata/tint = true
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1065995292]
+light_energy = 1.8
+omni_range = 6.0
+metadata/tint = true

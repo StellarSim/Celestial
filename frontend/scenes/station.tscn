@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dgxndur54aox2"]
 
-[ext_resource type="Theme" path="res://resources/theme.tres" id="1_theme"]
-[ext_resource type="Script" path="res://scripts/station.gd" id="2_script"]
+[ext_resource type="Theme" uid="uid://bfmjdh7ywmo2a" path="res://resources/theme.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://bw27j63lq686d" path="res://scripts/station.gd" id="2_script"]
 
-[node name="Station" type="Control"]
+[node name="Station" type="Control" unique_id=848824625]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,14 +13,16 @@ grow_vertical = 2
 theme = ExtResource("1_theme")
 script = ExtResource("2_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=758148175]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0.015, 0.025, 0.04, 1)
 
-[node name="MainLayout" type="VBoxContainer" parent="."]
+[node name="MainLayout" type="VBoxContainer" parent="." unique_id=281746668]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,113 +30,113 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="TopBar" type="PanelContainer" parent="MainLayout"]
+[node name="TopBar" type="PanelContainer" parent="MainLayout" unique_id=1284077229]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 
-[node name="TopBarContent" type="HBoxContainer" parent="MainLayout/TopBar"]
+[node name="TopBarContent" type="HBoxContainer" parent="MainLayout/TopBar" unique_id=2071380954]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="AlertIndicator" type="ColorRect" parent="MainLayout/TopBar/TopBarContent"]
+[node name="AlertIndicator" type="ColorRect" parent="MainLayout/TopBar/TopBarContent" unique_id=1738605386]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(8, 0)
 layout_mode = 2
 color = Color(0.2, 0.7, 0.3, 1)
 
-[node name="ShipInfo" type="VBoxContainer" parent="MainLayout/TopBar/TopBarContent"]
+[node name="ShipInfo" type="VBoxContainer" parent="MainLayout/TopBar/TopBarContent" unique_id=134428357]
 layout_mode = 2
 
-[node name="ShipName" type="Label" parent="MainLayout/TopBar/TopBarContent/ShipInfo"]
+[node name="ShipName" type="Label" parent="MainLayout/TopBar/TopBarContent/ShipInfo" unique_id=1658660186]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "USS ENDEAVOUR"
 
-[node name="ShipClass" type="Label" parent="MainLayout/TopBar/TopBarContent/ShipInfo"]
+[node name="ShipClass" type="Label" parent="MainLayout/TopBar/TopBarContent/ShipInfo" unique_id=1334823583]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 12
 text = "Heavy Cruiser"
 
-[node name="Spacer" type="Control" parent="MainLayout/TopBar/TopBarContent"]
+[node name="Spacer" type="Control" parent="MainLayout/TopBar/TopBarContent" unique_id=642548213]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="StationLabel" type="Label" parent="MainLayout/TopBar/TopBarContent"]
+[node name="StationLabel" type="Label" parent="MainLayout/TopBar/TopBarContent" unique_id=846126760]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 28
 text = "ENGINEER"
 
-[node name="Spacer2" type="Control" parent="MainLayout/TopBar/TopBarContent"]
+[node name="Spacer2" type="Control" parent="MainLayout/TopBar/TopBarContent" unique_id=971602311]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="StatusPanel" type="HBoxContainer" parent="MainLayout/TopBar/TopBarContent"]
+[node name="StatusPanel" type="HBoxContainer" parent="MainLayout/TopBar/TopBarContent" unique_id=484453254]
 layout_mode = 2
 theme_override_constants/separation = 30
 
-[node name="HullStatus" type="VBoxContainer" parent="MainLayout/TopBar/TopBarContent/StatusPanel"]
+[node name="HullStatus" type="VBoxContainer" parent="MainLayout/TopBar/TopBarContent/StatusPanel" unique_id=541021878]
 layout_mode = 2
 alignment = 1
 
-[node name="Label" type="Label" parent="MainLayout/TopBar/TopBarContent/StatusPanel/HullStatus"]
+[node name="Label" type="Label" parent="MainLayout/TopBar/TopBarContent/StatusPanel/HullStatus" unique_id=1771659028]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "HULL"
 
-[node name="HullBar" type="ProgressBar" parent="MainLayout/TopBar/TopBarContent/StatusPanel/HullStatus"]
+[node name="HullBar" type="ProgressBar" parent="MainLayout/TopBar/TopBarContent/StatusPanel/HullStatus" unique_id=968635336]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 16)
 layout_mode = 2
 value = 95.0
 show_percentage = false
 
-[node name="ShieldsStatus" type="VBoxContainer" parent="MainLayout/TopBar/TopBarContent/StatusPanel"]
+[node name="ShieldsStatus" type="VBoxContainer" parent="MainLayout/TopBar/TopBarContent/StatusPanel" unique_id=1467093970]
 layout_mode = 2
 alignment = 1
 
-[node name="Label" type="Label" parent="MainLayout/TopBar/TopBarContent/StatusPanel/ShieldsStatus"]
+[node name="Label" type="Label" parent="MainLayout/TopBar/TopBarContent/StatusPanel/ShieldsStatus" unique_id=552402847]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "SHIELDS"
 
-[node name="ShieldsBar" type="ProgressBar" parent="MainLayout/TopBar/TopBarContent/StatusPanel/ShieldsStatus"]
+[node name="ShieldsBar" type="ProgressBar" parent="MainLayout/TopBar/TopBarContent/StatusPanel/ShieldsStatus" unique_id=429736220]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 16)
 layout_mode = 2
 value = 80.0
 show_percentage = false
 
-[node name="PowerStatus" type="VBoxContainer" parent="MainLayout/TopBar/TopBarContent/StatusPanel"]
+[node name="PowerStatus" type="VBoxContainer" parent="MainLayout/TopBar/TopBarContent/StatusPanel" unique_id=1454261052]
 layout_mode = 2
 alignment = 1
 
-[node name="Label" type="Label" parent="MainLayout/TopBar/TopBarContent/StatusPanel/PowerStatus"]
+[node name="Label" type="Label" parent="MainLayout/TopBar/TopBarContent/StatusPanel/PowerStatus" unique_id=1854734261]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "POWER"
 
-[node name="PowerBar" type="ProgressBar" parent="MainLayout/TopBar/TopBarContent/StatusPanel/PowerStatus"]
+[node name="PowerBar" type="ProgressBar" parent="MainLayout/TopBar/TopBarContent/StatusPanel/PowerStatus" unique_id=613855576]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 16)
 layout_mode = 2
 value = 90.0
 show_percentage = false
 
-[node name="TimeLabel" type="Label" parent="MainLayout/TopBar/TopBarContent"]
+[node name="TimeLabel" type="Label" parent="MainLayout/TopBar/TopBarContent" unique_id=1454406753]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.5, 0.6, 1)
 text = "00:00:00"
 
-[node name="ContentArea" type="MarginContainer" parent="MainLayout"]
+[node name="ContentArea" type="MarginContainer" parent="MainLayout" unique_id=25076823]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 10
@@ -142,61 +144,61 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="StationContent" type="Control" parent="MainLayout/ContentArea"]
+[node name="StationContent" type="Control" parent="MainLayout/ContentArea" unique_id=842675801]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="BottomBar" type="PanelContainer" parent="MainLayout"]
+[node name="BottomBar" type="PanelContainer" parent="MainLayout" unique_id=495615300]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 
-[node name="BottomBarContent" type="HBoxContainer" parent="MainLayout/BottomBar"]
+[node name="BottomBarContent" type="HBoxContainer" parent="MainLayout/BottomBar" unique_id=1403073953]
 layout_mode = 2
 
-[node name="ConnectionStatus" type="HBoxContainer" parent="MainLayout/BottomBar/BottomBarContent"]
+[node name="ConnectionStatus" type="HBoxContainer" parent="MainLayout/BottomBar/BottomBarContent" unique_id=30562719]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="StatusDot" type="ColorRect" parent="MainLayout/BottomBar/BottomBarContent/ConnectionStatus"]
+[node name="StatusDot" type="ColorRect" parent="MainLayout/BottomBar/BottomBarContent/ConnectionStatus" unique_id=331125815]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 2
 color = Color(0.3, 0.8, 0.4, 1)
 
-[node name="StatusText" type="Label" parent="MainLayout/BottomBar/BottomBarContent/ConnectionStatus"]
+[node name="StatusText" type="Label" parent="MainLayout/BottomBar/BottomBarContent/ConnectionStatus" unique_id=786456366]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 12
 text = "Connected"
 
-[node name="Spacer" type="Control" parent="MainLayout/BottomBar/BottomBarContent"]
+[node name="Spacer" type="Control" parent="MainLayout/BottomBar/BottomBarContent" unique_id=2108848340]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="AlertButtons" type="HBoxContainer" parent="MainLayout/BottomBar/BottomBarContent"]
+[node name="AlertButtons" type="HBoxContainer" parent="MainLayout/BottomBar/BottomBarContent" unique_id=1814804832]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="RedAlertBtn" type="Button" parent="MainLayout/BottomBar/BottomBarContent/AlertButtons"]
+[node name="RedAlertBtn" type="Button" parent="MainLayout/BottomBar/BottomBarContent/AlertButtons" unique_id=846210645]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 30)
 layout_mode = 2
 text = "RED ALERT"
 
-[node name="YellowAlertBtn" type="Button" parent="MainLayout/BottomBar/BottomBarContent/AlertButtons"]
+[node name="YellowAlertBtn" type="Button" parent="MainLayout/BottomBar/BottomBarContent/AlertButtons" unique_id=2142541286]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 30)
 layout_mode = 2
 text = "YELLOW ALERT"
 
-[node name="Spacer2" type="Control" parent="MainLayout/BottomBar/BottomBarContent"]
+[node name="Spacer2" type="Control" parent="MainLayout/BottomBar/BottomBarContent" unique_id=1972865493]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="AlertOverlay" type="ColorRect" parent="."]
+[node name="AlertOverlay" type="ColorRect" parent="." unique_id=278744799]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -207,7 +209,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.5, 0.1, 0.1, 0)
 
-[node name="DamageEffects" type="Control" parent="."]
+[node name="DamageEffects" type="Control" parent="." unique_id=773325156]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -216,7 +218,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="DebugOverlay" type="PanelContainer" parent="."]
+[node name="DebugOverlay" type="PanelContainer" parent="." unique_id=1523791940]
 visible = false
 layout_mode = 1
 anchors_preset = 1
@@ -227,35 +229,35 @@ offset_top = 70.0
 offset_bottom = 190.0
 grow_horizontal = 0
 
-[node name="DebugContent" type="VBoxContainer" parent="DebugOverlay"]
+[node name="DebugContent" type="VBoxContainer" parent="DebugOverlay" unique_id=832645214]
 layout_mode = 2
 
-[node name="FPSLabel" type="Label" parent="DebugOverlay/DebugContent"]
+[node name="FPSLabel" type="Label" parent="DebugOverlay/DebugContent" unique_id=330069481]
 unique_name_in_owner = true
 layout_mode = 2
 text = "FPS: 60"
 
-[node name="LatencyLabel" type="Label" parent="DebugOverlay/DebugContent"]
+[node name="LatencyLabel" type="Label" parent="DebugOverlay/DebugContent" unique_id=1032166951]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Latency: 0ms"
 
-[node name="ShipsLabel" type="Label" parent="DebugOverlay/DebugContent"]
+[node name="ShipsLabel" type="Label" parent="DebugOverlay/DebugContent" unique_id=998582078]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Ships: 0"
 
-[node name="StateLabel" type="Label" parent="DebugOverlay/DebugContent"]
+[node name="StateLabel" type="Label" parent="DebugOverlay/DebugContent" unique_id=186531994]
 unique_name_in_owner = true
 layout_mode = 2
 text = "State: -"
 
-[node name="PausedLabel" type="Label" parent="DebugOverlay/DebugContent"]
+[node name="PausedLabel" type="Label" parent="DebugOverlay/DebugContent" unique_id=930232532]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Paused: No"
 
-[node name="DisconnectOverlay" type="ColorRect" parent="."]
+[node name="DisconnectOverlay" type="ColorRect" parent="." unique_id=1981719046]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -265,7 +267,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.02, 0.03, 0.05, 0.95)
 
-[node name="DisconnectContent" type="VBoxContainer" parent="DisconnectOverlay"]
+[node name="DisconnectContent" type="VBoxContainer" parent="DisconnectOverlay" unique_id=2015114506]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -280,20 +282,20 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 
-[node name="DisconnectLabel" type="Label" parent="DisconnectOverlay/DisconnectContent"]
+[node name="DisconnectLabel" type="Label" parent="DisconnectOverlay/DisconnectContent" unique_id=1709254632]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.3, 0.2, 1)
 theme_override_font_sizes/font_size = 28
 text = "CONNECTION LOST"
 horizontal_alignment = 1
 
-[node name="ReconnectLabel" type="Label" parent="DisconnectOverlay/DisconnectContent"]
+[node name="ReconnectLabel" type="Label" parent="DisconnectOverlay/DisconnectContent" unique_id=143993997]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 text = "Attempting to reconnect... (Shift+Enter: exit to menu)"
 horizontal_alignment = 1
 
-[node name="PauseOverlay" type="ColorRect" parent="."]
+[node name="PauseOverlay" type="ColorRect" parent="." unique_id=1976608873]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -304,7 +306,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02, 0.04, 0.08, 0.7)
 
-[node name="PauseLabel" type="Label" parent="PauseOverlay"]
+[node name="PauseLabel" type="Label" parent="PauseOverlay" unique_id=745907733]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5

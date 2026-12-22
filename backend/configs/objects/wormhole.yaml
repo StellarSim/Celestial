@@ -1,0 +1,10 @@
+id: wormhole
+name: Wormhole
+category: wormhole
+visual: wormhole
+description: A stable throat between two distant points.
+radius: 400.0
+solid: false
+scannable: true
+sensor_signature: 150.0
+color: "#7fd4ff"

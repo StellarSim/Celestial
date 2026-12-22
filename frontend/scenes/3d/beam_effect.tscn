@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://cbeam_effect_3d"]
+[gd_scene format=3 uid="uid://cdekbnwd0r2sd"]
 
-[ext_resource type="Script" path="res://scripts/3d/beam_effect.gd" id="1_beam"]
+[ext_resource type="Script" uid="uid://b4iy7yr3v4xen" path="res://scripts/3d/beam_effect.gd" id="1_beam"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beam"]
 transparency = 1
@@ -9,18 +9,17 @@ emission_enabled = true
 emission = Color(1, 0.4, 0.2, 1)
 emission_energy_multiplier = 5.0
 
-[node name="BeamEffect" type="Node3D"]
+[node name="BeamEffect" type="Node3D" unique_id=1914522685]
 script = ExtResource("1_beam")
 
-[node name="BeamMesh" type="MeshInstance3D" parent="."]
+[node name="BeamMesh" type="MeshInstance3D" parent="." unique_id=948214701]
 material_override = SubResource("StandardMaterial3D_beam")
 
-[node name="OriginLight" type="OmniLight3D" parent="."]
+[node name="OriginLight" type="OmniLight3D" parent="." unique_id=147384058]
 light_color = Color(1, 0.4, 0.2, 1)
 light_energy = 3.0
-omni_range = 5.0
 
-[node name="ImpactLight" type="OmniLight3D" parent="."]
+[node name="ImpactLight" type="OmniLight3D" parent="." unique_id=119187849]
 light_color = Color(1, 0.4, 0.2, 1)
 light_energy = 5.0
 omni_range = 8.0

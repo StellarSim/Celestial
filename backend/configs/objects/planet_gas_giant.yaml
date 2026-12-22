@@ -1,0 +1,10 @@
+id: planet_gas_giant
+name: Gas Giant
+category: planet
+visual: planet
+description: A massive world with a deep atmosphere.
+radius: 1400.0
+solid: true
+scannable: true
+sensor_signature: 120.0
+color: "#c9a26b"

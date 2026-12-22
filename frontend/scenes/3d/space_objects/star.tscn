@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://b68b4jck2ndkt"]
+
+[ext_resource type="Script" uid="uid://cy8ynkisvrp2n" path="res://scripts/3d/space_object_visual.gd" id="1_visual"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_body"]
+radius = 1.0
+height = 2.0
+radial_segments = 48
+rings = 24
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_corona"]
+radius = 1.22
+height = 2.44
+radial_segments = 32
+rings = 16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_corona"]
+transparency = 1
+blend_mode = 1
+shading_mode = 2
+albedo_color = Color(1, 1, 1, 0.12)
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 0.4
+
+[node name="Star" type="Node3D" unique_id=1787821961]
+script = ExtResource("1_visual")
+light_energy = 4.0
+light_range_multiplier = 3.0
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=714357644]
+mesh = SubResource("SphereMesh_body")
+surface_material_override/0 = SubResource("StandardMaterial3D_body")
+metadata/tint = true
+
+[node name="Corona" type="MeshInstance3D" parent="." unique_id=1653737482]
+mesh = SubResource("SphereMesh_corona")
+surface_material_override/0 = SubResource("StandardMaterial3D_corona")
+metadata/tint = true
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1134415653]
+light_energy = 4.0
+omni_range = 3.0
+metadata/tint = true

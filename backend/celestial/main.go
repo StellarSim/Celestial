@@ -6,6 +6,7 @@ import (
 	"celestial/internal/mission"
 	"celestial/internal/network"
 	"celestial/internal/simulation"
+	"celestial/internal/universe"
 	"log"
 	"os"
 	"os/signal"
@@ -55,7 +56,15 @@ func main() {
 		log.Fatalf("Failed to load panel mappings: %v", err)
 	}
 
+	galaxy, err := universe.Load(resolvePath("configs/systems"), resolvePath("configs/universe.yaml"))
+	if err != nil {
+		log.Fatalf("Failed to load universe: %v", err)
+	}
+
 	sim := simulation.NewSimulator(cfg.TickRate, shipClasses, objectClasses, factions)
+	if err := sim.SetUniverse(galaxy); err != nil {
+		log.Fatalf("Failed to enter active system: %v", err)
+	}
 	go sim.Start()
 
 	missionEngine := mission.NewEngine(sim)

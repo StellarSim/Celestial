@@ -1,6 +1,7 @@
 id: cargo_pod
 name: Cargo Pod
 category: cargo
+visual: cargo_pod
 description: Recoverable package or mission cargo.
 radius: 15.0
 solid: false

@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://kmpf7miysfje"]
+
+[ext_resource type="Script" uid="uid://btopkwl7jeifg" path="res://scripts/3d/debris_visual.gd" id="1_visual"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_chunk"]
+radius = 0.3
+height = 0.6
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_chunk"]
+albedo_color = Color(0.6, 0.6, 0.6, 1)
+
+[node name="Debris" type="Node3D" unique_id=2098730354]
+script = ExtResource("1_visual")
+show_label = false
+
+[node name="Chunks" type="Node3D" parent="." unique_id=824546622]
+
+[node name="Chunk" type="MeshInstance3D" parent="Chunks" unique_id=2069318441]
+mesh = SubResource("SphereMesh_chunk")
+surface_material_override/0 = SubResource("StandardMaterial3D_chunk")
+metadata/tint = true

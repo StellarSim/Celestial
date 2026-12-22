@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://bv8xmfl2qp7ew"]
+[gd_scene format=3 uid="uid://bv8xmfl2qp7ew"]
 
-[ext_resource type="Script" path="res://scripts/ui/flight_panel.gd" id="1_flight"]
+[ext_resource type="Script" uid="uid://don647ff22qro" path="res://scripts/ui/flight_panel.gd" id="1_flight"]
 
-[node name="FlightPanel" type="Control"]
+[node name="FlightPanel" type="Control" unique_id=1037107383]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_flight")
 
-[node name="MainSplit" type="HSplitContainer" parent="."]
+[node name="MainSplit" type="HSplitContainer" parent="." unique_id=74803795]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,31 +20,34 @@ offset_left = 10.0
 offset_top = 10.0
 offset_right = -10.0
 offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+split_offsets = PackedInt32Array(400)
 split_offset = 400
 
-[node name="LeftSection" type="VBoxContainer" parent="MainSplit"]
+[node name="LeftSection" type="VBoxContainer" parent="MainSplit" unique_id=846185873]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ThrottleSection" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="ThrottleSection" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=725215676]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ThrottleContent" type="VBoxContainer" parent="MainSplit/LeftSection/ThrottleSection"]
+[node name="ThrottleContent" type="VBoxContainer" parent="MainSplit/LeftSection/ThrottleSection" unique_id=772525505]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="ThrottleHeader" type="Label" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent"]
+[node name="ThrottleHeader" type="Label" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent" unique_id=708546992]
 layout_mode = 2
 text = "THROTTLE CONTROL"
 horizontal_alignment = 1
 
-[node name="ThrottleSliderContainer" type="HBoxContainer" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent"]
+[node name="ThrottleSliderContainer" type="HBoxContainer" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent" unique_id=1020039259]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 20
 
-[node name="ThrottleSlider" type="VSlider" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer"]
+[node name="ThrottleSlider" type="VSlider" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer" unique_id=1870191883]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
@@ -55,292 +58,292 @@ step = 5.0
 tick_count = 21
 ticks_on_borders = true
 
-[node name="ThrottleInfo" type="VBoxContainer" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer"]
+[node name="ThrottleInfo" type="VBoxContainer" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer" unique_id=1161866487]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ThrottleValue" type="Label" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer/ThrottleInfo"]
+[node name="ThrottleValue" type="Label" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer/ThrottleInfo" unique_id=885190447]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "0%"
 horizontal_alignment = 1
 
-[node name="ThrottleMode" type="Label" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer/ThrottleInfo"]
+[node name="ThrottleMode" type="Label" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer/ThrottleInfo" unique_id=674949609]
 unique_name_in_owner = true
 layout_mode = 2
 text = "ALL STOP"
 horizontal_alignment = 1
 
-[node name="SpeedDisplay" type="HBoxContainer" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer/ThrottleInfo"]
+[node name="SpeedDisplay" type="HBoxContainer" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer/ThrottleInfo" unique_id=533385397]
 layout_mode = 2
 
-[node name="SpeedLabel" type="Label" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer/ThrottleInfo/SpeedDisplay"]
+[node name="SpeedLabel" type="Label" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer/ThrottleInfo/SpeedDisplay" unique_id=1055695129]
 layout_mode = 2
 text = "Current Speed:"
 
-[node name="SpeedValue" type="Label" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer/ThrottleInfo/SpeedDisplay"]
+[node name="SpeedValue" type="Label" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/ThrottleSliderContainer/ThrottleInfo/SpeedDisplay" unique_id=1508102199]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "0 m/s"
 horizontal_alignment = 2
 
-[node name="QuickThrottle" type="HBoxContainer" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent"]
+[node name="QuickThrottle" type="HBoxContainer" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent" unique_id=603863430]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="FullReverse" type="Button" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/QuickThrottle"]
+[node name="FullReverse" type="Button" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/QuickThrottle" unique_id=1192981020]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "FULL REV"
 
-[node name="HalfReverse" type="Button" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/QuickThrottle"]
+[node name="HalfReverse" type="Button" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/QuickThrottle" unique_id=291239121]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "½ REV"
 
-[node name="AllStop" type="Button" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/QuickThrottle"]
+[node name="AllStop" type="Button" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/QuickThrottle" unique_id=728709698]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "STOP"
 
-[node name="HalfForward" type="Button" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/QuickThrottle"]
+[node name="HalfForward" type="Button" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/QuickThrottle" unique_id=2030930849]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "½ FWD"
 
-[node name="FullForward" type="Button" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/QuickThrottle"]
+[node name="FullForward" type="Button" parent="MainSplit/LeftSection/ThrottleSection/ThrottleContent/QuickThrottle" unique_id=1402906659]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "FULL FWD"
 
-[node name="SteeringSection" type="PanelContainer" parent="MainSplit/LeftSection"]
+[node name="SteeringSection" type="PanelContainer" parent="MainSplit/LeftSection" unique_id=463313016]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="SteeringContent" type="VBoxContainer" parent="MainSplit/LeftSection/SteeringSection"]
+[node name="SteeringContent" type="VBoxContainer" parent="MainSplit/LeftSection/SteeringSection" unique_id=1360835087]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="SteeringHeader" type="Label" parent="MainSplit/LeftSection/SteeringSection/SteeringContent"]
+[node name="SteeringHeader" type="Label" parent="MainSplit/LeftSection/SteeringSection/SteeringContent" unique_id=171629599]
 layout_mode = 2
 text = "HEADING CONTROL"
 horizontal_alignment = 1
 
-[node name="CompassContainer" type="CenterContainer" parent="MainSplit/LeftSection/SteeringSection/SteeringContent"]
+[node name="CompassContainer" type="CenterContainer" parent="MainSplit/LeftSection/SteeringSection/SteeringContent" unique_id=1464402364]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Compass" type="Control" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/CompassContainer"]
+[node name="Compass" type="Control" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/CompassContainer" unique_id=2034197080]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
 
-[node name="HeadingInfo" type="HBoxContainer" parent="MainSplit/LeftSection/SteeringSection/SteeringContent"]
+[node name="HeadingInfo" type="HBoxContainer" parent="MainSplit/LeftSection/SteeringSection/SteeringContent" unique_id=729473261]
 layout_mode = 2
 
-[node name="CurrentHeading" type="VBoxContainer" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo"]
+[node name="CurrentHeading" type="VBoxContainer" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo" unique_id=1134719551]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo/CurrentHeading"]
+[node name="Label" type="Label" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo/CurrentHeading" unique_id=397445344]
 layout_mode = 2
 text = "CURRENT"
 horizontal_alignment = 1
 
-[node name="HeadingValue" type="Label" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo/CurrentHeading"]
+[node name="HeadingValue" type="Label" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo/CurrentHeading" unique_id=1332659588]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "000°"
 horizontal_alignment = 1
 
-[node name="TargetHeading" type="VBoxContainer" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo"]
+[node name="TargetHeading" type="VBoxContainer" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo" unique_id=984441299]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo/TargetHeading"]
+[node name="Label" type="Label" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo/TargetHeading" unique_id=230623824]
 layout_mode = 2
 text = "TARGET"
 horizontal_alignment = 1
 
-[node name="TargetValue" type="Label" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo/TargetHeading"]
+[node name="TargetValue" type="Label" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/HeadingInfo/TargetHeading" unique_id=481213460]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "---°"
 horizontal_alignment = 1
 
-[node name="TurnControls" type="HBoxContainer" parent="MainSplit/LeftSection/SteeringSection/SteeringContent"]
+[node name="TurnControls" type="HBoxContainer" parent="MainSplit/LeftSection/SteeringSection/SteeringContent" unique_id=1007814181]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HardPort" type="Button" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/TurnControls"]
+[node name="HardPort" type="Button" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/TurnControls" unique_id=1370202823]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "◀◀ PORT"
 
-[node name="Port" type="Button" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/TurnControls"]
+[node name="Port" type="Button" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/TurnControls" unique_id=232373437]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "◀ PORT"
 
-[node name="SteadyOn" type="Button" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/TurnControls"]
+[node name="SteadyOn" type="Button" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/TurnControls" unique_id=1640634672]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "STEADY"
 
-[node name="Starboard" type="Button" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/TurnControls"]
+[node name="Starboard" type="Button" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/TurnControls" unique_id=616487907]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "STBD ▶"
 
-[node name="HardStarboard" type="Button" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/TurnControls"]
+[node name="HardStarboard" type="Button" parent="MainSplit/LeftSection/SteeringSection/SteeringContent/TurnControls" unique_id=550694399]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "STBD ▶▶"
 
-[node name="RightSection" type="VBoxContainer" parent="MainSplit"]
+[node name="RightSection" type="VBoxContainer" parent="MainSplit" unique_id=1069336224]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="NavStatus" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="NavStatus" type="PanelContainer" parent="MainSplit/RightSection" unique_id=870713818]
 layout_mode = 2
 
-[node name="NavContent" type="VBoxContainer" parent="MainSplit/RightSection/NavStatus"]
+[node name="NavContent" type="VBoxContainer" parent="MainSplit/RightSection/NavStatus" unique_id=371274522]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="NavHeader" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent"]
+[node name="NavHeader" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent" unique_id=1493993071]
 layout_mode = 2
 text = "NAVIGATION STATUS"
 horizontal_alignment = 1
 
-[node name="Position" type="HBoxContainer" parent="MainSplit/RightSection/NavStatus/NavContent"]
+[node name="Position" type="HBoxContainer" parent="MainSplit/RightSection/NavStatus/NavContent" unique_id=969541345]
 layout_mode = 2
 
-[node name="PosLabel" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Position"]
+[node name="PosLabel" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Position" unique_id=1602185567]
 layout_mode = 2
 text = "Position:"
 
-[node name="PosValue" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Position"]
+[node name="PosValue" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Position" unique_id=2000195870]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "X: 0 Y: 0 Z: 0"
 horizontal_alignment = 2
 
-[node name="Velocity" type="HBoxContainer" parent="MainSplit/RightSection/NavStatus/NavContent"]
+[node name="Velocity" type="HBoxContainer" parent="MainSplit/RightSection/NavStatus/NavContent" unique_id=753855954]
 layout_mode = 2
 
-[node name="VelLabel" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Velocity"]
+[node name="VelLabel" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Velocity" unique_id=121548408]
 layout_mode = 2
 text = "Velocity:"
 
-[node name="VelValue" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Velocity"]
+[node name="VelValue" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Velocity" unique_id=1300282333]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "0 m/s"
 horizontal_alignment = 2
 
-[node name="Bearing" type="HBoxContainer" parent="MainSplit/RightSection/NavStatus/NavContent"]
+[node name="Bearing" type="HBoxContainer" parent="MainSplit/RightSection/NavStatus/NavContent" unique_id=885440395]
 layout_mode = 2
 
-[node name="BearingLabel" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Bearing"]
+[node name="BearingLabel" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Bearing" unique_id=1814231094]
 layout_mode = 2
 text = "Bearing:"
 
-[node name="BearingValue" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Bearing"]
+[node name="BearingValue" type="Label" parent="MainSplit/RightSection/NavStatus/NavContent/Bearing" unique_id=316458842]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "0°"
 horizontal_alignment = 2
 
-[node name="WaypointSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="WaypointSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=1406170511]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="WaypointContent" type="VBoxContainer" parent="MainSplit/RightSection/WaypointSection"]
+[node name="WaypointContent" type="VBoxContainer" parent="MainSplit/RightSection/WaypointSection" unique_id=769256098]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="WaypointHeader" type="Label" parent="MainSplit/RightSection/WaypointSection/WaypointContent"]
+[node name="WaypointHeader" type="Label" parent="MainSplit/RightSection/WaypointSection/WaypointContent" unique_id=1131912034]
 layout_mode = 2
 text = "WAYPOINTS"
 horizontal_alignment = 1
 
-[node name="WaypointList" type="ItemList" parent="MainSplit/RightSection/WaypointSection/WaypointContent"]
+[node name="WaypointList" type="ItemList" parent="MainSplit/RightSection/WaypointSection/WaypointContent" unique_id=84603284]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="WaypointActions" type="HBoxContainer" parent="MainSplit/RightSection/WaypointSection/WaypointContent"]
+[node name="WaypointActions" type="HBoxContainer" parent="MainSplit/RightSection/WaypointSection/WaypointContent" unique_id=1396046657]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="NavigateTo" type="Button" parent="MainSplit/RightSection/WaypointSection/WaypointContent/WaypointActions"]
+[node name="NavigateTo" type="Button" parent="MainSplit/RightSection/WaypointSection/WaypointContent/WaypointActions" unique_id=1271345937]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "NAVIGATE TO"
 
-[node name="ClearNav" type="Button" parent="MainSplit/RightSection/WaypointSection/WaypointContent/WaypointActions"]
+[node name="ClearNav" type="Button" parent="MainSplit/RightSection/WaypointSection/WaypointContent/WaypointActions" unique_id=196706370]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "CLEAR NAV"
 
-[node name="AutopilotSection" type="PanelContainer" parent="MainSplit/RightSection"]
+[node name="AutopilotSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=758130183]
 layout_mode = 2
 
-[node name="AutopilotContent" type="VBoxContainer" parent="MainSplit/RightSection/AutopilotSection"]
+[node name="AutopilotContent" type="VBoxContainer" parent="MainSplit/RightSection/AutopilotSection" unique_id=834516408]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="AutopilotHeader" type="Label" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent"]
+[node name="AutopilotHeader" type="Label" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent" unique_id=763738439]
 layout_mode = 2
 text = "AUTOPILOT"
 horizontal_alignment = 1
 
-[node name="AutopilotStatus" type="HBoxContainer" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent"]
+[node name="AutopilotStatus" type="HBoxContainer" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent" unique_id=293544373]
 layout_mode = 2
 
-[node name="StatusLabel" type="Label" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent/AutopilotStatus"]
+[node name="StatusLabel" type="Label" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent/AutopilotStatus" unique_id=832614449]
 layout_mode = 2
 text = "Status:"
 
-[node name="StatusValue" type="Label" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent/AutopilotStatus"]
+[node name="StatusValue" type="Label" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent/AutopilotStatus" unique_id=1773481645]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "DISENGAGED"
 horizontal_alignment = 2
 
-[node name="AutopilotControls" type="HBoxContainer" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent"]
+[node name="AutopilotControls" type="HBoxContainer" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent" unique_id=574373474]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="EngageBtn" type="Button" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent/AutopilotControls"]
+[node name="EngageBtn" type="Button" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent/AutopilotControls" unique_id=1273371208]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "ENGAGE"
 toggle_mode = true
+text = "ENGAGE"
 
-[node name="ModeSelect" type="OptionButton" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent/AutopilotControls"]
+[node name="ModeSelect" type="OptionButton" parent="MainSplit/RightSection/AutopilotSection/AutopilotContent/AutopilotControls" unique_id=135303648]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

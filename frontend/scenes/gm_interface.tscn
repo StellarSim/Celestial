@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bu50wg16y74x4"]
 
-[ext_resource type="Theme" path="res://resources/theme.tres" id="1_theme"]
-[ext_resource type="Script" path="res://scripts/gm_interface.gd" id="2_script"]
+[ext_resource type="Theme" uid="uid://bfmjdh7ywmo2a" path="res://resources/theme.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://1b6btjaplpc0" path="res://scripts/gm_interface.gd" id="2_script"]
 
-[node name="GMInterface" type="Control"]
+[node name="GMInterface" type="Control" unique_id=346730327]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,7 +13,7 @@ grow_vertical = 2
 theme = ExtResource("1_theme")
 script = ExtResource("2_script")
 
-[node name="MainLayout" type="VBoxContainer" parent="."]
+[node name="MainLayout" type="VBoxContainer" parent="." unique_id=613299209]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,28 +22,28 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 6
 
-[node name="TopBar" type="PanelContainer" parent="MainLayout"]
+[node name="TopBar" type="PanelContainer" parent="MainLayout" unique_id=416506411]
 layout_mode = 2
 
-[node name="TopBarContent" type="HBoxContainer" parent="MainLayout/TopBar"]
+[node name="TopBarContent" type="HBoxContainer" parent="MainLayout/TopBar" unique_id=277819638]
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Title" type="Label" parent="MainLayout/TopBar/TopBarContent"]
+[node name="Title" type="Label" parent="MainLayout/TopBar/TopBarContent" unique_id=1095008773]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 15
 text = "GM"
 
-[node name="ConnectionDot" type="ColorRect" parent="MainLayout/TopBar/TopBarContent"]
+[node name="ConnectionDot" type="ColorRect" parent="MainLayout/TopBar/TopBarContent" unique_id=650604552]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 2
 size_flags_vertical = 4
 color = Color(0.3, 0.8, 0.4, 1)
 
-[node name="MissionInfo" type="Label" parent="MainLayout/TopBar/TopBarContent"]
+[node name="MissionInfo" type="Label" parent="MainLayout/TopBar/TopBarContent" unique_id=647787723]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -52,14 +52,14 @@ theme_override_font_sizes/font_size = 12
 text = "No mission"
 clip_text = true
 
-[node name="TimeValue" type="Label" parent="MainLayout/TopBar/TopBarContent"]
+[node name="TimeValue" type="Label" parent="MainLayout/TopBar/TopBarContent" unique_id=1683254234]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.8, 1, 1)
 theme_override_font_sizes/font_size = 13
 text = "00:00:00"
 
-[node name="PausedLabel" type="Label" parent="MainLayout/TopBar/TopBarContent"]
+[node name="PausedLabel" type="Label" parent="MainLayout/TopBar/TopBarContent" unique_id=220225884]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -67,60 +67,60 @@ theme_override_colors/font_color = Color(0.9, 0.7, 0.2, 1)
 theme_override_font_sizes/font_size = 12
 text = "PAUSED"
 
-[node name="PauseBtn" type="Button" parent="MainLayout/TopBar/TopBarContent"]
+[node name="PauseBtn" type="Button" parent="MainLayout/TopBar/TopBarContent" unique_id=447868972]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(84, 26)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "PAUSE"
 
-[node name="SnapshotBtn" type="Button" parent="MainLayout/TopBar/TopBarContent"]
+[node name="SnapshotBtn" type="Button" parent="MainLayout/TopBar/TopBarContent" unique_id=927039374]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 26)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "SNAPSHOTS"
 
-[node name="MissionBtn" type="Button" parent="MainLayout/TopBar/TopBarContent"]
+[node name="MissionBtn" type="Button" parent="MainLayout/TopBar/TopBarContent" unique_id=1829075395]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 26)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "MISSION"
 
-[node name="Body" type="HBoxContainer" parent="MainLayout"]
+[node name="Body" type="HBoxContainer" parent="MainLayout" unique_id=1688303679]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 6
 
-[node name="LeftPanel" type="PanelContainer" parent="MainLayout/Body"]
+[node name="LeftPanel" type="PanelContainer" parent="MainLayout/Body" unique_id=482415700]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 
-[node name="LeftScroll" type="ScrollContainer" parent="MainLayout/Body/LeftPanel"]
+[node name="LeftScroll" type="ScrollContainer" parent="MainLayout/Body/LeftPanel" unique_id=482336160]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="LeftContent" type="VBoxContainer" parent="MainLayout/Body/LeftPanel/LeftScroll"]
+[node name="LeftContent" type="VBoxContainer" parent="MainLayout/Body/LeftPanel/LeftScroll" unique_id=1759833163]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="ShipsHeader" type="Label" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="ShipsHeader" type="Label" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=1717766073]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "SHIPS"
 
-[node name="FilterEdit" type="LineEdit" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="FilterEdit" type="LineEdit" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=29832296]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 placeholder_text = "filter..."
 
-[node name="ShipsList" type="Tree" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="ShipsList" type="Tree" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=1690527554]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 220)
 layout_mode = 2
@@ -128,253 +128,253 @@ size_flags_vertical = 3
 theme_override_font_sizes/font_size = 12
 hide_root = true
 
-[node name="ShipQuickRow" type="HBoxContainer" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="ShipQuickRow" type="HBoxContainer" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=1505970620]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="JumpBtn" type="Button" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/ShipQuickRow"]
+[node name="JumpBtn" type="Button" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/ShipQuickRow" unique_id=42778600]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "JUMP"
 
-[node name="DestroyBtn" type="Button" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/ShipQuickRow"]
+[node name="DestroyBtn" type="Button" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/ShipQuickRow" unique_id=623050652]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "DELETE"
 
-[node name="SpawnHeader" type="Label" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="SpawnHeader" type="Label" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=699656659]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "SPAWN"
 
-[node name="SpawnKindRow" type="HBoxContainer" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="SpawnKindRow" type="HBoxContainer" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=827041755]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="SpawnKind" type="OptionButton" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/SpawnKindRow"]
+[node name="SpawnKind" type="OptionButton" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/SpawnKindRow" unique_id=1584206846]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 
-[node name="SpawnClass" type="OptionButton" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/SpawnKindRow"]
+[node name="SpawnClass" type="OptionButton" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/SpawnKindRow" unique_id=2035169806]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 
-[node name="SpawnName" type="LineEdit" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="SpawnName" type="LineEdit" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=40351954]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 placeholder_text = "name (optional)"
 
-[node name="SpawnFactionRow" type="HBoxContainer" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="SpawnFactionRow" type="HBoxContainer" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=428345152]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="SpawnFaction" type="OptionButton" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/SpawnFactionRow"]
+[node name="SpawnFaction" type="OptionButton" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/SpawnFactionRow" unique_id=1588300899]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 
-[node name="SpawnAt" type="OptionButton" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/SpawnFactionRow"]
+[node name="SpawnAt" type="OptionButton" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent/SpawnFactionRow" unique_id=1202629382]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 
-[node name="SpawnBtn" type="Button" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="SpawnBtn" type="Button" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=2029778489]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "SPAWN"
 
-[node name="ObjectsHeader" type="Label" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="ObjectsHeader" type="Label" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=1573689798]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "OBJECTS"
 
-[node name="ObjectsList" type="ItemList" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="ObjectsList" type="ItemList" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=271930364]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 allow_reselect = true
 
-[node name="RemoveObjBtn" type="Button" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent"]
+[node name="RemoveObjBtn" type="Button" parent="MainLayout/Body/LeftPanel/LeftScroll/LeftContent" unique_id=1973246197]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "REMOVE OBJECT"
 
-[node name="CenterPanel" type="VBoxContainer" parent="MainLayout/Body"]
+[node name="CenterPanel" type="VBoxContainer" parent="MainLayout/Body" unique_id=107098745]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="ViewportContainer" type="SubViewportContainer" parent="MainLayout/Body/CenterPanel"]
+[node name="ViewportContainer" type="SubViewportContainer" parent="MainLayout/Body/CenterPanel" unique_id=807435228]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 stretch = true
 
-[node name="SubViewport" type="SubViewport" parent="MainLayout/Body/CenterPanel/ViewportContainer"]
+[node name="SubViewport" type="SubViewport" parent="MainLayout/Body/CenterPanel/ViewportContainer" unique_id=463658706]
 unique_name_in_owner = true
 handle_input_locally = false
-size = Vector2i(1280, 720)
+size = Vector2i(1368, 1026)
 render_target_update_mode = 4
 
-[node name="World" type="Node3D" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport"]
+[node name="World" type="Node3D" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport" unique_id=1501097294]
 unique_name_in_owner = true
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport/World"]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport/World" unique_id=2004565050]
 unique_name_in_owner = true
 
-[node name="GMCamera" type="Camera3D" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport/World"]
+[node name="GMCamera" type="Camera3D" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport/World" unique_id=2012491591]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 500, 1000)
 current = true
 fov = 60.0
 far = 100000.0
 
-[node name="Ships" type="Node3D" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport/World"]
+[node name="Ships" type="Node3D" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport/World" unique_id=1178275456]
 unique_name_in_owner = true
 
-[node name="Objects" type="Node3D" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport/World"]
+[node name="Objects" type="Node3D" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport/World" unique_id=862522634]
 unique_name_in_owner = true
 
-[node name="GridHelper" type="Node3D" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport/World"]
+[node name="GridHelper" type="Node3D" parent="MainLayout/Body/CenterPanel/ViewportContainer/SubViewport/World" unique_id=321666555]
 unique_name_in_owner = true
 
-[node name="HintBar" type="PanelContainer" parent="MainLayout/Body/CenterPanel"]
+[node name="HintBar" type="PanelContainer" parent="MainLayout/Body/CenterPanel" unique_id=1610374039]
 layout_mode = 2
 
-[node name="HintLabel" type="Label" parent="MainLayout/Body/CenterPanel/HintBar"]
+[node name="HintLabel" type="Label" parent="MainLayout/Body/CenterPanel/HintBar" unique_id=1372948470]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "LMB: select ship | RMB drag: look | WASD/QE: fly | wheel: speed | double-click list: jump"
 
-[node name="RightPanel" type="PanelContainer" parent="MainLayout/Body"]
+[node name="RightPanel" type="PanelContainer" parent="MainLayout/Body" unique_id=1206405545]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 
-[node name="RightScroll" type="ScrollContainer" parent="MainLayout/Body/RightPanel"]
+[node name="RightScroll" type="ScrollContainer" parent="MainLayout/Body/RightPanel" unique_id=382550056]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="RightContent" type="VBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll"]
+[node name="RightContent" type="VBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll" unique_id=1470542098]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="SelHeader" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="SelHeader" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1536825834]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "SELECTED"
 
-[node name="SelName" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="SelName" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=2103951987]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "none"
 clip_text = true
 
-[node name="InfoGrid" type="GridContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="InfoGrid" type="GridContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1654383590]
 layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 2
 columns = 2
 
-[node name="FactionKey" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid"]
+[node name="FactionKey" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid" unique_id=54866242]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "Faction"
 
-[node name="FactionVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid"]
+[node name="FactionVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid" unique_id=418488726]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "-"
 
-[node name="ClassKey" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid"]
+[node name="ClassKey" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid" unique_id=876312091]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "Class"
 
-[node name="ClassVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid"]
+[node name="ClassVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid" unique_id=455564684]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "-"
 
-[node name="TargetKey" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid"]
+[node name="TargetKey" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid" unique_id=1013743504]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "Target"
 
-[node name="TargetVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid"]
+[node name="TargetVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid" unique_id=519000357]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "-"
 
-[node name="AlertKey" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid"]
+[node name="AlertKey" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid" unique_id=1569057397]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "Alert"
 
-[node name="AlertVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid"]
+[node name="AlertVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid" unique_id=2140741020]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "-"
 
-[node name="PosKey" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid"]
+[node name="PosKey" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid" unique_id=314871545]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "Position"
 
-[node name="PosVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid"]
+[node name="PosVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/InfoGrid" unique_id=1862276040]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "-"
 
-[node name="HullLabel" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="HullLabel" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1598391745]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "HULL"
 
-[node name="HullRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="HullRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1932206867]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="HullBar" type="ProgressBar" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/HullRow"]
+[node name="HullBar" type="ProgressBar" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/HullRow" unique_id=289795103]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 12)
 show_percentage = false
 
-[node name="HullVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/HullRow"]
+[node name="HullVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/HullRow" unique_id=583088030]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
@@ -382,24 +382,24 @@ theme_override_font_sizes/font_size = 11
 text = "-"
 horizontal_alignment = 2
 
-[node name="ShieldLabel" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="ShieldLabel" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1816879974]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "SHIELDS"
 
-[node name="ShieldRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="ShieldRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1490818640]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="ShieldBar" type="ProgressBar" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/ShieldRow"]
+[node name="ShieldBar" type="ProgressBar" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/ShieldRow" unique_id=2044098278]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 12)
 show_percentage = false
 
-[node name="ShieldVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/ShieldRow"]
+[node name="ShieldVal" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/ShieldRow" unique_id=267805403]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
@@ -407,19 +407,19 @@ theme_override_font_sizes/font_size = 11
 text = "-"
 horizontal_alignment = 2
 
-[node name="MoveHeader" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="MoveHeader" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=270143311]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "MOVE"
 
-[node name="PosEditGrid" type="GridContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="PosEditGrid" type="GridContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=424130300]
 layout_mode = 2
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 4
 columns = 3
 
-[node name="PosX" type="SpinBox" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/PosEditGrid"]
+[node name="PosX" type="SpinBox" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/PosEditGrid" unique_id=1357318325]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -427,7 +427,7 @@ min_value = -30000.0
 max_value = 30000.0
 step = 50.0
 
-[node name="PosY" type="SpinBox" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/PosEditGrid"]
+[node name="PosY" type="SpinBox" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/PosEditGrid" unique_id=943675378]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -435,7 +435,7 @@ min_value = -30000.0
 max_value = 30000.0
 step = 50.0
 
-[node name="PosZ" type="SpinBox" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/PosEditGrid"]
+[node name="PosZ" type="SpinBox" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/PosEditGrid" unique_id=148992806]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -443,203 +443,202 @@ min_value = -30000.0
 max_value = 30000.0
 step = 50.0
 
-[node name="MoveBtnRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="MoveBtnRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1438466142]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="TeleportBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/MoveBtnRow"]
+[node name="TeleportBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/MoveBtnRow" unique_id=1592906130]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Teleport selected ship to XYZ"
 theme_override_font_sizes/font_size = 12
 text = "MOVE"
-tooltip_text = "Teleport selected ship to XYZ"
 
-[node name="HereBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/MoveBtnRow"]
+[node name="HereBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/MoveBtnRow" unique_id=1997350966]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Move selected ship to camera"
 theme_override_font_sizes/font_size = 12
 text = "HERE"
-tooltip_text = "Move selected ship to camera"
 
-[node name="JumpToBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/MoveBtnRow"]
+[node name="JumpToBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/MoveBtnRow" unique_id=1907326317]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Jump camera to selected ship"
 theme_override_font_sizes/font_size = 12
 text = "JUMP"
-tooltip_text = "Jump camera to selected ship"
 
-[node name="EditHeader" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="EditHeader" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1681689468]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "EDIT"
 
-[node name="NameRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="NameRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=911692406]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="NameEdit" type="LineEdit" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/NameRow"]
+[node name="NameEdit" type="LineEdit" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/NameRow" unique_id=714000561]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 placeholder_text = "ship name"
 
-[node name="RenameBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/NameRow"]
+[node name="RenameBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/NameRow" unique_id=1502297531]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "SET"
 
-[node name="FactionRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="FactionRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=338929144]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="FactionSelect" type="OptionButton" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/FactionRow"]
+[node name="FactionSelect" type="OptionButton" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/FactionRow" unique_id=2101016311]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 
-[node name="FactionBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/FactionRow"]
+[node name="FactionBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/FactionRow" unique_id=1509796263]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "SET"
 
-[node name="DmgRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="DmgRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1943892511]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="DmgAmount" type="SpinBox" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/DmgRow"]
+[node name="DmgAmount" type="SpinBox" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/DmgRow" unique_id=716170375]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 10.0
 max_value = 100000.0
 step = 50.0
-value = 250.0
+value = 260.0
 
-[node name="DamageBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/DmgRow"]
+[node name="DamageBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/DmgRow" unique_id=524452057]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "DMG"
 
-[node name="HealBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/DmgRow"]
+[node name="HealBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/DmgRow" unique_id=926617794]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "HEAL"
 
-[node name="FullBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/DmgRow"]
+[node name="FullBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/DmgRow" unique_id=146078523]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "FULL"
 
-[node name="ShieldBtnRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="ShieldBtnRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1782467083]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="ShieldDrainBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/ShieldBtnRow"]
+[node name="ShieldDrainBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/ShieldBtnRow" unique_id=1785575632]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "SHIELDS 0"
 
-[node name="ShieldFullBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/ShieldBtnRow"]
+[node name="ShieldFullBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/ShieldBtnRow" unique_id=244186315]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "SHIELDS FULL"
 
-[node name="QuickAlertRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="QuickAlertRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=145116886]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="GreenBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/QuickAlertRow"]
+[node name="GreenBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/QuickAlertRow" unique_id=1255287903]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "GREEN"
 
-[node name="YellowBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/QuickAlertRow"]
+[node name="YellowBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/QuickAlertRow" unique_id=714250350]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "YELLOW"
 
-[node name="RedBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/QuickAlertRow"]
+[node name="RedBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/QuickAlertRow" unique_id=1773265173]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "RED"
 
-[node name="OpsHeader" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="OpsHeader" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1868826505]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "MISSION OPS"
 
-[node name="WinLoseRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="WinLoseRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=201994629]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="WinBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/WinLoseRow"]
+[node name="WinBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/WinLoseRow" unique_id=364366530]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "WIN"
 
-[node name="LoseBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/WinLoseRow"]
+[node name="LoseBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/WinLoseRow" unique_id=425007856]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "LOSE"
 
-[node name="EventRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="EventRow" type="HBoxContainer" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1388215962]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="EventName" type="LineEdit" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/EventRow"]
+[node name="EventName" type="LineEdit" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/EventRow" unique_id=169975246]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 placeholder_text = "event"
 
-[node name="TriggerBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/EventRow"]
+[node name="TriggerBtn" type="Button" parent="MainLayout/Body/RightPanel/RightScroll/RightContent/EventRow" unique_id=858188699]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "FIRE"
 
-[node name="DiagHeader" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="DiagHeader" type="Label" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1844067302]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 11
 text = "STATE"
 
-[node name="InspectorText" type="TextEdit" parent="MainLayout/Body/RightPanel/RightScroll/RightContent"]
+[node name="InspectorText" type="TextEdit" parent="MainLayout/Body/RightPanel/RightScroll/RightContent" unique_id=1700745540]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 editable = false
-selecting_enabled = true
 
-[node name="MissionPopup" type="PanelContainer" parent="."]
+[node name="MissionPopup" type="PanelContainer" parent="." unique_id=1394199804]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -655,50 +654,50 @@ offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MissionBox" type="VBoxContainer" parent="MissionPopup"]
+[node name="MissionBox" type="VBoxContainer" parent="MissionPopup" unique_id=1597281908]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="MissionTitle" type="Label" parent="MissionPopup/MissionBox"]
+[node name="MissionTitle" type="Label" parent="MissionPopup/MissionBox" unique_id=1611732984]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "Mission"
 horizontal_alignment = 1
 
-[node name="MissionSelect" type="OptionButton" parent="MissionPopup/MissionBox"]
+[node name="MissionSelect" type="OptionButton" parent="MissionPopup/MissionBox" unique_id=562772399]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="MissionPopupInfo" type="Label" parent="MissionPopup/MissionBox"]
+[node name="MissionPopupInfo" type="Label" parent="MissionPopup/MissionBox" unique_id=1736757248]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 12
 text = "Starts on server. Used at session start."
 autowrap_mode = 2
 
-[node name="MissionPopupRow" type="HBoxContainer" parent="MissionPopup/MissionBox"]
+[node name="MissionPopupRow" type="HBoxContainer" parent="MissionPopup/MissionBox" unique_id=261608574]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="StartBtn" type="Button" parent="MissionPopup/MissionBox/MissionPopupRow"]
+[node name="StartBtn" type="Button" parent="MissionPopup/MissionBox/MissionPopupRow" unique_id=2072764944]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "START"
 
-[node name="StopBtn" type="Button" parent="MissionPopup/MissionBox/MissionPopupRow"]
+[node name="StopBtn" type="Button" parent="MissionPopup/MissionBox/MissionPopupRow" unique_id=407128240]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "STOP"
 
-[node name="MissionCloseBtn" type="Button" parent="MissionPopup/MissionBox/MissionPopupRow"]
+[node name="MissionCloseBtn" type="Button" parent="MissionPopup/MissionBox/MissionPopupRow" unique_id=1355295168]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "CLOSE"
 
-[node name="SnapshotPopup" type="PanelContainer" parent="."]
+[node name="SnapshotPopup" type="PanelContainer" parent="." unique_id=1394383755]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -714,46 +713,46 @@ offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SnapBox" type="VBoxContainer" parent="SnapshotPopup"]
+[node name="SnapBox" type="VBoxContainer" parent="SnapshotPopup" unique_id=1127231080]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SnapTitle" type="Label" parent="SnapshotPopup/SnapBox"]
+[node name="SnapTitle" type="Label" parent="SnapshotPopup/SnapBox" unique_id=1341861101]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "Snapshots"
 horizontal_alignment = 1
 
-[node name="SnapshotList" type="ItemList" parent="SnapshotPopup/SnapBox"]
+[node name="SnapshotList" type="ItemList" parent="SnapshotPopup/SnapBox" unique_id=816933717]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 size_flags_vertical = 3
 allow_reselect = true
 
-[node name="SnapRow" type="HBoxContainer" parent="SnapshotPopup/SnapBox"]
+[node name="SnapRow" type="HBoxContainer" parent="SnapshotPopup/SnapBox" unique_id=1710851986]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="CreateSnapBtn" type="Button" parent="SnapshotPopup/SnapBox/SnapRow"]
+[node name="CreateSnapBtn" type="Button" parent="SnapshotPopup/SnapBox/SnapRow" unique_id=1242450844]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "CREATE"
 
-[node name="RestoreBtn" type="Button" parent="SnapshotPopup/SnapBox/SnapRow"]
+[node name="RestoreBtn" type="Button" parent="SnapshotPopup/SnapBox/SnapRow" unique_id=878590995]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 disabled = true
 text = "RESTORE"
 
-[node name="SnapCloseBtn" type="Button" parent="SnapshotPopup/SnapBox"]
+[node name="SnapCloseBtn" type="Button" parent="SnapshotPopup/SnapBox" unique_id=587247977]
 unique_name_in_owner = true
 layout_mode = 2
 text = "CLOSE"
 
-[node name="DisconnectOverlay" type="ColorRect" parent="."]
+[node name="DisconnectOverlay" type="ColorRect" parent="." unique_id=981174330]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -764,7 +763,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.02, 0.03, 0.05, 0.95)
 
-[node name="DisconnectContent" type="VBoxContainer" parent="DisconnectOverlay"]
+[node name="DisconnectContent" type="VBoxContainer" parent="DisconnectOverlay" unique_id=1961367288]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -779,7 +778,7 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 
-[node name="Label" type="Label" parent="DisconnectOverlay/DisconnectContent"]
+[node name="Label" type="Label" parent="DisconnectOverlay/DisconnectContent" unique_id=64803139]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.3, 0.2, 1)
 theme_override_font_sizes/font_size = 28

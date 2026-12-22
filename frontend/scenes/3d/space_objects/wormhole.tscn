@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://bxr812fwtp1b2"]
+
+[ext_resource type="Script" uid="uid://cy8ynkisvrp2n" path="res://scripts/3d/space_object_visual.gd" id="1_visual"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_outer"]
+inner_radius = 0.78
+rings = 40
+ring_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_outer"]
+shading_mode = 2
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="TorusMesh" id="TorusMesh_inner"]
+inner_radius = 0.58
+outer_radius = 0.72
+rings = 32
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_inner"]
+shading_mode = 2
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 3.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_film"]
+top_radius = 0.76
+bottom_radius = 0.76
+height = 0.02
+radial_segments = 48
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_film"]
+transparency = 1
+blend_mode = 1
+shading_mode = 2
+albedo_color = Color(1, 1, 1, 0.14)
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 1.5
+
+[node name="Wormhole" type="Node3D" unique_id=1543960175]
+script = ExtResource("1_visual")
+min_radius = 80.0
+spin_speed = 0.4
+spin_axis = Vector3(0, 0, 1)
+light_energy = 1.8
+light_range_multiplier = 4.0
+
+[node name="Spin" type="Node3D" parent="." unique_id=1105938345]
+
+[node name="OuterRing" type="MeshInstance3D" parent="Spin" unique_id=977193528]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("TorusMesh_outer")
+surface_material_override/0 = SubResource("StandardMaterial3D_outer")
+metadata/tint = true
+
+[node name="InnerRing" type="MeshInstance3D" parent="Spin" unique_id=2052578617]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("TorusMesh_inner")
+surface_material_override/0 = SubResource("StandardMaterial3D_inner")
+metadata/tint = true
+
+[node name="Film" type="MeshInstance3D" parent="." unique_id=651035321]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("CylinderMesh_film")
+surface_material_override/0 = SubResource("StandardMaterial3D_film")
+metadata/tint = true
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1632758523]
+light_energy = 1.8
+omni_range = 4.0
+metadata/tint = true

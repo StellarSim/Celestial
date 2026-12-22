@@ -1,6 +1,7 @@
 id: debris
 name: Debris Field
 category: debris
+visual: debris
 description: Wreckage and salvage.
 radius: 30.0
 solid: false

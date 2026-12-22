@@ -6,17 +6,21 @@ const SHIP_SCENE := preload("res://scenes/3d/ship_instance.tscn")
 const TORPEDO_SCENE := preload("res://scenes/3d/torpedo.tscn")
 const EXPLOSION_SCENE := preload("res://scenes/3d/explosion.tscn")
 const STAR_POINTS_SHADER := preload("res://shaders/star_points.gdshader")
+const SPACE_OBJECT_SCENE := preload("res://scenes/3d/space_object.tscn")
 
 @onready var camera: Camera3D = $PlayerCamera
 @onready var camera_shake: Node3D = %CameraShake
 @onready var ships_container: Node3D = $Ships
+@onready var objects_container: Node3D = $Objects
 @onready var projectiles_container: Node3D = $Projectiles
 @onready var effects_container: Node3D = $Effects
 @onready var starfield: Node3D = $Starfield
+@onready var sun_light: DirectionalLight3D = $SunLight
 
 # HUD elements
 @onready var ship_name_label: Label = %ShipName
 @onready var ship_class_label: Label = %ShipClass
+@onready var system_name_label: Label = %SystemName
 @onready var alert_status: Label = %AlertStatus
 @onready var heading_label: Label = %Heading
 @onready var speed_label: Label = %Speed
@@ -35,6 +39,9 @@ const STAR_POINTS_SHADER := preload("res://shaders/star_points.gdshader")
 var _ship_instances: Dictionary = {}
 # Projectile visual instances keyed by projectile_id
 var _projectile_instances: Dictionary = {}
+# Authored system object visuals keyed by object_id
+var _object_instances: Dictionary = {}
+var _lighting_system_id: String = ""
 
 # One material per star layer, so each can be given the current viewport size.
 var _star_materials: Array[ShaderMaterial] = []
@@ -58,6 +65,8 @@ func _ready() -> void:
 	_create_starfield()
 	_preload_effects()
 	_sync_ship_visuals()
+	_sync_space_objects()
+	_apply_system_lighting()
 
 
 func _process(delta: float) -> void:
@@ -91,6 +100,8 @@ func _connect_signals() -> void:
 
 func _on_state_updated() -> void:
 	_sync_ship_visuals()
+	_sync_space_objects()
+	_apply_system_lighting()
 
 
 func _sync_ship_visuals() -> void:
@@ -100,6 +111,87 @@ func _sync_ship_visuals() -> void:
 	for ship_id in _ship_instances.keys():
 		if not GameState.ships.has(str(ship_id)):
 			_on_ship_removed(str(ship_id))
+
+
+func _sync_space_objects() -> void:
+	var seen: Dictionary = {}
+	for obj in GameState.space_objects:
+		if not (obj is Dictionary):
+			continue
+		var obj_id := str(obj.get("id", ""))
+		if obj_id.is_empty():
+			continue
+		seen[obj_id] = true
+
+		if _object_instances.has(obj_id):
+			var existing: Node3D = _object_instances[obj_id]
+			existing.global_position = _object_position(obj)
+			continue
+
+		var instance = SPACE_OBJECT_SCENE.instantiate()
+		objects_container.add_child(instance)
+		instance.setup(obj)
+		instance.global_position = _object_position(obj)
+		_object_instances[obj_id] = instance
+
+	# System changes replace the authored object set. Mission objects arrive the
+	# same way, so one diff covers both.
+	for obj_id in _object_instances.keys():
+		if not seen.has(obj_id):
+			var instance: Node3D = _object_instances[obj_id]
+			instance.queue_free()
+			_object_instances.erase(obj_id)
+
+
+func _object_position(obj: Dictionary) -> Vector3:
+	var pos = obj.get("position", {})
+	if pos is Dictionary:
+		return Vector3(
+			float(pos.get("x", 0.0)),
+			float(pos.get("y", 0.0)),
+			float(pos.get("z", 0.0))
+		)
+	return Vector3.ZERO
+
+
+func _apply_system_lighting() -> void:
+	var system := GameState.active_system
+	if system.is_empty():
+		system_name_label.text = "UNKNOWN SYSTEM"
+		_lighting_system_id = ""
+		return
+
+	var system_id := str(system.get("id", ""))
+	if system_id == _lighting_system_id:
+		return
+	_lighting_system_id = system_id
+
+	var system_name := str(system.get("name", ""))
+	if system_name.is_empty():
+		system_name_label.text = "UNKNOWN SYSTEM"
+	else:
+		system_name_label.text = system_name.to_upper() + " SYSTEM"
+
+	var star = system.get("star", {})
+	if not (star is Dictionary):
+		return
+
+	sun_light.light_color = Colors.from_hex(star.get("color", ""), sun_light.light_color)
+	sun_light.light_energy = clampf(float(star.get("light_energy", 1.2)), 0.35, 3.0)
+
+	var pos = star.get("position", {})
+	if pos is Dictionary:
+		var star_pos := Vector3(
+			float(pos.get("x", 0.0)),
+			float(pos.get("y", 0.0)),
+			float(pos.get("z", 0.0))
+		)
+		if star_pos.length_squared() > 1.0:
+			sun_light.global_position = star_pos
+			var up := Vector3.UP
+			if absf(star_pos.normalized().dot(up)) > 0.99:
+				up = Vector3.RIGHT
+			sun_light.look_at(Vector3.ZERO, up)
 
 
 func _create_starfield() -> void:
@@ -540,6 +632,6 @@ func _spawn_explosion(position: Vector3) -> void:
 
 func _update_debug_info() -> void:
 	%FPSLabel.text = "FPS: %d" % Engine.get_frames_per_second()
-	%ShipsLabel.text = "Ships: %d" % _ship_instances.size()
+	%ShipsLabel.text = "Ships: %d  Objects: %d" % [_ship_instances.size(), _object_instances.size()]
 	%ProjectilesLabel.text = "Projectiles: %d" % _projectile_instances.size()
 	%CameraLabel.text = "Cam: %.0f, %.0f, %.0f" % [camera.global_position.x, camera.global_position.y, camera.global_position.z]

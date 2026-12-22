@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cq7q4ywy0xa56"]
 
-[ext_resource type="Theme" path="res://resources/theme.tres" id="1_theme"]
-[ext_resource type="Script" path="res://scripts/rear_display.gd" id="2_script"]
+[ext_resource type="Theme" uid="uid://bfmjdh7ywmo2a" path="res://resources/theme.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://sdataqw3t1qk" path="res://scripts/rear_display.gd" id="2_script"]
 
-[node name="RearDisplay" type="Control"]
+[node name="RearDisplay" type="Control" unique_id=197329124]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,14 +13,16 @@ grow_vertical = 2
 theme = ExtResource("1_theme")
 script = ExtResource("2_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=599469226]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0.015, 0.025, 0.04, 1)
 
-[node name="MainLayout" type="VBoxContainer" parent="."]
+[node name="MainLayout" type="VBoxContainer" parent="." unique_id=588416443]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,67 +30,68 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Header" type="PanelContainer" parent="MainLayout"]
+[node name="Header" type="PanelContainer" parent="MainLayout" unique_id=2111773984]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 
-[node name="HeaderContent" type="HBoxContainer" parent="MainLayout/Header"]
+[node name="HeaderContent" type="HBoxContainer" parent="MainLayout/Header" unique_id=37684255]
 layout_mode = 2
 theme_override_constants/separation = 30
 
-[node name="AlertIndicator" type="ColorRect" parent="MainLayout/Header/HeaderContent"]
+[node name="AlertIndicator" type="ColorRect" parent="MainLayout/Header/HeaderContent" unique_id=1816297757]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 color = Color(0.2, 0.8, 0.4, 1)
 
-[node name="ShipInfo" type="VBoxContainer" parent="MainLayout/Header/HeaderContent"]
+[node name="ShipInfo" type="VBoxContainer" parent="MainLayout/Header/HeaderContent" unique_id=725347518]
 layout_mode = 2
 
-[node name="ShipName" type="Label" parent="MainLayout/Header/HeaderContent/ShipInfo"]
+[node name="ShipName" type="Label" parent="MainLayout/Header/HeaderContent/ShipInfo" unique_id=1435085485]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "USS ENDEAVOUR"
 
-[node name="ShipClass" type="Label" parent="MainLayout/Header/HeaderContent/ShipInfo"]
+[node name="ShipClass" type="Label" parent="MainLayout/Header/HeaderContent/ShipInfo" unique_id=1550411178]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 14
 text = "Heavy Cruiser"
 
-[node name="Spacer" type="Control" parent="MainLayout/Header/HeaderContent"]
+[node name="Spacer" type="Control" parent="MainLayout/Header/HeaderContent" unique_id=1405960218]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Title" type="Label" parent="MainLayout/Header/HeaderContent"]
+[node name="Title" type="Label" parent="MainLayout/Header/HeaderContent" unique_id=41032601]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 32
 text = "TACTICAL OVERVIEW"
 
-[node name="Spacer2" type="Control" parent="MainLayout/Header/HeaderContent"]
+[node name="Spacer2" type="Control" parent="MainLayout/Header/HeaderContent" unique_id=2023652493]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="TimeLabel" type="Label" parent="MainLayout/Header/HeaderContent"]
+[node name="TimeLabel" type="Label" parent="MainLayout/Header/HeaderContent" unique_id=1398391596]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "00:00:00"
 
-[node name="ContentArea" type="HSplitContainer" parent="MainLayout"]
+[node name="ContentArea" type="HSplitContainer" parent="MainLayout" unique_id=1280585045]
 layout_mode = 2
 size_flags_vertical = 3
+split_offsets = PackedInt32Array(-400)
 split_offset = -400
 
-[node name="TacticalMap" type="Control" parent="MainLayout/ContentArea"]
+[node name="TacticalMap" type="Control" parent="MainLayout/ContentArea" unique_id=934718568]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="MapBackground" type="ColorRect" parent="MainLayout/ContentArea/TacticalMap"]
+[node name="MapBackground" type="ColorRect" parent="MainLayout/ContentArea/TacticalMap" unique_id=1708098677]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -97,7 +100,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.02, 0.03, 0.05, 1)
 
-[node name="GridOverlay" type="Control" parent="MainLayout/ContentArea/TacticalMap"]
+[node name="GridOverlay" type="Control" parent="MainLayout/ContentArea/TacticalMap" unique_id=859728875]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -106,7 +109,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ShipsLayer" type="Control" parent="MainLayout/ContentArea/TacticalMap"]
+[node name="ShipsLayer" type="Control" parent="MainLayout/ContentArea/TacticalMap" unique_id=1454299350]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -115,7 +118,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="RangeCircles" type="Control" parent="MainLayout/ContentArea/TacticalMap"]
+[node name="RangeCircles" type="Control" parent="MainLayout/ContentArea/TacticalMap" unique_id=184501845]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -124,7 +127,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MapControls" type="HBoxContainer" parent="MainLayout/ContentArea/TacticalMap"]
+[node name="MapControls" type="HBoxContainer" parent="MainLayout/ContentArea/TacticalMap" unique_id=1418997105]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -136,189 +139,189 @@ offset_top = -50.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="ZoomOutBtn" type="Button" parent="MainLayout/ContentArea/TacticalMap/MapControls"]
+[node name="ZoomOutBtn" type="Button" parent="MainLayout/ContentArea/TacticalMap/MapControls" unique_id=1650183816]
 unique_name_in_owner = true
 layout_mode = 2
 text = "-"
 
-[node name="ZoomLabel" type="Label" parent="MainLayout/ContentArea/TacticalMap/MapControls"]
+[node name="ZoomLabel" type="Label" parent="MainLayout/ContentArea/TacticalMap/MapControls" unique_id=537902766]
 unique_name_in_owner = true
 layout_mode = 2
 text = "1x"
 
-[node name="ZoomInBtn" type="Button" parent="MainLayout/ContentArea/TacticalMap/MapControls"]
+[node name="ZoomInBtn" type="Button" parent="MainLayout/ContentArea/TacticalMap/MapControls" unique_id=1876442137]
 unique_name_in_owner = true
 layout_mode = 2
 text = "+"
 
-[node name="SidePanel" type="PanelContainer" parent="MainLayout/ContentArea"]
+[node name="SidePanel" type="PanelContainer" parent="MainLayout/ContentArea" unique_id=1748725721]
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 
-[node name="SidePanelContent" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel"]
+[node name="SidePanelContent" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel" unique_id=962181653]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="StatusSection" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent"]
+[node name="StatusSection" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent" unique_id=2063760082]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SectionHeader" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection"]
+[node name="SectionHeader" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection" unique_id=1207345171]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 16
 text = "SHIP STATUS"
 
-[node name="HullRow" type="HBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection"]
+[node name="HullRow" type="HBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection" unique_id=1920211217]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/HullRow"]
+[node name="Label" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/HullRow" unique_id=60969251]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Hull"
 
-[node name="HullBar" type="ProgressBar" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/HullRow"]
+[node name="HullBar" type="ProgressBar" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/HullRow" unique_id=455564726]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 value = 95.0
 
-[node name="ShieldsRow" type="HBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection"]
+[node name="ShieldsRow" type="HBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection" unique_id=512502885]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/ShieldsRow"]
+[node name="Label" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/ShieldsRow" unique_id=1814385028]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Shields"
 
-[node name="ShieldsBar" type="ProgressBar" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/ShieldsRow"]
+[node name="ShieldsBar" type="ProgressBar" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/ShieldsRow" unique_id=572792560]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 value = 80.0
 
-[node name="PowerRow" type="HBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection"]
+[node name="PowerRow" type="HBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection" unique_id=1953874280]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/PowerRow"]
+[node name="Label" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/PowerRow" unique_id=951511874]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Power"
 
-[node name="PowerBar" type="ProgressBar" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/PowerRow"]
+[node name="PowerBar" type="ProgressBar" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/StatusSection/PowerRow" unique_id=302020486]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 value = 90.0
 
-[node name="ContactsSection" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent"]
+[node name="ContactsSection" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent" unique_id=983709605]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="SectionHeader" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/ContactsSection"]
+[node name="SectionHeader" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/ContactsSection" unique_id=1581270491]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 16
 text = "CONTACTS"
 
-[node name="ContactsList" type="ItemList" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/ContactsSection"]
+[node name="ContactsList" type="ItemList" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/ContactsSection" unique_id=789259597]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="DamageSection" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent"]
+[node name="DamageSection" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent" unique_id=605593859]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SectionHeader" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection"]
+[node name="SectionHeader" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection" unique_id=395845781]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
 theme_override_font_sizes/font_size = 16
 text = "DAMAGE REPORT"
 
-[node name="DamageGrid" type="GridContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection"]
+[node name="DamageGrid" type="GridContainer" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection" unique_id=1310809909]
 layout_mode = 2
 columns = 2
 
-[node name="BowLabel" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid"]
+[node name="BowLabel" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid" unique_id=122196132]
 layout_mode = 2
 text = "Bow:"
 
-[node name="BowStatus" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid"]
+[node name="BowStatus" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid" unique_id=931029727]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "100%"
 
-[node name="SternLabel" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid"]
+[node name="SternLabel" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid" unique_id=562805017]
 layout_mode = 2
 text = "Stern:"
 
-[node name="SternStatus" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid"]
+[node name="SternStatus" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid" unique_id=2094994247]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "100%"
 
-[node name="PortLabel" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid"]
+[node name="PortLabel" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid" unique_id=643025118]
 layout_mode = 2
 text = "Port:"
 
-[node name="PortStatus" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid"]
+[node name="PortStatus" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid" unique_id=1783222660]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "100%"
 
-[node name="StarboardLabel" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid"]
+[node name="StarboardLabel" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid" unique_id=894334783]
 layout_mode = 2
 text = "Starboard:"
 
-[node name="StarboardStatus" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid"]
+[node name="StarboardStatus" type="Label" parent="MainLayout/ContentArea/SidePanel/SidePanelContent/DamageSection/DamageGrid" unique_id=675020814]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 0.4, 1)
 text = "100%"
 
-[node name="Footer" type="PanelContainer" parent="MainLayout"]
+[node name="Footer" type="PanelContainer" parent="MainLayout" unique_id=604295384]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 
-[node name="FooterContent" type="HBoxContainer" parent="MainLayout/Footer"]
+[node name="FooterContent" type="HBoxContainer" parent="MainLayout/Footer" unique_id=1478319505]
 layout_mode = 2
 
-[node name="ConnectionStatus" type="HBoxContainer" parent="MainLayout/Footer/FooterContent"]
+[node name="ConnectionStatus" type="HBoxContainer" parent="MainLayout/Footer/FooterContent" unique_id=1159627816]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="StatusDot" type="ColorRect" parent="MainLayout/Footer/FooterContent/ConnectionStatus"]
+[node name="StatusDot" type="ColorRect" parent="MainLayout/Footer/FooterContent/ConnectionStatus" unique_id=873407650]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 2
 color = Color(0.3, 0.8, 0.4, 1)
 
-[node name="StatusText" type="Label" parent="MainLayout/Footer/FooterContent/ConnectionStatus"]
+[node name="StatusText" type="Label" parent="MainLayout/Footer/FooterContent/ConnectionStatus" unique_id=1062721362]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 theme_override_font_sizes/font_size = 12
 text = "Connected"
 
-[node name="Spacer" type="Control" parent="MainLayout/Footer/FooterContent"]
+[node name="Spacer" type="Control" parent="MainLayout/Footer/FooterContent" unique_id=1841636270]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DisplayModeLabel" type="Label" parent="MainLayout/Footer/FooterContent"]
+[node name="DisplayModeLabel" type="Label" parent="MainLayout/Footer/FooterContent" unique_id=365924912]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
 text = "Mode: Tactical"
 
-[node name="Spacer2" type="Control" parent="MainLayout/Footer/FooterContent"]
+[node name="Spacer2" type="Control" parent="MainLayout/Footer/FooterContent" unique_id=319582948]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="AlertOverlay" type="ColorRect" parent="."]
+[node name="AlertOverlay" type="ColorRect" parent="." unique_id=386953742]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -329,7 +332,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.5, 0.1, 0.1, 0.1)
 
-[node name="ScanlineOverlay" type="ColorRect" parent="."]
+[node name="ScanlineOverlay" type="ColorRect" parent="." unique_id=1279239808]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -337,9 +340,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 1)
 
-[node name="DisconnectOverlay" type="ColorRect" parent="."]
+[node name="DisconnectOverlay" type="ColorRect" parent="." unique_id=1696444099]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -349,7 +351,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.02, 0.03, 0.05, 0.95)
 
-[node name="DisconnectContent" type="VBoxContainer" parent="DisconnectOverlay"]
+[node name="DisconnectContent" type="VBoxContainer" parent="DisconnectOverlay" unique_id=1792828066]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -364,7 +366,7 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 
-[node name="Label" type="Label" parent="DisconnectOverlay/DisconnectContent"]
+[node name="Label" type="Label" parent="DisconnectOverlay/DisconnectContent" unique_id=1325704104]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.3, 0.2, 1)
 theme_override_font_sizes/font_size = 28
