@@ -159,12 +159,18 @@ func (h *WebPanelsHandler) stationState() panel.StationState {
 	scanActive, scanTarget, scanProgress, scanMode := h.router.ScanState()
 	hailing, hailTarget, frequency := h.router.CommState()
 	transporterActive, transporterEmergency := h.router.TransporterState()
-	return panel.StationState{
+	state := panel.StationState{
 		ScanActive: scanActive, ScanTarget: scanTarget,
 		ScanProgress: scanProgress, ScanMode: scanMode,
 		Hailing: hailing, HailTarget: hailTarget, Frequency: frequency,
 		TransporterActive: transporterActive, TransporterEmergency: transporterEmergency,
 	}
+	if tr := h.router.CurrentTransit(); tr != nil {
+		state.TransitActive = true
+		state.TransitOrigin = tr.Origin
+		state.TransitDestination = tr.Destination
+	}
+	return state
 }
 
 func (h *WebPanelsHandler) serveState(w http.ResponseWriter, panelID string) {

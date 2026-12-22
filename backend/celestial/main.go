@@ -77,6 +77,7 @@ func main() {
 
 	wsServer := network.NewWebSocketServer(cfg.WebSocketPort, sim, gmController)
 	wsServer.SetPanelMappings(panelMappings)
+	wsServer.ActionRouter().SetMissionGate(gmController.MissionActive)
 	missionEngine.OnEvent = wsServer.BroadcastMissionEvent
 	sim.OnTick = wsServer.ActionRouter().Update
 	go wsServer.Start()

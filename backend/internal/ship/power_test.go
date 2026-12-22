@@ -3,7 +3,36 @@ package ship
 import (
 	"math"
 	"testing"
+
+	"celestial/internal/config"
 )
+
+// The shipped cruiser must stay steerable at full throttle: throttling up
+// must not brown out the maneuvering thrusters completely.
+func TestHelmKeepsAuthorityAtFullThrottle(t *testing.T) {
+	classes, err := config.LoadShipClasses("../../configs/ships")
+	if err != nil {
+		t.Fatalf("LoadShipClasses: %v", err)
+	}
+	class, ok := classes["player_cruiser"]
+	if !ok {
+		t.Fatal("player_cruiser class missing")
+	}
+
+	sh := NewShip("player", "player_cruiser", "Endeavour", class, true)
+	sh.SetThrottle(1)
+	sh.SetLocalRotationRate(0, 1, 0)
+	for i := 0; i < 300; i++ {
+		sh.Update(1.0 / 60.0)
+	}
+
+	if alloc := sh.Power.Circuits["maneuvering_thrust_port"].Alloc; alloc <= 0 {
+		t.Errorf("Maneuvering thrusters lost all power at full throttle (alloc %.2f)", alloc)
+	}
+	if yaw := math.Abs(sh.AngularVelocity.Y); yaw < 0.05 {
+		t.Errorf("Helm should keep turning at full throttle, got yaw rate %.3f", yaw)
+	}
+}
 
 func TestReactorDefaults(t *testing.T) {
 	sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), true)

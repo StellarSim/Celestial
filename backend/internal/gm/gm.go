@@ -214,6 +214,22 @@ func (c *Controller) GetActiveMissionID() string {
 	return c.missionEngine.GetActiveMissionID()
 }
 
+// MissionStatus is none, active or failed for the wire and the action gate.
+func (c *Controller) MissionStatus() string {
+	if c.missionEngine == nil {
+		return "none"
+	}
+	return c.missionEngine.MissionStatus()
+}
+
+// MissionActive reports whether station controls may be used.
+func (c *Controller) MissionActive() bool {
+	if c.missionEngine == nil {
+		return false
+	}
+	return c.missionEngine.MissionActive()
+}
+
 func (c *Controller) GetSimulationState() map[string]interface{} {
 	ships := c.simulator.GetAllShips()
 	shipData := make(map[string]interface{})

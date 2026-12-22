@@ -1,0 +1,251 @@
+[gd_scene format=3 uid="uid://cgalaxymapscn"]
+
+[ext_resource type="Theme" uid="uid://bfmjdh7ywmo2a" path="res://resources/theme.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://cgalaxymap001" path="res://scripts/galaxy_map.gd" id="2_script"]
+
+[node name="GalaxyMap" type="Control" unique_id=910000001]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="." unique_id=910000002]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.025, 0.04, 1)
+
+[node name="MainLayout" type="VBoxContainer" parent="." unique_id=910000003]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Header" type="PanelContainer" parent="MainLayout" unique_id=910000004]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+
+[node name="HeaderContent" type="HBoxContainer" parent="MainLayout/Header" unique_id=910000005]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="AlertIndicator" type="ColorRect" parent="MainLayout/Header/HeaderContent" unique_id=910000006]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+color = Color(0.2, 0.8, 0.4, 1)
+
+[node name="Title" type="Label" parent="MainLayout/Header/HeaderContent" unique_id=910000007]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
+theme_override_font_sizes/font_size = 32
+text = "GALAXY MAP"
+
+[node name="Spacer" type="Control" parent="MainLayout/Header/HeaderContent" unique_id=910000008]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ActiveSystemBox" type="VBoxContainer" parent="MainLayout/Header/HeaderContent" unique_id=910000009]
+layout_mode = 2
+alignment = 1
+
+[node name="ActiveSystemCaption" type="Label" parent="MainLayout/Header/HeaderContent/ActiveSystemBox" unique_id=910000010]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
+theme_override_font_sizes/font_size = 12
+text = "ACTIVE SYSTEM"
+horizontal_alignment = 1
+
+[node name="ActiveSystemLabel" type="Label" parent="MainLayout/Header/HeaderContent/ActiveSystemBox" unique_id=910000011]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "SOL"
+horizontal_alignment = 1
+
+[node name="Spacer2" type="Control" parent="MainLayout/Header/HeaderContent" unique_id=910000012]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TransitStatus" type="Label" parent="MainLayout/Header/HeaderContent" unique_id=910000013]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.85, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+text = "READY"
+
+[node name="TimeLabel" type="Label" parent="MainLayout/Header/HeaderContent" unique_id=910000014]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "00:00:00"
+
+[node name="ContentArea" type="HSplitContainer" parent="MainLayout" unique_id=910000015]
+layout_mode = 2
+size_flags_vertical = 3
+split_offsets = PackedInt32Array(-420)
+split_offset = -420
+
+[node name="GalaxyCanvas" type="Control" parent="MainLayout/ContentArea" unique_id=910000016]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SidePanel" type="PanelContainer" parent="MainLayout/ContentArea" unique_id=910000017]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+
+[node name="SideContent" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel" unique_id=910000018]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SystemSection" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel/SideContent" unique_id=910000019]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SystemHeader" type="Label" parent="MainLayout/ContentArea/SidePanel/SideContent/SystemSection" unique_id=910000020]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "SYSTEM DATA"
+
+[node name="SystemDescription" type="Label" parent="MainLayout/ContentArea/SidePanel/SideContent/SystemSection" unique_id=910000021]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 1)
+autowrap_mode = 2
+text = "No system data."
+
+[node name="ObjectsSection" type="PanelContainer" parent="MainLayout/ContentArea/SidePanel/SideContent" unique_id=910000022]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ObjectsContent" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel/SideContent/ObjectsSection" unique_id=910000023]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ObjectsHeader" type="Label" parent="MainLayout/ContentArea/SidePanel/SideContent/ObjectsSection/ObjectsContent" unique_id=910000024]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "SYSTEM OBJECTS"
+
+[node name="SystemObjects" type="ItemList" parent="MainLayout/ContentArea/SidePanel/SideContent/ObjectsSection/ObjectsContent" unique_id=910000025]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="JumpSection" type="PanelContainer" parent="MainLayout/ContentArea/SidePanel/SideContent" unique_id=910000026]
+layout_mode = 2
+
+[node name="JumpContent" type="VBoxContainer" parent="MainLayout/ContentArea/SidePanel/SideContent/JumpSection" unique_id=910000027]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="JumpHeader" type="Label" parent="MainLayout/ContentArea/SidePanel/SideContent/JumpSection/JumpContent" unique_id=910000028]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "JUMP ROUTES"
+
+[node name="DestinationList" type="ItemList" parent="MainLayout/ContentArea/SidePanel/SideContent/JumpSection/JumpContent" unique_id=910000029]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+
+[node name="JumpButton" type="Button" parent="MainLayout/ContentArea/SidePanel/SideContent/JumpSection/JumpContent" unique_id=910000030]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "JUMP"
+
+[node name="Feedback" type="Label" parent="MainLayout/ContentArea/SidePanel/SideContent/JumpSection/JumpContent" unique_id=910000031]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 1)
+autowrap_mode = 2
+text = "Select a linked system."
+
+[node name="Footer" type="PanelContainer" parent="MainLayout" unique_id=910000032]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="FooterContent" type="HBoxContainer" parent="MainLayout/Footer" unique_id=910000033]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="ConnectionStatus" type="HBoxContainer" parent="MainLayout/Footer/FooterContent" unique_id=910000034]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StatusDot" type="ColorRect" parent="MainLayout/Footer/FooterContent/ConnectionStatus" unique_id=910000035]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 2
+color = Color(0.3, 0.8, 0.4, 1)
+
+[node name="StatusText" type="Label" parent="MainLayout/Footer/FooterContent/ConnectionStatus" unique_id=910000036]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
+theme_override_font_sizes/font_size = 12
+text = "Connected"
+
+[node name="Spacer" type="Control" parent="MainLayout/Footer/FooterContent" unique_id=910000037]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DisplayModeLabel" type="Label" parent="MainLayout/Footer/FooterContent" unique_id=910000038]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
+text = "Display: Galaxy Map"
+
+[node name="ScanlineOverlay" type="ColorRect" parent="." unique_id=910000039]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DisconnectOverlay" type="ColorRect" parent="." unique_id=910000040]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.95)
+
+[node name="DisconnectContent" type="VBoxContainer" parent="DisconnectOverlay" unique_id=910000041]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -50.0
+offset_right = 150.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="DisconnectOverlay/DisconnectContent" unique_id=910000042]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.3, 0.2, 1)
+theme_override_font_sizes/font_size = 28
+text = "CONNECTION LOST"
+horizontal_alignment = 1

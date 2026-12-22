@@ -28,6 +28,10 @@ type Mission struct {
 	Script      string
 	Objectives  []Objective
 	State       map[string]interface{}
+	// Ended marks a mission the script or GM has failed. It stays loaded so
+	// the GM can read it, but the crew stops flying it.
+	Ended   bool
+	Outcome string
 }
 
 type Objective struct {
@@ -87,9 +91,11 @@ func (e *Engine) StartMission(missionID string) error {
 		e.L = nil
 	}
 	e.active = mission
-	// A restart begins from a clean objective list.
+	// A restart begins from a clean objective list and a clean outcome.
 	mission.Objectives = make([]Objective, 0)
 	mission.State = make(map[string]interface{})
+	mission.Ended = false
+	mission.Outcome = ""
 	e.L = lua.NewState()
 	defer func() {
 		if r := recover(); r != nil {
@@ -132,7 +138,7 @@ func (e *Engine) StopMission() {
 }
 
 func (e *Engine) TriggerEvent(eventName string, params map[string]interface{}) {
-	if e.active == nil || e.L == nil {
+	if e.active == nil || e.L == nil || e.active.Ended {
 		return
 	}
 
@@ -409,6 +415,7 @@ func (e *Engine) luaCompleteObjective(L *lua.LState) int {
 }
 
 func (e *Engine) luaMissionWin(L *lua.LState) int {
+	e.markMissionEnded("complete")
 	log.Println("Mission completed successfully!")
 	e.emitEvent("mission_win", map[string]interface{}{})
 	return 0
@@ -416,28 +423,31 @@ func (e *Engine) luaMissionWin(L *lua.LState) int {
 
 func (e *Engine) luaMissionLose(L *lua.LState) int {
 	reason := L.ToString(1)
+	e.markMissionEnded("failed")
 	log.Printf("Mission failed: %s", reason)
 	e.emitEvent("mission_lose", map[string]interface{}{"reason": reason})
 	return 0
 }
 
-// Completes all objectives and emits a win event for GM tooling.
-// It does not stop the mission; the GM stops or restarts explicitly.
+// Completes all objectives, ends the mission and emits a win event. The GM
+// restarts or stops it explicitly.
 func (e *Engine) MissionWin() {
 	if e.active != nil {
 		for i := range e.active.Objectives {
 			e.active.Objectives[i].Completed = true
 		}
 	}
+	e.markMissionEnded("complete")
 	log.Println("Mission completed successfully (GM)!")
 	e.emitEvent("mission_win", map[string]interface{}{"source": "gm"})
 }
 
-// Emits a lose event for GM tooling.
+// Emits a lose event for GM tooling and ends the mission.
 func (e *Engine) MissionLose(reason string) {
 	if reason == "" {
 		reason = "Mission failed by GM"
 	}
+	e.markMissionEnded("failed")
 	log.Printf("Mission failed (GM): %s", reason)
 	e.emitEvent("mission_lose", map[string]interface{}{"reason": reason, "source": "gm"})
 }
@@ -465,6 +475,31 @@ func (e *Engine) goToLua(v interface{}) lua.LValue {
 
 func (e *Engine) GetActiveMission() *Mission {
 	return e.active
+}
+
+// MissionStatus is "none" before any mission, "active" while it runs, and
+// "failed" or "complete" once it has ended. Clients use it to show the
+// offline state.
+func (e *Engine) MissionStatus() string {
+	if e.active == nil {
+		return "none"
+	}
+	if e.active.Ended {
+		return e.active.Outcome
+	}
+	return "active"
+}
+
+func (e *Engine) MissionActive() bool {
+	return e.MissionStatus() == "active"
+}
+
+func (e *Engine) markMissionEnded(outcome string) {
+	if e.active == nil {
+		return
+	}
+	e.active.Ended = true
+	e.active.Outcome = outcome
 }
 
 // GetActiveMissionID returns the active mission id, or "" when none runs.

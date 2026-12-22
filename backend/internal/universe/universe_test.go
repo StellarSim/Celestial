@@ -32,6 +32,18 @@ func TestLoadShippedUniverse(t *testing.T) {
 	if got := len(u.Links); got != 2 {
 		t.Errorf("links = %d, want 2", got)
 	}
+	for _, link := range u.Links {
+		if link.From == "sol" && link.To == "alpha_centauri" {
+			if link.Gate != "sol_wormhole" || link.ArrivalGate != "alpha_wormhole" {
+				t.Errorf("sol -> alpha gates = %q / %q", link.Gate, link.ArrivalGate)
+			}
+		}
+		if link.From == "alpha_centauri" && link.To == "sol" {
+			if link.Gate != "alpha_wormhole" || link.ArrivalGate != "sol_wormhole" {
+				t.Errorf("alpha -> sol gates = %q / %q", link.Gate, link.ArrivalGate)
+			}
+		}
+	}
 
 	sol := u.Systems["sol"]
 	if sol.Star.Class != "star_g" {
@@ -95,5 +107,46 @@ func TestValidateRejectsUnknownLinkSystem(t *testing.T) {
 	}
 	if err := u.validate(); err == nil {
 		t.Fatal("expected unknown link system to fail validation")
+	}
+}
+
+func linkedUniverse(gate, arrivalGate string, travelSeconds float64) *Universe {
+	return &Universe{
+		Active: "a",
+		Systems: map[string]*System{
+			"a": {
+				ID: "a", Star: Star{ID: "a_star", Class: "star"},
+				Objects: []ObjectSpec{{ID: "a_gate", Class: "wormhole"}},
+			},
+			"b": {
+				ID: "b", Star: Star{ID: "b_star", Class: "star"},
+				Objects: []ObjectSpec{{ID: "b_gate", Class: "wormhole"}},
+			},
+		},
+		Links: []Link{{
+			From: "a", To: "b", Type: "jump_gate",
+			TravelSeconds: travelSeconds, Gate: gate, ArrivalGate: arrivalGate,
+		}},
+	}
+}
+
+func TestValidateAcceptsLinkedGates(t *testing.T) {
+	if err := linkedUniverse("a_gate", "b_gate", 300).validate(); err != nil {
+		t.Fatalf("validate: %v", err)
+	}
+}
+
+func TestValidateRejectsBadLinks(t *testing.T) {
+	cases := map[string]*Universe{
+		"missing gate":         linkedUniverse("", "b_gate", 300),
+		"missing arrival gate": linkedUniverse("a_gate", "", 300),
+		"unknown gate":         linkedUniverse("missing", "b_gate", 300),
+		"unknown arrival gate": linkedUniverse("a_gate", "missing", 300),
+		"nonpositive travel":   linkedUniverse("a_gate", "b_gate", 0),
+	}
+	for name, u := range cases {
+		if err := u.validate(); err == nil {
+			t.Errorf("%s: expected validation error", name)
+		}
 	}
 }

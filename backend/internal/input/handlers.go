@@ -318,9 +318,40 @@ func (ar *ActionRouter) handleRepairTeamSection(action *Action) error {
 // Advances the server-owned timers. Called once per sim tick with the
 // simulator lock released.
 func (ar *ActionRouter) Update(dt float64) {
+	ar.syncMissionInterlock()
 	ar.updateRepairTeams(dt)
 	ar.updateScan(dt)
 	ar.updateSelfDestruct(dt)
+	ar.updateTransit(dt)
+}
+
+// Drops throttle, turn, autopilot, transit and self destruct the moment a
+// mission ends, so the ship stops answering a stick nobody is authorised to
+// use any more. Runs once per transition, not every tick.
+func (ar *ActionRouter) syncMissionInterlock() {
+	if ar.missionActive == nil {
+		return
+	}
+	if ar.missionActive() {
+		ar.mu.Lock()
+		ar.missionInterlock = false
+		ar.mu.Unlock()
+		return
+	}
+
+	ar.mu.Lock()
+	stopped := ar.missionInterlock
+	ar.missionInterlock = true
+	ar.autopilot = false
+	ar.transit = Transit{}
+	ar.selfDestructAt = 0
+	ar.mu.Unlock()
+	if stopped {
+		return
+	}
+	if sh := ar.getPlayerShip(); sh != nil {
+		sh.HaltControls()
+	}
 }
 
 func (ar *ActionRouter) updateRepairTeams(dt float64) {

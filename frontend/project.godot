@@ -27,6 +27,7 @@ NetworkClient="*res://scripts/autoload/network_client.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 Config="*res://scripts/autoload/config.gd"
 JoyInput="*res://scripts/autoload/joy_input.gd"
+MissionOverlay="*res://scenes/ui/mission_overlay.tscn"
 
 [display]
 

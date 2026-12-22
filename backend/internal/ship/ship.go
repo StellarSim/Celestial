@@ -1063,6 +1063,17 @@ func (s *Ship) SetThrottle(t float64) {
 	s.Throttle = clampf(t, -1.0, 1.0)
 }
 
+// HaltControls drops every commanded motion and rotation at once, for when a
+// mission ends and the crew must not keep flying on stale stick input.
+func (s *Ship) HaltControls() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.Throttle = 0
+	s.ThrustAxis = Vector3{}
+	s.TurnCommand = Vector3{}
+	s.AngularVelocity = Vector3{}
+}
+
 // Commands a turn rate about the ship's own pitch, yaw
 // and roll axes. Each argument is a demand in the range
 // -maxTurnDemand..maxTurnDemand, scaled by the class TurnRate, and the call

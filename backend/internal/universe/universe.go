@@ -49,12 +49,15 @@ type System struct {
 }
 
 // Link is a route between two systems. Type is jump_gate, wormhole or any
-// other content-defined label.
+// other content-defined label. Gate names the object in From; ArrivalGate
+// names the object in To.
 type Link struct {
-	From          string  `yaml:"from"`
-	To            string  `yaml:"to"`
-	Type          string  `yaml:"type"`
-	TravelSeconds float64 `yaml:"travel_seconds"`
+	From          string  `yaml:"from" json:"from"`
+	To            string  `yaml:"to" json:"to"`
+	Type          string  `yaml:"type" json:"type"`
+	TravelSeconds float64 `yaml:"travel_seconds" json:"travel_seconds"`
+	Gate          string  `yaml:"gate" json:"gate"`
+	ArrivalGate   string  `yaml:"arrival_gate" json:"arrival_gate"`
 }
 
 type config struct {
@@ -169,14 +172,40 @@ func (u *Universe) validate() error {
 		}
 	}
 	for _, link := range u.Links {
-		if _, ok := u.Systems[link.From]; !ok {
+		from, ok := u.Systems[link.From]
+		if !ok {
 			return fmt.Errorf("link references unknown system %q", link.From)
 		}
-		if _, ok := u.Systems[link.To]; !ok {
+		to, ok := u.Systems[link.To]
+		if !ok {
 			return fmt.Errorf("link references unknown system %q", link.To)
+		}
+		if link.TravelSeconds <= 0 {
+			return fmt.Errorf("link %s -> %s needs a positive travel time", link.From, link.To)
+		}
+		if link.Gate == "" || link.ArrivalGate == "" {
+			return fmt.Errorf("link %s -> %s needs gate and arrival_gate", link.From, link.To)
+		}
+		if !from.hasObject(link.Gate) {
+			return fmt.Errorf("link %s -> %s references unknown gate %q in %s", link.From, link.To, link.Gate, link.From)
+		}
+		if !to.hasObject(link.ArrivalGate) {
+			return fmt.Errorf("link %s -> %s references unknown arrival_gate %q in %s", link.From, link.To, link.ArrivalGate, link.To)
 		}
 	}
 	return nil
+}
+
+func (s *System) hasObject(id string) bool {
+	if s.Star.ID == id {
+		return true
+	}
+	for _, obj := range s.Objects {
+		if obj.ID == id {
+			return true
+		}
+	}
+	return false
 }
 
 // SystemIDs returns the system ids in deterministic order.

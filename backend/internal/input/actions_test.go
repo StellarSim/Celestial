@@ -61,6 +61,68 @@ func route(t *testing.T, r *ActionRouter, role, system, action string, value int
 	return r.RouteAction(&Action{Role: role, System: system, Action: action, Value: value})
 }
 
+func TestMissionGateBlocksStationActions(t *testing.T) {
+	r, _, player := newTestRouter(t)
+
+	r.SetMissionGate(func() bool { return false })
+	err := route(t, r, "flight", "flight", "set_throttle", map[string]interface{}{"throttle": 0.5})
+	if err == nil {
+		t.Fatal("Action should be rejected while no mission is active")
+	}
+	if player.Throttle != 0 {
+		t.Errorf("Throttle changed while offline: %.2f", player.Throttle)
+	}
+
+	r.SetMissionGate(func() bool { return true })
+	if err := route(t, r, "flight", "flight", "set_throttle", map[string]interface{}{"throttle": 0.5}); err != nil {
+		t.Fatalf("Action should work during a mission: %v", err)
+	}
+}
+
+func TestMissionEndHaltsControls(t *testing.T) {
+	r, _, player := newTestRouter(t)
+
+	if err := route(t, r, "flight", "navigation", "engage", nil); err != nil {
+		t.Fatalf("engage: %v", err)
+	}
+	if !r.Autopilot() {
+		t.Fatal("Autopilot should be engaged")
+	}
+
+	player.SetThrottle(0.9)
+	player.SetLocalRotationRate(0, 1, 0)
+	for i := 0; i < 10; i++ {
+		player.Update(0.1)
+	}
+	if player.AngularVelocity.Y == 0 {
+		t.Fatal("Expected the ship to be turning before the mission ends")
+	}
+
+	r.SetMissionGate(func() bool { return false })
+	r.Update(1.0 / 60.0)
+
+	if player.Throttle != 0 {
+		t.Errorf("Throttle should be zero, got %.2f", player.Throttle)
+	}
+	if player.TurnCommand != (ship.Vector3{}) {
+		t.Errorf("Turn command should be zero, got %+v", player.TurnCommand)
+	}
+	if player.AngularVelocity != (ship.Vector3{}) {
+		t.Errorf("Angular velocity should be zero, got %+v", player.AngularVelocity)
+	}
+	if r.Autopilot() {
+		t.Error("Autopilot should disengage when the mission ends")
+	}
+
+	// A running mission leaves new helm commands alone.
+	r.SetMissionGate(func() bool { return true })
+	player.SetLocalRotationRate(0, 1, 0)
+	r.Update(1.0 / 60.0)
+	if player.TurnCommand.Y == 0 {
+		t.Error("Active mission should not clear helm commands")
+	}
+}
+
 func TestUnknownActionErrors(t *testing.T) {
 	r, _, _ := newTestRouter(t)
 

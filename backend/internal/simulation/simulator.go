@@ -15,6 +15,13 @@ import (
 
 const projectileHitRadius = 50.0
 
+const (
+	// JumpGateRange is how close the player ship must be to the origin gate.
+	JumpGateRange = 1500.0
+	// jumpArrivalClearance keeps the ship outside the arrival gate's radius.
+	jumpArrivalClearance = 800.0
+)
+
 type Simulator struct {
 	mu sync.RWMutex
 
@@ -144,7 +151,10 @@ func (s *Simulator) SetUniverse(u *universe.Universe) error {
 func (s *Simulator) EnterSystem(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.enterSystemLocked(id)
+}
 
+func (s *Simulator) enterSystemLocked(id string) error {
 	if s.Universe == nil {
 		return fmt.Errorf("no universe loaded")
 	}
@@ -155,16 +165,8 @@ func (s *Simulator) EnterSystem(id string) error {
 	if s.SystemID == id {
 		return nil
 	}
-	if s.ObjectClasses == nil {
-		return fmt.Errorf("no object classes loaded")
-	}
-	if _, ok := s.ObjectClasses[system.Star.Class]; !ok {
-		return fmt.Errorf("system %s star uses unknown object class %q", id, system.Star.Class)
-	}
-	for _, spec := range system.Objects {
-		if _, ok := s.ObjectClasses[spec.Class]; !ok {
-			return fmt.Errorf("system %s object %s uses unknown object class %q", id, spec.ID, spec.Class)
-		}
+	if err := s.validateSystemLocked(system); err != nil {
+		return err
 	}
 
 	for objID, obj := range s.Objects {
@@ -185,6 +187,117 @@ func (s *Simulator) EnterSystem(id string) error {
 
 	log.Printf("Entered system: %s (%d objects)", system.Name, len(system.Objects)+1)
 	return nil
+}
+
+func (s *Simulator) validateSystemLocked(system *universe.System) error {
+	if s.ObjectClasses == nil {
+		return fmt.Errorf("no object classes loaded")
+	}
+	if _, ok := s.ObjectClasses[system.Star.Class]; !ok {
+		return fmt.Errorf("system %s star uses unknown object class %q", system.ID, system.Star.Class)
+	}
+	for _, spec := range system.Objects {
+		if _, ok := s.ObjectClasses[spec.Class]; !ok {
+			return fmt.Errorf("system %s object %s uses unknown object class %q", system.ID, spec.ID, spec.Class)
+		}
+	}
+	return nil
+}
+
+// Reports whether every class in a system is loaded, without entering it.
+func (s *Simulator) ValidateSystem(id string) error {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.Universe == nil {
+		return fmt.Errorf("no universe loaded")
+	}
+	system, ok := s.Universe.Systems[id]
+	if !ok {
+		return fmt.Errorf("unknown system: %s", id)
+	}
+	return s.validateSystemLocked(system)
+}
+
+// Enters the destination system and places the player ship just off its
+// arrival gate in one locked step.
+func (s *Simulator) JumpToSystem(id, arrivalGate string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.enterSystemLocked(id); err != nil {
+		return err
+	}
+	gate, ok := s.Objects[arrivalGate]
+	if !ok || gate.SystemID != id {
+		return fmt.Errorf("arrival gate %s not found in %s", arrivalGate, id)
+	}
+	offset := gate.Radius + jumpArrivalClearance
+	for _, sh := range s.Ships {
+		if !sh.IsPlayer {
+			continue
+		}
+		sh.SetPosition(ship.Vector3{
+			X: gate.Position.X,
+			Y: gate.Position.Y,
+			Z: gate.Position.Z + offset,
+		})
+		sh.SetThrottle(0)
+		break
+	}
+	return nil
+}
+
+// Returns the active system id.
+func (s *Simulator) CurrentSystem() string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.SystemID
+}
+
+// Returns the first authored link between two systems.
+func (s *Simulator) LinkBetween(from, to string) (universe.Link, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.Universe == nil {
+		return universe.Link{}, false
+	}
+	for _, link := range s.Universe.Links {
+		if link.From == from && link.To == to {
+			return link, true
+		}
+	}
+	return universe.Link{}, false
+}
+
+// Returns an authored object in a system when its class is loaded.
+func (s *Simulator) SystemObject(systemID, objectID string) (universe.ObjectSpec, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.Universe == nil || s.ObjectClasses == nil {
+		return universe.ObjectSpec{}, false
+	}
+	system, ok := s.Universe.Systems[systemID]
+	if !ok {
+		return universe.ObjectSpec{}, false
+	}
+	if system.Star.ID == objectID {
+		if _, ok := s.ObjectClasses[system.Star.Class]; !ok {
+			return universe.ObjectSpec{}, false
+		}
+		return universe.ObjectSpec{
+			ID: system.Star.ID, Class: system.Star.Class,
+			Name: system.Star.Name, Position: system.Star.Position,
+		}, true
+	}
+	for _, spec := range system.Objects {
+		if spec.ID != objectID {
+			continue
+		}
+		if _, ok := s.ObjectClasses[spec.Class]; !ok {
+			return universe.ObjectSpec{}, false
+		}
+		return spec, true
+	}
+	return universe.ObjectSpec{}, false
 }
 
 // UniverseSnapshot returns the static galaxy graph.
@@ -222,6 +335,8 @@ func (s *Simulator) UniverseSnapshot() map[string]interface{} {
 			"to":             link.To,
 			"type":           link.Type,
 			"travel_seconds": link.TravelSeconds,
+			"gate":           link.Gate,
+			"arrival_gate":   link.ArrivalGate,
 		})
 	}
 	out["systems"] = systems

@@ -270,12 +270,18 @@ func (ts *TCPServer) stationState() panel.StationState {
 	scanActive, scanTarget, scanProgress, scanMode := ts.actionRouter.ScanState()
 	hailing, hailTarget, frequency := ts.actionRouter.CommState()
 	transporterActive, transporterEmergency := ts.actionRouter.TransporterState()
-	return panel.StationState{
+	state := panel.StationState{
 		ScanActive: scanActive, ScanTarget: scanTarget,
 		ScanProgress: scanProgress, ScanMode: scanMode,
 		Hailing: hailing, HailTarget: hailTarget, Frequency: frequency,
 		TransporterActive: transporterActive, TransporterEmergency: transporterEmergency,
 	}
+	if tr := ts.actionRouter.CurrentTransit(); tr != nil {
+		state.TransitActive = true
+		state.TransitOrigin = tr.Origin
+		state.TransitDestination = tr.Destination
+	}
+	return state
 }
 
 func (ts *TCPServer) playerShip() *ship.Ship {

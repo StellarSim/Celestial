@@ -852,6 +852,10 @@ func (ws *WebSocketServer) buildStateMessage() map[string]interface{} {
 		})
 	}
 
+	var transit interface{}
+	if tr := ws.actionRouter.TransitState(); tr != nil {
+		transit = tr
+	}
 	msg := map[string]interface{}{
 		"type":               "state_update",
 		"time":               ws.simulator.GetCurrentTime(),
@@ -872,6 +876,7 @@ func (ws *WebSocketServer) buildStateMessage() map[string]interface{} {
 		"communications_log": ws.actionRouter.CommsLog(),
 		"log_entries":        ws.actionRouter.LogEntries(),
 		"autopilot":          ws.actionRouter.Autopilot(),
+		"transit":            transit,
 	}
 	if ws.gmController != nil {
 		if m := ws.gmController.GetActiveMission(); m != nil {
@@ -891,9 +896,11 @@ func (ws *WebSocketServer) buildStateMessage() map[string]interface{} {
 		}
 		msg["missions"] = ws.gmController.GetMissionIDs()
 		msg["active_mission"] = ws.gmController.GetActiveMissionID()
+		msg["mission_status"] = ws.gmController.MissionStatus()
 	} else {
 		msg["missions"] = []interface{}{}
 		msg["active_mission"] = ""
+		msg["mission_status"] = "none"
 	}
 	snapshots := ws.simulator.SnapshotInfo()
 	snapArr := make([]interface{}, 0, len(snapshots))

@@ -23,6 +23,16 @@ Production backend for a cinematic spaceship bridge simulator with physical cont
 ./scripts/run.sh
 ```
 
+### Development mode
+
+With the server running, one command opens the clients a test needs and starts a mission:
+
+```bash
+godot --path frontend -- --dev --mission=rescue_operation
+```
+
+The launcher connects as game master, spawns a viewscreen and a flight station as separate windows (side by side), and starts the mission, `border_patrol` by default. Use `--role=<role>` to auto-connect a single client instead.
+
 The server will start on:
 - WebSocket: port 8080 (Godot clients)
 - TCP: port 9090 (ESP32 panels)

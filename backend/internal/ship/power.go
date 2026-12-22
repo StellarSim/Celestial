@@ -88,6 +88,11 @@ func circuitTier(id string) string {
 		return TierCritical
 	case "comms", "sensors":
 		return TierEssential
+	// Helm authority is not a luxury: a brownout may make the ship answer
+	// the stick sluggishly, but it must never leave it unable to turn.
+	case "maneuvering_thrust_port", "maneuvering_thrust_starboard",
+		"maneuvering_port", "maneuvering_starboard":
+		return TierEssential
 	case "shields", "shields_forward", "shields_aft", "shields_port", "shields_starboard",
 		"shields_dorsal", "shields_ventral":
 		return TierEssential
@@ -96,9 +101,7 @@ func circuitTier(id string) string {
 		"heavy_phaser_1", "heavy_phaser_2", "heavy_phaser_3",
 		"engines", "weapons":
 		return TierMajor
-	case "maneuvering_thrust_port", "maneuvering_thrust_starboard",
-		"maneuvering_port", "maneuvering_starboard",
-		"torpedo_bay_1", "torpedo_bay_2", "torpedo_bay_3", "torpedo_bay_4":
+	case "torpedo_bay_1", "torpedo_bay_2", "torpedo_bay_3", "torpedo_bay_4":
 		return TierMinor
 	default:
 		return TierIncidental

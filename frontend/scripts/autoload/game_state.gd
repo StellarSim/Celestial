@@ -33,6 +33,7 @@ var snapshots: Array = []
 var snapshot_count: int = 0
 var missions: Array = []
 var active_mission: String = ""
+var mission_status: String = "none"
 
 # Backend-owned catalogs (ships, objects, factions). The server is
 # authoritative; without it these stay empty and spawning is disabled.
@@ -48,6 +49,7 @@ var probes: int = 0
 var communications_log: Array = []
 var log_entries: Array = []
 var autopilot: bool = false
+var transit: Dictionary = {}
 
 # Game objects
 var ships: Dictionary = {}  # ship_id -> ShipState
@@ -520,6 +522,8 @@ func apply_state_update(data: Dictionary) -> void:
 		log_entries = data.log_entries
 	if data.has("autopilot"):
 		autopilot = data.autopilot
+	if data.has("transit"):
+		transit = data.transit if data.transit is Dictionary else {}
 	if data.has("objects"):
 		space_objects = data.objects
 	if data.has("universe") and data.universe is Dictionary:
@@ -534,6 +538,8 @@ func apply_state_update(data: Dictionary) -> void:
 		missions = data.missions
 	if data.has("active_mission"):
 		active_mission = str(data.active_mission)
+	if data.has("mission_status"):
+		mission_status = str(data.mission_status)
 	if data.has("ship_classes"):
 		ship_classes = data.ship_classes
 	if data.has("object_classes"):
@@ -620,6 +626,10 @@ func get_player_ship() -> ShipState:
 	if player_ship_id.is_empty() or not ships.has(player_ship_id):
 		return null
 	return ships[player_ship_id]
+
+
+func is_in_transit() -> bool:
+	return transit.get("active", false) == true
 
 
 func get_ship(ship_id: String) -> ShipState:
@@ -721,6 +731,7 @@ func clear_state() -> void:
 	snapshot_count = 0
 	missions = []
 	active_mission = ""
+	mission_status = "none"
 	ship_classes = []
 	object_classes = []
 	factions = []
@@ -731,3 +742,4 @@ func clear_state() -> void:
 	communications_log = []
 	log_entries = []
 	autopilot = false
+	transit = {}

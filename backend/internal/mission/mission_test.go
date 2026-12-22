@@ -243,6 +243,63 @@ func TestStopMission(t *testing.T) {
 	}
 }
 
+func TestMissionLoseEndsMission(t *testing.T) {
+	engine, _ := newTestEngine(t)
+	loadShippedMissions(t, engine)
+
+	if got := engine.MissionStatus(); got != "none" {
+		t.Fatalf("Status before start = %q, want none", got)
+	}
+	if err := engine.StartMission("border_patrol"); err != nil {
+		t.Fatalf("StartMission: %v", err)
+	}
+	if !engine.MissionActive() {
+		t.Fatal("Mission should be active after start")
+	}
+
+	engine.MissionLose("hull lost")
+
+	if engine.MissionActive() {
+		t.Error("Failed mission should not stay active")
+	}
+	if got := engine.MissionStatus(); got != "failed" {
+		t.Errorf("Status = %q, want failed", got)
+	}
+
+	// A failed mission stops reacting to crew events.
+	events := 0
+	engine.OnEvent = func(string, map[string]interface{}) { events++ }
+	engine.TriggerEvent("crew_action", map[string]interface{}{"action": "scan"})
+	if events != 0 {
+		t.Errorf("Failed mission handled %d events, want 0", events)
+	}
+
+	// The GM can restart it.
+	if err := engine.StartMission("border_patrol"); err != nil {
+		t.Fatalf("Restart: %v", err)
+	}
+	if !engine.MissionActive() {
+		t.Error("Restart should make the mission active again")
+	}
+}
+
+func TestMissionWinEndsMission(t *testing.T) {
+	engine, _ := newTestEngine(t)
+	loadShippedMissions(t, engine)
+
+	if err := engine.StartMission("rescue_operation"); err != nil {
+		t.Fatalf("StartMission: %v", err)
+	}
+	engine.TriggerEvent("crew_action", map[string]interface{}{"action": "dock"})
+
+	if engine.MissionActive() {
+		t.Error("Completed mission should not stay active")
+	}
+	if got := engine.MissionStatus(); got != "complete" {
+		t.Errorf("Status = %q, want complete", got)
+	}
+}
+
 func TestRestartResetsObjectives(t *testing.T) {
 	engine, _ := newTestEngine(t)
 	loadShippedMissions(t, engine)

@@ -16,8 +16,11 @@ const STATION_ROLES := [
 const DISPLAY_ROLES := [
 	{"id": "viewscreen", "name": "Main Viewscreen", "desc": "3D Bridge Display"},
 	{"id": "rear_display", "name": "Rear Display", "desc": "Room Tactical Map"},
+	{"id": "galaxy_map", "name": "Galaxy Map", "desc": "Galaxy Travel & Systems"},
 	{"id": "gm", "name": "Game Master", "desc": "Mission Control"},
 ]
+
+const DEV_DEFAULT_MISSION := "border_patrol"
 
 @onready var server_input: LineEdit = %ServerInput
 @onready var port_input: LineEdit = %PortInput
@@ -44,12 +47,131 @@ const DISPLAY_ROLES := [
 var _selected_role: String = ""
 var _role_buttons: Dictionary = {}
 
+var _dev_mode: bool = false
+var _dev_mission: String = ""
+var _dev_started: bool = false
+var _auto_role: String = ""
+var _dev_slot: String = ""
+
+# The --role launch argument is a one-shot instruction. After the user leaves
+# a station for the menu it must not connect them straight back in.
+static var _auto_role_consumed: bool = false
+
 func _ready() -> void:
+	_parse_launch_args()
+	if _auto_role_consumed:
+		_auto_role = ""
 	_load_settings()
 	_setup_role_buttons()
 	_connect_signals()
 	_update_ui_state()
 	_create_star_background()
+
+	if _dev_mode:
+		_start_dev_mode()
+	elif not _auto_role.is_empty():
+		_start_auto_role()
+
+
+func _parse_launch_args() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--dev":
+			_dev_mode = true
+		elif arg.begins_with("--mission="):
+			_dev_mission = arg.trim_prefix("--mission=")
+		elif arg.begins_with("--role="):
+			_auto_role = arg.trim_prefix("--role=")
+		elif arg.begins_with("--dev-slot="):
+			_dev_slot = arg.trim_prefix("--dev-slot=")
+	if _dev_mode and _dev_mission.is_empty():
+		_dev_mission = DEV_DEFAULT_MISSION
+
+
+func _is_known_role(role_id: String) -> bool:
+	for role in STATION_ROLES:
+		if role.id == role_id:
+			return true
+	for role in DISPLAY_ROLES:
+		if role.id == role_id:
+			return true
+	return false
+
+
+func _start_auto_role() -> void:
+	if not _is_known_role(_auto_role):
+		push_error("[Dev] Unknown role: %s" % _auto_role)
+		get_tree().quit(1)
+		return
+	_auto_role_consumed = true
+	_selected_role = _auto_role
+	_apply_dev_window(_dev_slot)
+	print("[Dev] Connecting as %s to %s" % [_auto_role, Config.get_server_url()])
+	NetworkClient.connect_to_server(Config.get_server_url())
+	_update_ui_state()
+
+
+func _start_dev_mode() -> void:
+	NetworkClient.message_received.connect(_on_dev_message)
+	NetworkClient.connect_to_server(Config.get_server_url())
+	_update_ui_state()
+
+
+func _on_dev_message(data: Dictionary) -> void:
+	if not _dev_mode:
+		return
+	match str(data.get("type", "")):
+		"error":
+			push_error("[Dev] Server: " + str(data.get("message", "unknown error")))
+			NetworkClient.disconnect_from_server()
+			get_tree().quit(1)
+		"feedback":
+			if str(data.get("action", "")) == "start_mission" and str(data.get("status", "")) == "success":
+				print("[Dev] Started mission '%s'" % _dev_mission)
+				NetworkClient.disconnect_from_server()
+				get_tree().quit()
+
+
+func _start_dev_clients() -> void:
+	if _dev_started:
+		return
+	_dev_started = true
+	var viewscreen_pid := _spawn_dev_client("viewscreen", "left")
+	var flight_pid := _spawn_dev_client("flight", "right")
+	if viewscreen_pid <= 0 or flight_pid <= 0:
+		push_error("[Dev] Failed to launch clients")
+		get_tree().quit(1)
+		return
+	print("[Dev] Starting mission '%s'" % _dev_mission)
+	NetworkClient.send_gm_command("start_mission", {"mission": _dev_mission})
+
+
+func _spawn_dev_client(role_id: String, slot: String) -> int:
+	var args := PackedStringArray()
+	if DisplayServer.get_name() == "headless":
+		args.append("--headless")
+	args.append_array(["--", "--role=" + role_id, "--dev-slot=" + slot])
+	var pid := OS.create_instance(args)
+	if pid <= 0:
+		push_error("[Dev] Failed to start %s client" % role_id)
+	else:
+		print("[Dev] Started %s client (pid %d)" % [role_id, pid])
+	return pid
+
+
+func _apply_dev_window(slot: String) -> void:
+	if slot.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	var screen := DisplayServer.window_get_current_screen()
+	var usable := DisplayServer.screen_get_usable_rect(screen)
+	var half := maxi(int(usable.size.x / 2.0), 320)
+	var x := usable.position.x
+	var width := half
+	if slot == "right":
+		x += half
+		width = maxi(usable.size.x - half, 320)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_size(Vector2i(width, maxi(usable.size.y, 240)))
+	DisplayServer.window_set_position(Vector2i(x, usable.position.y))
 
 
 func _process(_delta: float) -> void:
@@ -177,6 +299,10 @@ func _on_connect_pressed() -> void:
 func _on_network_connected() -> void:
 	connection_overlay.visible = false
 	_update_ui_state()
+	if _dev_mode:
+		NetworkClient.register("gm")
+	elif not _auto_role.is_empty():
+		NetworkClient.register(_auto_role)
 
 
 func _on_network_disconnected() -> void:
@@ -191,6 +317,9 @@ func _on_network_disconnected() -> void:
 
 func _on_network_registered() -> void:
 	_update_ui_state()
+	if _dev_mode:
+		_start_dev_clients()
+		return
 	_launch_client()
 
 
@@ -220,19 +349,25 @@ func _on_role_selected(role_id: String) -> void:
 
 
 func _launch_client() -> void:
+	var role := _selected_role
+	if not _auto_role.is_empty():
+		role = _auto_role
 	var scene_path: String
 	
-	match _selected_role:
+	match role:
 		"viewscreen":
 			scene_path = "res://scenes/viewscreen.tscn"
 		"rear_display":
 			scene_path = "res://scenes/rear_display.tscn"
+		"galaxy_map":
+			scene_path = "res://scenes/galaxy_map.tscn"
 		"gm":
 			scene_path = "res://scenes/gm_interface.tscn"
 		_:
 			scene_path = "res://scenes/station.tscn"
 	
-	Config.set_client_role(_selected_role)
+	if _auto_role.is_empty():
+		Config.set_client_role(role)
 	get_tree().change_scene_to_file(scene_path)
 
 

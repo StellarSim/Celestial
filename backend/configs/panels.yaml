@@ -270,6 +270,9 @@ panels:
       clear_waypoint:
         system: navigation
         action: clear_waypoint
+      jump:
+        system: navigation
+        action: jump
 
   weapons_torpedos_1:
     id: weapons_torpedos_1

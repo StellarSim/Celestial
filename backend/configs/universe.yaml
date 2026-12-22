@@ -5,7 +5,11 @@ links:
     to: alpha_centauri
     type: jump_gate
     travel_seconds: 300.0
+    gate: sol_wormhole
+    arrival_gate: alpha_wormhole
   - from: alpha_centauri
     to: sol
     type: jump_gate
     travel_seconds: 300.0
+    gate: alpha_wormhole
+    arrival_gate: sol_wormhole

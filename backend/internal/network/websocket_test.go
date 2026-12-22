@@ -134,7 +134,7 @@ func TestRegisterSendsStateUpdate(t *testing.T) {
 	send(t, client.conn, map[string]interface{}{"type": "register", "role": "captain", "client_id": "c1"})
 
 	msg := client.readUntil(t, isType("state_update"))
-	for _, key := range []string{"time", "paused", "alert_level", "ships", "projectiles"} {
+	for _, key := range []string{"time", "paused", "alert_level", "ships", "projectiles", "transit"} {
 		if _, ok := msg[key]; !ok {
 			t.Errorf("state_update missing top-level key %q", key)
 		}

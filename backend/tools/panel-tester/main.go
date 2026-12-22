@@ -40,6 +40,7 @@ func main() {
 	log.Println("  clnt <circuit> <0-100>        - set CLNT coolant flow percent")
 	log.Println("  restart <circuit>             - manual restart after thermal lockout")
 	log.Println("  dock|undock                   - dock at / release from a station")
+	log.Println("  jump <system_id>              - jump to a linked system (flight_navigation)")
 	log.Println("  load <resource> [amount]      - load cargo while docked (coolant|spare_parts|munitions|provisions)")
 	log.Println("  repair <section>               - repair forward|aft|port|starboard (engineer_damage_main)")
 	log.Println("  extinguish <section>           - extinguish fire in a section")
@@ -202,6 +203,14 @@ func parseCommand(line string) (*PanelMessage, error) {
 
 	case "undock":
 		return &PanelMessage{PanelID: "flight_navigation", Action: "release_docking"}, nil
+
+	case "jump":
+		systemID, err := requireArg("system_id", 1)
+		if err != nil {
+			return nil, err
+		}
+		return &PanelMessage{PanelID: "flight_navigation", Action: "jump",
+			Value: map[string]interface{}{"system_id": systemID}}, nil
 
 	case "load":
 		resource, err := requireArg("resource", 1)

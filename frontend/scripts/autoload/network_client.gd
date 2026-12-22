@@ -104,7 +104,7 @@ func register(role: String, client_id: String = "") -> void:
 	
 	GameState.client_role = role
 	GameState.is_gm = role == "gm"
-	GameState.is_display = role in ["viewscreen", "rear_display"]
+	GameState.is_display = role in ["viewscreen", "rear_display", "galaxy_map"]
 
 
 func send_message(data: Dictionary) -> bool:

@@ -509,6 +509,12 @@ func _update_mission_picker() -> void:
 
 
 func _update_mission_info() -> void:
+	if GameState.mission_status == "failed":
+		mission_info.text = "MISSION FAILED"
+		return
+	if GameState.mission_status == "complete":
+		mission_info.text = "MISSION COMPLETE"
+		return
 	if GameState.mission.is_empty():
 		if GameState.active_mission.is_empty():
 			mission_info.text = "No mission"

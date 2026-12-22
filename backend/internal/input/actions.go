@@ -52,7 +52,20 @@ type ActionRouter struct {
 	transporterActive    bool
 	transporterEmergency bool
 
+	transit Transit
+
+	// missionActive gates station controls while no mission is running.
+	// Installed once at startup, before the servers start.
+	missionActive    func() bool
+	missionInterlock bool
+
 	selfDestructAt float64
+}
+
+// SetMissionGate installs the check that keeps station controls dead while
+// no mission is running.
+func (ar *ActionRouter) SetMissionGate(gate func() bool) {
+	ar.missionActive = gate
 }
 
 func NewActionRouter(sim *simulation.Simulator) *ActionRouter {
@@ -93,6 +106,8 @@ func (ar *ActionRouter) register() {
 	ar.handle("flight", "navigation", "clear_waypoint", ar.handleClearWaypoint)
 	ar.handle("flight", "navigation", "engage", ar.handleEngageAutopilot)
 	ar.handle("flight", "navigation", "disengage", ar.handleDisengageAutopilot)
+	ar.handle("flight", "navigation", "jump", ar.handleJump)
+	ar.handle("galaxy_map", "navigation", "jump", ar.handleJump)
 	ar.handle("flight", "docking", "dock", ar.handleDock)
 	ar.handle("flight", "docking", "release", ar.handleReleaseDocking)
 
@@ -190,8 +205,16 @@ func (ar *ActionRouter) RouteAction(action *Action) error {
 	if !ok {
 		return fmt.Errorf("unknown action: %s", key)
 	}
+	if ar.missionActive != nil && !ar.missionActive() {
+		return fmt.Errorf("ship systems are offline: no active mission")
+	}
 	if err := ar.requireStationOnline(role, action.System, action.Action); err != nil {
 		return err
+	}
+	if blockedDuringTransit(action.System, action.Action) {
+		if tr := ar.CurrentTransit(); tr != nil {
+			return fmt.Errorf("ship is in transit to %s", tr.Destination)
+		}
 	}
 	return handler(action)
 }

@@ -388,6 +388,23 @@ func updateFlightNavigationPanel(state *PanelState, sh *ship.Ship, station Stati
 		Unit:   "°",
 		Format: "%.1f",
 	}
+
+	state.Indicators["in_transit"] = Indicator{
+		Type:  "led",
+		Value: station.TransitActive,
+		Color: "yellow",
+		Blink: station.TransitActive,
+	}
+	state.Displays["transit_origin"] = Display{
+		Type:   "text",
+		Value:  station.TransitOrigin,
+		Format: "%s",
+	}
+	state.Displays["transit_destination"] = Display{
+		Type:   "text",
+		Value:  station.TransitDestination,
+		Format: "%s",
+	}
 }
 
 // The ship's compass heading in degrees.
@@ -767,6 +784,10 @@ type StationState struct {
 
 	TransporterActive    bool
 	TransporterEmergency bool
+
+	TransitActive      bool
+	TransitOrigin      string
+	TransitDestination string
 }
 
 // Builds panel state from a ship plus server-owned station state.
