@@ -2,6 +2,7 @@ package universe
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -27,13 +28,25 @@ type Star struct {
 	LightEnergy float64 `yaml:"light_energy"`
 }
 
+// Orbit places an object around its parent instead of at a hand-written
+// position. Radius is in metres, angle and inclination in degrees.
+type Orbit struct {
+	Radius      float64 `yaml:"radius"`
+	Angle       float64 `yaml:"angle"`
+	Inclination float64 `yaml:"inclination"`
+}
+
 // ObjectSpec is one instance placed inside a system. Class points at a
 // configs/objects entry; the simulator copies its radius, colour and flags.
+// With Orbit set, Position is computed at load from the parent (the star by
+// default), so the layout stays coherent instead of hand-placed.
 type ObjectSpec struct {
 	ID       string                 `yaml:"id"`
 	Class    string                 `yaml:"class"`
 	Name     string                 `yaml:"name"`
 	Position Vec3                   `yaml:"position"`
+	Parent   string                 `yaml:"parent"`
+	Orbit    *Orbit                 `yaml:"orbit"`
 	Data     map[string]interface{} `yaml:"data"`
 }
 
@@ -66,11 +79,13 @@ type config struct {
 }
 
 // Universe is the loaded galaxy graph plus the authored contents of each
-// system.
+// system. Available selects which systems a mission currently exposes; a nil
+// or empty map means every authored system is available.
 type Universe struct {
-	Active  string
-	Systems map[string]*System
-	Links   []Link
+	Active    string
+	Systems   map[string]*System
+	Links     []Link
+	Available map[string]bool
 }
 
 // Load reads every system file and the universe-level graph file.
@@ -94,6 +109,7 @@ func Load(systemsDir, configPath string) (*Universe, error) {
 	if err := u.validate(); err != nil {
 		return nil, err
 	}
+	u.ResetAvailable()
 
 	return u, nil
 }
@@ -131,6 +147,9 @@ func loadSystems(dir string) (map[string]*System, error) {
 		}
 		if system.Star.Name == "" {
 			system.Star.Name = system.Name
+		}
+		if err := system.resolvePositions(); err != nil {
+			return nil, fmt.Errorf("resolving system %s: %w", system.ID, err)
 		}
 		systems[system.ID] = &system
 	}
@@ -194,6 +213,93 @@ func (u *Universe) validate() error {
 		}
 	}
 	return nil
+}
+
+// resolvePositions turns orbit/parent declarations into world positions.
+// Objects may reference the star or any other object, so resolution is
+// recursive with cycle detection rather than order-dependent.
+func (s *System) resolvePositions() error {
+	index := make(map[string]int, len(s.Objects))
+	for i := range s.Objects {
+		if _, exists := index[s.Objects[i].ID]; exists {
+			return fmt.Errorf("duplicate object id %q", s.Objects[i].ID)
+		}
+		index[s.Objects[i].ID] = i
+	}
+	resolved := map[string]Vec3{s.Star.ID: s.Star.Position}
+
+	var resolve func(id string, stack map[string]bool) (Vec3, error)
+	resolve = func(id string, stack map[string]bool) (Vec3, error) {
+		if pos, ok := resolved[id]; ok {
+			return pos, nil
+		}
+		if stack[id] {
+			return Vec3{}, fmt.Errorf("orbit parent cycle at %q", id)
+		}
+		i, ok := index[id]
+		if !ok {
+			return Vec3{}, fmt.Errorf("orbit parent %q is not an object", id)
+		}
+		stack[id] = true
+		defer delete(stack, id)
+
+		spec := &s.Objects[i]
+		base := s.Star.Position
+		if spec.Parent != "" {
+			var err error
+			base, err = resolve(spec.Parent, stack)
+			if err != nil {
+				return Vec3{}, err
+			}
+		}
+		pos := spec.Position
+		if spec.Orbit != nil {
+			if spec.Orbit.Radius <= 0 {
+				return Vec3{}, fmt.Errorf("object %q needs a positive orbit radius", id)
+			}
+			offset := orbitOffset(*spec.Orbit)
+			pos = Vec3{X: base.X + offset.X, Y: base.Y + offset.Y, Z: base.Z + offset.Z}
+		} else if spec.Parent != "" {
+			return Vec3{}, fmt.Errorf("object %q has a parent but no orbit", id)
+		}
+		spec.Position = pos
+		resolved[id] = pos
+		return pos, nil
+	}
+
+	for i := range s.Objects {
+		if _, err := resolve(s.Objects[i].ID, map[string]bool{}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func orbitOffset(o Orbit) Vec3 {
+	angle := o.Angle * math.Pi / 180.0
+	incl := o.Inclination * math.Pi / 180.0
+	return Vec3{
+		X: o.Radius * math.Cos(angle) * math.Cos(incl),
+		Y: o.Radius * math.Sin(incl),
+		Z: o.Radius * math.Sin(angle) * math.Cos(incl),
+	}
+}
+
+// ResetAvailable exposes every authored system. Missions narrow it from
+// there through the Lua system API.
+func (u *Universe) ResetAvailable() {
+	u.Available = make(map[string]bool, len(u.Systems))
+	for id := range u.Systems {
+		u.Available[id] = true
+	}
+}
+
+// IsAvailable treats a nil or empty selection as "everything".
+func (u *Universe) IsAvailable(id string) bool {
+	if len(u.Available) == 0 {
+		return true
+	}
+	return u.Available[id]
 }
 
 func (s *System) hasObject(id string) bool {

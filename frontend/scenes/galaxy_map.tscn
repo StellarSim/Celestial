@@ -100,6 +100,65 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="MapModeLabel" type="Label" parent="MainLayout/ContentArea/GalaxyCanvas" unique_id=910000050]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 460.0
+offset_bottom = 36.0
+theme_override_colors/font_color = Color(0.45, 0.6, 0.7, 1)
+theme_override_font_sizes/font_size = 14
+text = "GALAXY VIEW  |  DRAG TO PAN  |  CLICK A SYSTEM"
+
+[node name="SystemBackButton" type="Button" parent="MainLayout/ContentArea/GalaxyCanvas" unique_id=910000051]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -170.0
+offset_top = 10.0
+offset_right = -16.0
+offset_bottom = 44.0
+grow_horizontal = 0
+text = "BACK TO GALAXY"
+
+[node name="MapZoomControls" type="HBoxContainer" parent="MainLayout/ContentArea/GalaxyCanvas" unique_id=910000052]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -50.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="ZoomOutButton" type="Button" parent="MainLayout/ContentArea/GalaxyCanvas/MapZoomControls" unique_id=910000053]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+
+[node name="ZoomLabel" type="Label" parent="MainLayout/ContentArea/GalaxyCanvas/MapZoomControls" unique_id=910000054]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1.00x"
+horizontal_alignment = 1
+
+[node name="ZoomInButton" type="Button" parent="MainLayout/ContentArea/GalaxyCanvas/MapZoomControls" unique_id=910000055]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+"
+
 [node name="SidePanel" type="PanelContainer" parent="MainLayout/ContentArea" unique_id=910000017]
 custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
@@ -122,8 +181,8 @@ text = "SYSTEM DATA"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 1)
-autowrap_mode = 2
 text = "No system data."
+autowrap_mode = 2
 
 [node name="ObjectsSection" type="PanelContainer" parent="MainLayout/ContentArea/SidePanel/SideContent" unique_id=910000022]
 layout_mode = 2
@@ -172,8 +231,8 @@ text = "JUMP"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 1)
-autowrap_mode = 2
 text = "Select a linked system."
+autowrap_mode = 2
 
 [node name="Footer" type="PanelContainer" parent="MainLayout" unique_id=910000032]
 custom_minimum_size = Vector2(0, 44)
@@ -217,6 +276,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+color = Color(0, 0, 0, 0)
 
 [node name="DisconnectOverlay" type="ColorRect" parent="." unique_id=910000040]
 visible = false

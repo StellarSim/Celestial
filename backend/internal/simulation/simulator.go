@@ -162,6 +162,9 @@ func (s *Simulator) enterSystemLocked(id string) error {
 	if !ok {
 		return fmt.Errorf("unknown system: %s", id)
 	}
+	if !s.Universe.IsAvailable(id) {
+		return fmt.Errorf("system %s is not available", id)
+	}
 	if s.SystemID == id {
 		return nil
 	}
@@ -253,11 +256,11 @@ func (s *Simulator) CurrentSystem() string {
 	return s.SystemID
 }
 
-// Returns the first authored link between two systems.
+// Returns the first authored link between two available systems.
 func (s *Simulator) LinkBetween(from, to string) (universe.Link, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	if s.Universe == nil {
+	if s.Universe == nil || !s.Universe.IsAvailable(from) || !s.Universe.IsAvailable(to) {
 		return universe.Link{}, false
 	}
 	for _, link := range s.Universe.Links {
@@ -266,6 +269,92 @@ func (s *Simulator) LinkBetween(from, to string) (universe.Link, bool) {
 		}
 	}
 	return universe.Link{}, false
+}
+
+// ResetAvailableSystems exposes the whole authored galaxy again. Called when
+// a mission starts so each mission selects from a clean slate.
+func (s *Simulator) ResetAvailableSystems() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.Universe != nil {
+		s.Universe.ResetAvailable()
+	}
+}
+
+// SetAvailableSystems narrows the galaxy to the given systems. The active
+// system must stay available, since the crew is physically there.
+func (s *Simulator) SetAvailableSystems(ids []string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.Universe == nil {
+		return fmt.Errorf("no universe loaded")
+	}
+	if len(ids) == 0 {
+		return fmt.Errorf("at least one system must be available")
+	}
+	available := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		if _, ok := s.Universe.Systems[id]; !ok {
+			return fmt.Errorf("unknown system: %s", id)
+		}
+		available[id] = true
+	}
+	if s.SystemID != "" && !available[s.SystemID] {
+		return fmt.Errorf("cannot remove the active system %s", s.SystemID)
+	}
+	s.Universe.Available = available
+	return nil
+}
+
+func (s *Simulator) AddAvailableSystem(id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.Universe == nil {
+		return fmt.Errorf("no universe loaded")
+	}
+	if _, ok := s.Universe.Systems[id]; !ok {
+		return fmt.Errorf("unknown system: %s", id)
+	}
+	if len(s.Universe.Available) == 0 {
+		s.Universe.ResetAvailable()
+	}
+	s.Universe.Available[id] = true
+	return nil
+}
+
+func (s *Simulator) RemoveAvailableSystem(id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.Universe == nil {
+		return fmt.Errorf("no universe loaded")
+	}
+	if _, ok := s.Universe.Systems[id]; !ok {
+		return fmt.Errorf("unknown system: %s", id)
+	}
+	if s.SystemID == id {
+		return fmt.Errorf("cannot remove the active system %s", id)
+	}
+	if len(s.Universe.Available) == 0 {
+		s.Universe.ResetAvailable()
+	}
+	delete(s.Universe.Available, id)
+	return nil
+}
+
+// AvailableSystems lists the systems currently exposed, in sorted order.
+func (s *Simulator) AvailableSystems() []string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.Universe == nil {
+		return []string{}
+	}
+	ids := make([]string, 0, len(s.Universe.Systems))
+	for _, id := range s.Universe.SystemIDs() {
+		if s.Universe.IsAvailable(id) {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 // Returns an authored object in a system when its class is loaded.
@@ -320,16 +409,28 @@ func (s *Simulator) UniverseSnapshot() map[string]interface{} {
 
 	systems := make([]interface{}, 0, len(s.Universe.Systems))
 	for _, id := range s.Universe.SystemIDs() {
+		if !s.Universe.IsAvailable(id) {
+			continue
+		}
 		system := s.Universe.Systems[id]
+		objects := make([]interface{}, 0, len(system.Objects))
+		for _, spec := range system.Objects {
+			objects = append(objects, s.authoredBodyLocked(spec.ID, spec.Name, spec.Class, spec.Position, spec.Parent, spec.Orbit, spec.Data))
+		}
 		systems = append(systems, map[string]interface{}{
 			"id":          system.ID,
 			"name":        system.Name,
 			"description": system.Description,
 			"position":    vec3Map(system.Position),
+			"star":        s.authoredBodyLocked(system.Star.ID, system.Star.Name, system.Star.Class, system.Star.Position, "", nil, nil),
+			"objects":     objects,
 		})
 	}
 	links := make([]interface{}, 0, len(s.Universe.Links))
 	for _, link := range s.Universe.Links {
+		if !s.Universe.IsAvailable(link.From) || !s.Universe.IsAvailable(link.To) {
+			continue
+		}
 		links = append(links, map[string]interface{}{
 			"from":           link.From,
 			"to":             link.To,
@@ -342,6 +443,37 @@ func (s *Simulator) UniverseSnapshot() map[string]interface{} {
 	out["systems"] = systems
 	out["links"] = links
 	return out
+}
+
+// authoredBodyLocked shapes one star or object for the galaxy map, adding the
+// object class details the client needs to draw it.
+func (s *Simulator) authoredBodyLocked(id, name, classID string, pos universe.Vec3, parent string, orbit *universe.Orbit, data map[string]interface{}) map[string]interface{} {
+	body := map[string]interface{}{
+		"id":       id,
+		"name":     name,
+		"class":    classID,
+		"position": vec3Map(pos),
+	}
+	if parent != "" {
+		body["parent"] = parent
+	}
+	if orbit != nil {
+		body["orbit"] = map[string]interface{}{
+			"radius":      orbit.Radius,
+			"angle":       orbit.Angle,
+			"inclination": orbit.Inclination,
+		}
+	}
+	if data != nil {
+		body["data"] = data
+	}
+	if class, ok := s.ObjectClasses[classID]; ok && class != nil {
+		body["category"] = class.Category
+		body["visual"] = class.Visual
+		body["radius"] = class.Radius
+		body["color"] = class.Color
+	}
+	return body
 }
 
 // SystemSnapshot returns the active system's metadata and primary star.

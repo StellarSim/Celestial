@@ -103,6 +103,8 @@ func (e *Engine) StartMission(missionID string) error {
 		}
 	}()
 
+	// Each mission chooses its systems from the full authored galaxy.
+	e.simulator.ResetAvailableSystems()
 	e.registerAPI()
 
 	if err := e.L.DoString(mission.Script); err != nil {
@@ -179,6 +181,10 @@ func (e *Engine) registerAPI() {
 	e.L.SetGlobal("order_attack", e.L.NewFunction(e.luaOrderAttack))
 	e.L.SetGlobal("player_ship", e.L.NewFunction(e.luaPlayerShip))
 	e.L.SetGlobal("get_object", e.L.NewFunction(e.luaGetObject))
+	e.L.SetGlobal("set_systems", e.L.NewFunction(e.luaSetSystems))
+	e.L.SetGlobal("add_system", e.L.NewFunction(e.luaAddSystem))
+	e.L.SetGlobal("remove_system", e.L.NewFunction(e.luaRemoveSystem))
+	e.L.SetGlobal("available_systems", e.L.NewFunction(e.luaAvailableSystems))
 }
 
 // luaShipExists reports whether a ship is still in the simulation.
@@ -246,6 +252,53 @@ func (e *Engine) luaPlayerShip(L *lua.LState) int {
 		}
 	}
 	L.Push(lua.LNil)
+	return 1
+}
+
+// luaSetSystems replaces the systems this mission exposes on the map.
+func (e *Engine) luaSetSystems(L *lua.LState) int {
+	tbl := L.CheckTable(1)
+	ids := make([]string, 0, tbl.Len())
+	tbl.ForEach(func(_, value lua.LValue) {
+		if value.Type() == lua.LTString {
+			ids = append(ids, value.String())
+		}
+	})
+	if err := e.simulator.SetAvailableSystems(ids); err != nil {
+		log.Printf("Lua set_systems error: %v", err)
+		L.Push(lua.LBool(false))
+		return 1
+	}
+	L.Push(lua.LBool(true))
+	return 1
+}
+
+func (e *Engine) luaAddSystem(L *lua.LState) int {
+	if err := e.simulator.AddAvailableSystem(L.ToString(1)); err != nil {
+		log.Printf("Lua add_system error: %v", err)
+		L.Push(lua.LBool(false))
+		return 1
+	}
+	L.Push(lua.LBool(true))
+	return 1
+}
+
+func (e *Engine) luaRemoveSystem(L *lua.LState) int {
+	if err := e.simulator.RemoveAvailableSystem(L.ToString(1)); err != nil {
+		log.Printf("Lua remove_system error: %v", err)
+		L.Push(lua.LBool(false))
+		return 1
+	}
+	L.Push(lua.LBool(true))
+	return 1
+}
+
+func (e *Engine) luaAvailableSystems(L *lua.LState) int {
+	tbl := L.NewTable()
+	for _, id := range e.simulator.AvailableSystems() {
+		tbl.Append(lua.LString(id))
+	}
+	L.Push(tbl)
 	return 1
 }
 

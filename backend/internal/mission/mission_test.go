@@ -4,6 +4,7 @@ import (
 	"celestial/internal/config"
 	"celestial/internal/ship"
 	"celestial/internal/simulation"
+	"celestial/internal/universe"
 	"os"
 	"path/filepath"
 	"testing"
@@ -112,6 +113,50 @@ func TestStartMissionReadsNameAndObjectives(t *testing.T) {
 
 	if sim.GetShip("player_1") == nil {
 		t.Error("on_start should spawn the player ship")
+	}
+}
+
+func TestMissionChoosesAvailableSystems(t *testing.T) {
+	objectClasses := map[string]*config.ObjectClass{
+		"star_g": {ID: "star_g", Name: "Star", Category: "star", Visual: "star", Radius: 100},
+	}
+	sim := simulation.NewSimulator(60, testClasses(), objectClasses, nil)
+	u := &universe.Universe{
+		Active: "sol",
+		Systems: map[string]*universe.System{
+			"sol":            {ID: "sol", Name: "Sol", Star: universe.Star{ID: "sol_star", Class: "star_g", Name: "Sol"}},
+			"alpha_centauri": {ID: "alpha_centauri", Name: "Alpha Centauri", Star: universe.Star{ID: "alpha_star", Class: "star_g", Name: "Alpha"}},
+		},
+	}
+	if err := sim.SetUniverse(u); err != nil {
+		t.Fatalf("SetUniverse: %v", err)
+	}
+
+	engine := NewEngine(sim)
+	dir := t.TempDir()
+	script := `
+mission = { name = "System Control", description = "test" }
+function on_start()
+    set_systems({"sol"})
+    add_system("alpha_centauri")
+    remove_system("alpha_centauri")
+    add_system("alpha_centauri")
+end
+`
+	if err := os.WriteFile(filepath.Join(dir, "system_control.lua"), []byte(script), 0o644); err != nil {
+		t.Fatalf("write mission: %v", err)
+	}
+	if err := engine.LoadMissions(dir); err != nil {
+		t.Fatalf("LoadMissions: %v", err)
+	}
+	if err := engine.StartMission("system_control"); err != nil {
+		t.Fatalf("StartMission: %v", err)
+	}
+
+	got := sim.AvailableSystems()
+	want := []string{"alpha_centauri", "sol"}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Errorf("Available systems = %v, want %v", got, want)
 	}
 }
 

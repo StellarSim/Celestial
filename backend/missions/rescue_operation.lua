@@ -13,6 +13,8 @@ local DOCK_RANGE = 300.0
 
 
 function on_start()
+    set_systems({"sol"})
+
     spawn_ship("player_1", "player_cruiser", "USS Endeavour", true, {x = 0, y = 0, z = 0})
     player_id = "player_1"
 

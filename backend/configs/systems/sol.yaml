@@ -1,32 +1,41 @@
 id: sol
 name: Sol
-description: Home system. A G-type primary, four inner worlds, a dense belt and a gas giant.
+description: Home system. A G-type primary with four inner worlds, a dense belt, a gas giant and a jump gate.
 position: {x: 0.0, y: 0.0, z: 0.0}
 
 star:
   id: sol_star
   class: star_g
   name: Sol
-  position: {x: -18000.0, y: 4000.0, z: -22000.0}
+  position: {x: -9000.0, y: 1000.0, z: -11000.0}
   light_energy: 1.4
 
+# Orbits are real distances around the star (or around a parent for moons and
+# stations), so the system keeps its order instead of hand-placed positions.
 objects:
   - id: sol_mercury
     class: planet_terrestrial
     name: Mercury
-    position: {x: -15500.0, y: 4000.0, z: -22000.0}
+    orbit: {radius: 3000.0, angle: 130.0, inclination: 2.0}
 
   - id: sol_venus
     class: planet_terrestrial
     name: Venus
-    position: {x: -12500.0, y: 4200.0, z: -20500.0}
+    orbit: {radius: 6000.0, angle: 285.0, inclination: 1.0}
     data:
       tint: "#d9b382"
+
+  - id: sol_mars
+    class: planet_terrestrial
+    name: Mars
+    orbit: {radius: 9000.0, angle: 205.0, inclination: 3.0}
+    data:
+      tint: "#a85a3a"
 
   - id: sol_earth
     class: planet_terrestrial
     name: Earth
-    position: {x: -9500.0, y: 4000.0, z: -24000.0}
+    orbit: {radius: 12000.0, angle: 50.7, inclination: -4.8}
     data:
       tint: "#3f7dbb"
       atmosphere: "#6fb4ff"
@@ -34,53 +43,48 @@ objects:
   - id: sol_moon
     class: moon
     name: Luna
-    position: {x: -8800.0, y: 4200.0, z: -24500.0}
+    parent: sol_earth
+    orbit: {radius: 2500.0, angle: 160.0, inclination: 6.0}
 
   - id: sol_earth_station
     class: station_core
     name: Earth Orbital
-    position: {x: -9200.0, y: 4000.0, z: -24300.0}
-
-  - id: sol_mars
-    class: planet_terrestrial
-    name: Mars
-    position: {x: -5500.0, y: 3600.0, z: -20000.0}
-    data:
-      tint: "#a85a3a"
+    parent: sol_earth
+    orbit: {radius: 1200.0, angle: 90.0, inclination: 0.0}
 
   - id: sol_belt
     class: asteroid_belt
     name: Main Belt
-    position: {x: -3000.0, y: 4000.0, z: -26000.0}
+    orbit: {radius: 16000.0, angle: 75.0, inclination: 2.0}
 
   - id: sol_jupiter
     class: planet_gas_giant
     name: Jupiter
-    position: {x: 0.0, y: 3000.0, z: -17000.0}
+    orbit: {radius: 24000.0, angle: 15.0, inclination: 1.0}
     data:
       tint: "#c9a26b"
 
   - id: sol_derelict
     class: debris
     name: Derelict
-    position: {x: 1800.0, y: 200.0, z: -5200.0}
+    position: {x: 903.0, y: 3783.0, z: -28152.0}
 
   - id: sol_cargo_pod
     class: cargo_pod
     name: Cargo Pod
-    position: {x: -2200.0, y: -300.0, z: -7600.0}
+    position: {x: 4548.0, y: 4207.0, z: -26047.0}
 
   - id: sol_anomaly
     class: anomaly
     name: Anomaly
-    position: {x: 4000.0, y: 7000.0, z: -30000.0}
+    position: {x: -23501.0, y: 14524.0, z: 14116.0}
 
   - id: sol_nebula
     class: nebula
     name: Orion Veil
-    position: {x: 12000.0, y: 7000.0, z: -39000.0}
+    position: {x: 9353.0, y: 10835.0, z: 20788.0}
 
   - id: sol_wormhole
     class: wormhole
     name: Sol Gate
-    position: {x: 9000.0, y: 2000.0, z: -36000.0}
+    position: {x: -13498.0, y: 3266.0, z: 14508.0}

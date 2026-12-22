@@ -82,6 +82,56 @@ func TestSystemIDsAreSorted(t *testing.T) {
 	}
 }
 
+func TestOrbitPositionsResolveAgainstParents(t *testing.T) {
+	s := &System{
+		ID:   "s",
+		Star: Star{ID: "star", Class: "star", Position: Vec3{X: 100}},
+		Objects: []ObjectSpec{
+			{ID: "moon", Class: "moon", Parent: "planet", Orbit: &Orbit{Radius: 10, Angle: 0}},
+			{ID: "planet", Class: "planet", Orbit: &Orbit{Radius: 100, Angle: 0}},
+		},
+	}
+	if err := s.resolvePositions(); err != nil {
+		t.Fatalf("resolvePositions: %v", err)
+	}
+
+	positions := map[string]Vec3{}
+	for _, obj := range s.Objects {
+		positions[obj.ID] = obj.Position
+	}
+	if got := positions["planet"].X; got != 200 {
+		t.Errorf("planet x = %.1f, want 200 (star + orbit)", got)
+	}
+	if got := positions["moon"].X; got != 210 {
+		t.Errorf("moon x = %.1f, want 210 (planet + orbit)", got)
+	}
+}
+
+func TestOrbitResolutionRejectsBadParents(t *testing.T) {
+	cases := map[string][]ObjectSpec{
+		"unknown parent": {
+			{ID: "a", Class: "x", Parent: "missing", Orbit: &Orbit{Radius: 10}},
+		},
+		"cycle": {
+			{ID: "a", Class: "x", Parent: "b", Orbit: &Orbit{Radius: 10}},
+			{ID: "b", Class: "x", Parent: "a", Orbit: &Orbit{Radius: 10}},
+		},
+		"parent without orbit": {
+			{ID: "a", Class: "x", Parent: "b"},
+			{ID: "b", Class: "x", Orbit: &Orbit{Radius: 10}},
+		},
+		"zero radius": {
+			{ID: "a", Class: "x", Orbit: &Orbit{Radius: 0}},
+		},
+	}
+	for name, objects := range cases {
+		s := &System{ID: "s", Star: Star{ID: "star", Class: "star"}, Objects: objects}
+		if err := s.resolvePositions(); err == nil {
+			t.Errorf("%s: expected an error", name)
+		}
+	}
+}
+
 func TestActiveSystemFallsBackToFirstSystem(t *testing.T) {
 	u := &Universe{
 		Systems: map[string]*System{

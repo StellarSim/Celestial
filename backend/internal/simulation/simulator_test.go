@@ -71,7 +71,7 @@ func testUniverse() *universe.Universe {
 					Position: universe.Vec3{X: 1, Y: 2, Z: 3}, LightEnergy: 1.4,
 				},
 				Objects: []universe.ObjectSpec{
-					{ID: "sol_planet", Class: "planet_terrestrial", Name: "Earth", Position: universe.Vec3{X: 10}},
+					{ID: "sol_planet", Class: "planet_terrestrial", Name: "Earth", Position: universe.Vec3{X: 10}, Orbit: &universe.Orbit{Radius: 10, Angle: 0}},
 					{ID: "sol_station", Class: "station_core", Name: "Station", Position: universe.Vec3{X: 20}},
 				},
 			},
@@ -578,8 +578,34 @@ func TestSetUniverseSpawnsSystemObjects(t *testing.T) {
 	if universeSnap["active_system"] != "sol" {
 		t.Errorf("universe active_system = %v", universeSnap["active_system"])
 	}
-	if systems, ok := universeSnap["systems"].([]interface{}); !ok || len(systems) != 2 {
-		t.Errorf("universe systems = %v", universeSnap["systems"])
+	systems, ok := universeSnap["systems"].([]interface{})
+	if !ok || len(systems) != 2 {
+		t.Fatalf("universe systems = %v", universeSnap["systems"])
+	}
+	var solEntry map[string]interface{}
+	for _, raw := range systems {
+		entry, ok := raw.(map[string]interface{})
+		if ok && entry["id"] == "sol" {
+			solEntry = entry
+		}
+	}
+	if solEntry == nil {
+		t.Fatal("sol missing from universe snapshot")
+	}
+	starEntry, ok := solEntry["star"].(map[string]interface{})
+	if !ok || starEntry["id"] != "sol_star" || starEntry["radius"] != 1200.0 {
+		t.Errorf("universe star = %v", solEntry["star"])
+	}
+	objects, ok := solEntry["objects"].([]interface{})
+	if !ok || len(objects) != 2 {
+		t.Fatalf("universe objects = %v", solEntry["objects"])
+	}
+	planet, ok := objects[0].(map[string]interface{})
+	if !ok {
+		t.Fatalf("planet entry = %v", objects[0])
+	}
+	if _, ok := planet["orbit"].(map[string]interface{}); !ok {
+		t.Errorf("authored body should carry its orbit, got %v", planet)
 	}
 
 	systemSnap := sim.SystemSnapshot()
@@ -642,6 +668,54 @@ func TestEnterSystemRejectsUnknownObjectClass(t *testing.T) {
 	}
 	if sim.SystemID != "" {
 		t.Errorf("failed entry should not change the active system, got %q", sim.SystemID)
+	}
+}
+
+func TestAvailableSystemsFilterGalaxy(t *testing.T) {
+	sim := newTestSim()
+	if err := sim.SetUniverse(testUniverse()); err != nil {
+		t.Fatalf("SetUniverse: %v", err)
+	}
+
+	if err := sim.SetAvailableSystems([]string{"sol"}); err != nil {
+		t.Fatalf("SetAvailableSystems: %v", err)
+	}
+	snap := sim.UniverseSnapshot()
+	if systems := snap["systems"].([]interface{}); len(systems) != 1 {
+		t.Errorf("systems = %d, want 1", len(systems))
+	}
+	if links := snap["links"].([]interface{}); len(links) != 0 {
+		t.Errorf("links = %d, want 0 with one system available", len(links))
+	}
+	if _, ok := sim.LinkBetween("sol", "alpha_centauri"); ok {
+		t.Error("Unavailable systems should have no route")
+	}
+	if err := sim.EnterSystem("alpha_centauri"); err == nil {
+		t.Error("Unavailable system should be rejected")
+	}
+
+	if err := sim.SetAvailableSystems([]string{"alpha_centauri"}); err == nil {
+		t.Error("Removing the active system should be rejected")
+	}
+	if err := sim.AddAvailableSystem("alpha_centauri"); err != nil {
+		t.Fatalf("AddAvailableSystem: %v", err)
+	}
+	if _, ok := sim.LinkBetween("sol", "alpha_centauri"); !ok {
+		t.Error("Route should return once both systems are available")
+	}
+	if got := sim.AvailableSystems(); len(got) != 2 {
+		t.Errorf("available systems = %v, want both", got)
+	}
+
+	if err := sim.RemoveAvailableSystem("sol"); err == nil {
+		t.Error("Removing the active system should be rejected")
+	}
+	if err := sim.RemoveAvailableSystem("alpha_centauri"); err != nil {
+		t.Fatalf("RemoveAvailableSystem: %v", err)
+	}
+	sim.ResetAvailableSystems()
+	if got := sim.AvailableSystems(); len(got) != 2 {
+		t.Errorf("reset systems = %v, want both", got)
 	}
 }
 
