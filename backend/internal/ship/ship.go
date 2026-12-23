@@ -68,15 +68,17 @@ type Ship struct {
 	Acceleration float64
 	TurnRate     float64
 
-	Engines     map[string]*Engine
-	Weapons     map[string]*Weapon
-	Shields     *ShieldSystem
-	Hull        *HullSystem
-	Subsystems  map[string]*Subsystem
-	LaunchBays  map[string]*LaunchBay
-	Power       *PowerSystem
-	LifeSupport *LifeSupportSystem
-	Stores      *Stores
+	Engines    map[string]*Engine
+	Weapons    map[string]*Weapon
+	Shields    *ShieldSystem
+	Hull       *HullSystem
+	Subsystems map[string]*Subsystem
+	LaunchBays map[string]*LaunchBay
+	Power      *PowerSystem
+	// InfinitePower is a development aid: the reactor covers every demand.
+	InfinitePower bool
+	LifeSupport   *LifeSupportSystem
+	Stores        *Stores
 
 	Crew map[string]*CrewMember
 
@@ -700,6 +702,10 @@ func (s *Ship) updatePower(dt float64) {
 		}
 	}
 
+	if s.InfinitePower {
+		supply = consumption
+	}
+
 	// The battery covers transient deficits first.
 	net := supply - consumption
 	s.Power.BatteryCharge += net * dt
@@ -1063,6 +1069,20 @@ func (s *Ship) SetThrottle(t float64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.Throttle = clampf(t, -1.0, 1.0)
+}
+
+// SetInfinitePower is a development aid: the reactor covers every demand
+// while it is on.
+func (s *Ship) SetInfinitePower(enabled bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.InfinitePower = enabled
+}
+
+func (s *Ship) InfinitePowerEnabled() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.InfinitePower
 }
 
 // HaltControls drops every commanded motion and rotation at once, for when a
@@ -1724,6 +1744,7 @@ func (s *Ship) Clone() *Ship {
 		Throttle:        s.Throttle,
 		ThrustAxis:      s.ThrustAxis,
 		TurnCommand:     s.TurnCommand,
+		InfinitePower:   s.InfinitePower,
 		Mass:            s.Mass,
 		MaxSpeed:        s.MaxSpeed,
 		Acceleration:    s.Acceleration,

@@ -20,6 +20,7 @@ var vsync: bool = true
 
 # Controls
 var swap_yaw_roll: bool = false
+var invert_pitch: bool = false
 
 
 func _ready() -> void:
@@ -45,6 +46,7 @@ func load_config() -> void:
 
 	# Controls
 	swap_yaw_roll = _config.get_value("controls", "swap_yaw_roll", false)
+	invert_pitch = _config.get_value("controls", "invert_pitch", false)
 
 	# Audio
 	master_volume = _config.get_value("audio", "master", 1.0)
@@ -68,6 +70,7 @@ func save_config() -> void:
 
 	# Controls
 	_config.set_value("controls", "swap_yaw_roll", swap_yaw_roll)
+	_config.set_value("controls", "invert_pitch", invert_pitch)
 
 	# Audio
 	_config.set_value("audio", "master", master_volume)
@@ -113,6 +116,11 @@ func set_vsync(enabled: bool) -> void:
 
 func set_swap_yaw_roll(enabled: bool) -> void:
 	swap_yaw_roll = enabled
+	save_config()
+
+
+func set_invert_pitch(enabled: bool) -> void:
+	invert_pitch = enabled
 	save_config()
 
 

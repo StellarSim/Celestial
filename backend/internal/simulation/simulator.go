@@ -50,6 +50,9 @@ type Simulator struct {
 
 	AlertLevel string
 
+	// infinitePower is a development aid applied to current and future ships.
+	infinitePower bool
+
 	// Event bookkeeping so notifications fire once per occurrence.
 	criticalReported map[string]bool
 	waypointHits     map[string]bool
@@ -782,6 +785,7 @@ func (s *Simulator) SpawnShip(id, classID, name string, isPlayer bool, position 
 
 	sh := ship.NewShip(id, classID, name, class, isPlayer)
 	sh.Position = position
+	sh.SetInfinitePower(s.infinitePower)
 	s.Ships[id] = sh
 
 	if !isPlayer {
@@ -796,6 +800,17 @@ func (s *Simulator) SpawnShip(id, classID, name string, isPlayer bool, position 
 
 	log.Printf("Spawned ship: %s (%s) at position (%.1f, %.1f, %.1f)", name, classID, position.X, position.Y, position.Z)
 	return nil
+}
+
+// SetInfinitePower flags every current ship and every ship spawned later,
+// for development sessions.
+func (s *Simulator) SetInfinitePower(enabled bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.infinitePower = enabled
+	for _, sh := range s.Ships {
+		sh.SetInfinitePower(enabled)
+	}
 }
 
 func (s *Simulator) RemoveShip(id string) {

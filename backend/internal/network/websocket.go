@@ -439,6 +439,24 @@ func (ws *WebSocketServer) handleGMCommand(client *Client, raw map[string]interf
 			}
 		}
 		ws.sendFeedback(client, "success", command, "")
+	case "set_infinite_power":
+		enabled, ok := raw["enabled"].(bool)
+		if !ok {
+			ws.sendError(client, "set_infinite_power requires enabled")
+			return
+		}
+		shipID, _ := raw["ship_id"].(string)
+		if shipID == "" {
+			ws.simulator.SetInfinitePower(enabled)
+		} else {
+			sh := ws.simulator.GetShip(shipID)
+			if sh == nil {
+				ws.sendError(client, "set_infinite_power: ship not found")
+				return
+			}
+			sh.SetInfinitePower(enabled)
+		}
+		ws.sendFeedback(client, "success", command, "")
 	case "start_mission":
 		missionID, _ := raw["mission"].(string)
 		if missionID == "" {

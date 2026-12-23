@@ -671,6 +671,22 @@ func TestEnterSystemRejectsUnknownObjectClass(t *testing.T) {
 	}
 }
 
+func TestInfinitePowerAppliesToSpawnedShips(t *testing.T) {
+	sim := newTestSim()
+	sim.SetInfinitePower(true)
+	if err := sim.SpawnShip("second", "cruiser", "Second", true, ship.Vector3{}); err != nil {
+		t.Fatalf("SpawnShip: %v", err)
+	}
+	if !sim.GetShip("second").InfinitePowerEnabled() {
+		t.Error("New ships should inherit the development power flag")
+	}
+
+	sim.SetInfinitePower(false)
+	if sim.GetShip("second").InfinitePowerEnabled() {
+		t.Error("Turning the flag off should reach existing ships")
+	}
+}
+
 func TestAvailableSystemsFilterGalaxy(t *testing.T) {
 	sim := newTestSim()
 	if err := sim.SetUniverse(testUniverse()); err != nil {

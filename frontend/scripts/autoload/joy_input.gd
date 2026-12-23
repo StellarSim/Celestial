@@ -72,9 +72,14 @@ func roll_axis() -> int:
 	return AXIS_YAW if Config.swap_yaw_roll else AXIS_ROLL
 
 
+func pitch_axis_value() -> float:
+	var value := axis(AXIS_PITCH)
+	return -value if Config.invert_pitch else value
+
+
 func flight_axes() -> Dictionary:
 	var yaw := axis(yaw_axis())
-	var pitch := axis(AXIS_PITCH)
+	var pitch := pitch_axis_value()
 	var roll := axis(roll_axis())
 	var thrust := axis(AXIS_THROTTLE)
 	return {

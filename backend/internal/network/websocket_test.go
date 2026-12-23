@@ -367,6 +367,14 @@ func TestGMCommands(t *testing.T) {
 	send(t, client.conn, map[string]interface{}{"type": "gm_command", "command": "spawn_ship"})
 	client.readUntil(t, isType("error"))
 
+	send(t, client.conn, map[string]interface{}{"type": "gm_command", "command": "set_infinite_power", "enabled": true})
+	client.readUntil(t, func(m map[string]interface{}) bool {
+		return m["type"] == "feedback" && m["status"] == "success"
+	})
+	if !sim.GetShip("player").InfinitePowerEnabled() {
+		t.Error("set_infinite_power should flag the player ship")
+	}
+
 	send(t, client.conn, map[string]interface{}{"type": "gm_command", "command": "set_alert", "level": "red"})
 	client.readUntil(t, func(m map[string]interface{}) bool {
 		return m["type"] == "feedback" && m["status"] == "success"

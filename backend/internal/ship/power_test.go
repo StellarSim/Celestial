@@ -70,6 +70,30 @@ func TestEveryDeviceHasACircuit(t *testing.T) {
 	}
 }
 
+func TestInfinitePowerCoversEveryDemand(t *testing.T) {
+	sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), true)
+	sh.SetInfinitePower(true)
+	sh.Power.NominalOutput = 1
+	for i := 0; i < 10; i++ {
+		sh.Update(1.0 / 60.0)
+	}
+	if sh.Power.Brownout != 1.0 {
+		t.Errorf("Infinite power should never brown out, got %.2f", sh.Power.Brownout)
+	}
+	if c := sh.Power.Circuits["phaser_1"]; c.Alloc != 1.0 {
+		t.Errorf("Circuit allocation = %.2f, want 1", c.Alloc)
+	}
+
+	sh.SetInfinitePower(false)
+	sh.Power.BatteryCharge = 0
+	for i := 0; i < 10; i++ {
+		sh.Update(1.0 / 60.0)
+	}
+	if sh.Power.Brownout >= 1.0 {
+		t.Errorf("A 1 W reactor should brown out without the dev flag, got %.2f", sh.Power.Brownout)
+	}
+}
+
 func TestPowerLevelNeedsOverclockPast100(t *testing.T) {
 	sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), true)
 
