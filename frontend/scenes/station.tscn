@@ -333,3 +333,58 @@ theme_override_colors/font_color = Color(0.6, 0.7, 0.8, 1)
 theme_override_font_sizes/font_size = 32
 text = "SIMULATION PAUSED"
 horizontal_alignment = 1
+
+[node name="NoPowerOverlay" type="ColorRect" parent="." unique_id=1976608874]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.03, 0.92)
+
+[node name="NoPowerContent" type="VBoxContainer" parent="NoPowerOverlay" unique_id=745907734]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -40.0
+offset_right = 250.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="NoPowerLabel" type="Label" parent="NoPowerOverlay/NoPowerContent" unique_id=745907735]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.75, 0.2, 1)
+theme_override_font_sizes/font_size = 36
+text = "NO POWER"
+horizontal_alignment = 1
+
+[node name="NoPowerHint" type="Label" parent="NoPowerOverlay/NoPowerContent" unique_id=745907736]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
+text = "This station's circuit is switched off. Ask Engineering."
+horizontal_alignment = 1
+
+[node name="ErrorToast" type="Label" parent="." unique_id=1976608875]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -80.0
+offset_right = -20.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.5, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+mouse_filter = 2

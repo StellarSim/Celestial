@@ -7,6 +7,7 @@ signal disconnected
 signal connection_error(message: String)
 signal message_received(data: Dictionary)
 signal registered
+signal server_error(message: String)
 
 enum ConnectionState {
 	DISCONNECTED,
@@ -232,6 +233,7 @@ func _handle_message(data: Dictionary) -> void:
 		"error":
 			var error_msg: String = data.get("message", "Unknown error")
 			push_warning("[Network] Server error: ", error_msg)
+			server_error.emit(error_msg)
 	
 	message_received.emit(data)
 

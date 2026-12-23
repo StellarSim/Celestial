@@ -103,7 +103,7 @@ shields:
       power_draw: 25
 
 reactor:
-  nominal_output: 600
+  nominal_output: 800
   overclock_cap: 1.5
   battery_capacity: 200
 

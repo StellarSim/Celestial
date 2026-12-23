@@ -192,6 +192,7 @@ func _spec_ship(id: String, is_player: bool, display_name: String) -> Dictionary
 			"station_engineer": _spec_circuit(12.0, true),
 		},
 		"power_brownout": 0.9, "power_nominal": 600.0,
+		"overclock_cap": 1.5, "thermal_shutdown": 100.0, "thermal_restart": 60.0,
 		"battery_charge": 80.0, "battery_capacity": 200.0,
 		"reactor_health": 100.0,
 		"coolant_reserve": 500.0, "coolant_pump_capacity": 12.0,

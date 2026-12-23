@@ -272,6 +272,9 @@ class ShipState:
 	var power_consumption: float = 0.0
 	var power_brownout: float = 1.0
 	var power_nominal: float = 600.0
+	var overclock_cap: float = 1.5
+	var thermal_shutdown: float = 100.0
+	var thermal_restart: float = 60.0
 	var battery_charge: float = 0.0
 	var battery_capacity: float = 1.0
 	var reactor_health: float = 100.0
@@ -364,6 +367,9 @@ class ShipState:
 		if data.has("power_consumption"): power_consumption = data.power_consumption
 		if data.has("power_brownout"): power_brownout = data.power_brownout
 		if data.has("power_nominal"): power_nominal = data.power_nominal
+		if data.has("overclock_cap"): overclock_cap = data.overclock_cap
+		if data.has("thermal_shutdown"): thermal_shutdown = data.thermal_shutdown
+		if data.has("thermal_restart"): thermal_restart = data.thermal_restart
 		if data.has("battery_charge"): battery_charge = data.battery_charge
 		if data.has("battery_capacity"): battery_capacity = data.battery_capacity
 		if data.has("reactor_health"): reactor_health = data.reactor_health
