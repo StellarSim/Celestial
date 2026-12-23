@@ -903,7 +903,8 @@ func (ws *WebSocketServer) buildStateMessage() map[string]interface{} {
 			objs := make([]interface{}, 0, len(m.Objectives))
 			for _, o := range m.Objectives {
 				objs = append(objs, map[string]interface{}{
-					"id": o.ID, "description": o.Description, "complete": o.Completed,
+					"id": o.ID, "description": o.Description,
+					"complete": o.Completed, "failed": o.Failed,
 				})
 			}
 			name := m.Name

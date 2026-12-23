@@ -24,6 +24,12 @@ type Controller struct {
 	AggressionLevel float64
 	TacticalMode    string
 
+	// Scripted orders (move/hold/escort/patrol) use these instead of TargetID.
+	MovePoint    ship.Vector3
+	EscortID     string
+	PatrolPoints []ship.Vector3
+	PatrolIndex  int
+
 	spawner ProjectileSpawner
 
 	// Hostile reports whether faction a treats faction b as hostile.
@@ -51,15 +57,20 @@ func NewController() *Controller {
 // The spawner points at the live simulator, so it is carried over: a
 // restored controller must still be able to launch projectiles.
 func (c *Controller) Clone() *Controller {
-	return &Controller{
+	cp := &Controller{
 		State:           c.State,
 		TargetID:        c.TargetID,
 		Difficulty:      c.Difficulty,
 		AggressionLevel: c.AggressionLevel,
 		TacticalMode:    c.TacticalMode,
+		MovePoint:       c.MovePoint,
+		EscortID:        c.EscortID,
+		PatrolIndex:     c.PatrolIndex,
 		spawner:         c.spawner,
 		Hostile:         c.Hostile,
 	}
+	cp.PatrolPoints = append([]ship.Vector3(nil), c.PatrolPoints...)
+	return cp
 }
 
 // OrderAttack forces the controller onto a target regardless of range or
@@ -84,9 +95,99 @@ func (c *Controller) Update(dt float64, sh *ship.Ship, allShips map[string]*ship
 		c.updateEvade(sh, allShips)
 	case "retreat":
 		c.updateRetreat(sh, allShips)
+	case "move":
+		c.updateMove(sh)
+	case "hold":
+		c.updateHold(sh)
+	case "escort":
+		c.updateEscort(sh, allShips)
+	case "patrol_route":
+		c.updatePatrolRoute(sh)
 	}
 
 	c.evaluateState(sh, allShips)
+}
+
+// OrderMove flies to a point and then holds there.
+func (c *Controller) OrderMove(point ship.Vector3) {
+	c.State = "move"
+	c.MovePoint = point
+	c.TargetID = ""
+}
+
+// OrderHold stops the ship where it is.
+func (c *Controller) OrderHold() {
+	c.State = "hold"
+	c.TargetID = ""
+}
+
+// OrderEscort follows another ship, standing off at close range.
+func (c *Controller) OrderEscort(targetID string) {
+	c.State = "escort"
+	c.EscortID = targetID
+	c.TargetID = ""
+}
+
+// OrderPatrol cycles a fixed route of points.
+func (c *Controller) OrderPatrol(points []ship.Vector3) {
+	c.State = "patrol_route"
+	c.PatrolPoints = append([]ship.Vector3(nil), points...)
+	c.PatrolIndex = 0
+	c.TargetID = ""
+}
+
+func (c *Controller) updateMove(sh *ship.Ship) {
+	self := sh.GetPosition()
+	if distance(self, c.MovePoint) < 200 {
+		c.State = "hold"
+		c.updateHold(sh)
+		return
+	}
+	c.steerToward(sh, c.MovePoint, 0.6)
+	sh.ApplyThrust(0, 0, 0.8)
+}
+
+func (c *Controller) updateHold(sh *ship.Ship) {
+	sh.ApplyThrust(0, 0, 0)
+	sh.SetLocalRotationRate(0, 0, 0)
+}
+
+func (c *Controller) updateEscort(sh *ship.Ship, allShips map[string]*ship.Ship) {
+	target := allShips[c.EscortID]
+	if target == nil {
+		c.OrderHold()
+		return
+	}
+	self := sh.GetPosition()
+	targetPos := target.GetPosition()
+	dist := distance(self, targetPos)
+
+	c.steerToward(sh, targetPos, 0.5)
+	switch {
+	case dist > 600:
+		sh.ApplyThrust(0, 0, 0.7)
+	case dist < 200:
+		sh.ApplyThrust(0, 0, -0.3)
+	default:
+		sh.ApplyThrust(0, 0, 0.1)
+	}
+}
+
+func (c *Controller) updatePatrolRoute(sh *ship.Ship) {
+	if len(c.PatrolPoints) == 0 {
+		c.OrderHold()
+		return
+	}
+	if c.PatrolIndex < 0 || c.PatrolIndex >= len(c.PatrolPoints) {
+		c.PatrolIndex = 0
+	}
+	point := c.PatrolPoints[c.PatrolIndex]
+	if distance(sh.GetPosition(), point) < 200 {
+		c.PatrolIndex = (c.PatrolIndex + 1) % len(c.PatrolPoints)
+		point = c.PatrolPoints[c.PatrolIndex]
+	}
+	c.steerToward(sh, point, 0.5)
+	sh.ApplyThrust(0, 0, 0.6)
 }
 
 func (c *Controller) updatePatrol(sh *ship.Ship, allShips map[string]*ship.Ship) {
@@ -344,7 +445,7 @@ func (c *Controller) steerToward(sh *ship.Ship, point ship.Vector3, gain float64
 		// Positive yaw demand spins about +up, which carries forward away
 		// from +right, so yaw runs opposite the right-dot. Positive pitch
 		// demand spins about +right, which carries forward toward +up.
-		yawErr = clamp(-(toTarget.X*right.X+toTarget.Y*right.Y+toTarget.Z*right.Z), -1, 1)
+		yawErr = clamp(-(toTarget.X*right.X + toTarget.Y*right.Y + toTarget.Z*right.Z), -1, 1)
 		pitchErr = clamp(toTarget.X*up.X+toTarget.Y*up.Y+toTarget.Z*up.Z, -1, 1)
 	}
 	sh.SetLocalRotationRate(pitchErr*gain, yawErr*gain, 0)

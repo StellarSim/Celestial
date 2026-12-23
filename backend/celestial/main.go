@@ -82,7 +82,10 @@ func main() {
 	wsServer.ActionRouter().SetBroadcast(wsServer.BroadcastMissionEvent)
 	missionEngine.OnComm = wsServer.ActionRouter().QueueInboundComm
 	missionEngine.OnEvent = wsServer.BroadcastMissionEvent
-	sim.OnTick = wsServer.ActionRouter().Update
+	sim.OnTick = func(dt float64) {
+		wsServer.ActionRouter().Update(dt)
+		missionEngine.Update(dt)
+	}
 	go wsServer.Start()
 
 	tcpServer := network.NewTCPServer(cfg.TCPPort, sim, panelMappings, wsServer.ActionRouter())

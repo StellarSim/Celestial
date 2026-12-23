@@ -1115,6 +1115,57 @@ func (s *Simulator) OrderShipAttack(id, targetID string) bool {
 	return true
 }
 
+// OrderShipMove sends an AI ship to a point and holds it there.
+func (s *Simulator) OrderShipMove(id string, point ship.Vector3) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ctl, ok := s.AIControllers[id]
+	if !ok || ctl == nil {
+		return false
+	}
+	ctl.OrderMove(point)
+	return true
+}
+
+// OrderShipHold stops an AI ship where it is.
+func (s *Simulator) OrderShipHold(id string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ctl, ok := s.AIControllers[id]
+	if !ok || ctl == nil {
+		return false
+	}
+	ctl.OrderHold()
+	return true
+}
+
+// OrderShipEscort makes an AI ship follow another.
+func (s *Simulator) OrderShipEscort(id, targetID string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ctl, ok := s.AIControllers[id]
+	if !ok || ctl == nil {
+		return false
+	}
+	if _, ok := s.Ships[targetID]; !ok {
+		return false
+	}
+	ctl.OrderEscort(targetID)
+	return true
+}
+
+// OrderShipPatrol makes an AI ship cycle a fixed route.
+func (s *Simulator) OrderShipPatrol(id string, points []ship.Vector3) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ctl, ok := s.AIControllers[id]
+	if !ok || ctl == nil || len(points) == 0 {
+		return false
+	}
+	ctl.OrderPatrol(points)
+	return true
+}
+
 // Returns a copy of the object map for broadcasts.
 func (s *Simulator) GetAllObjects() map[string]*Object {
 	s.mu.RLock()

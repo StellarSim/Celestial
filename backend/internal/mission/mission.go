@@ -23,9 +23,18 @@ type Engine struct {
 	// OnComm hands a mission-authored transmission to the bridge queue.
 	OnComm func(comm map[string]interface{}) bool
 
-	// luaMu serializes the Lua state: sim events, GM commands and crew
-	// actions can all reach it from different goroutines.
+	// luaMu serializes the Lua state: sim events, GM commands, crew
+	// actions and the timer pump can all reach it from different goroutines.
 	luaMu sync.Mutex
+
+	// timers are the mission's pending `after` callbacks, driven by Update.
+	timers []missionTimer
+}
+
+// missionTimer is one scheduled Lua callback.
+type missionTimer struct {
+	remaining float64
+	callback  lua.LValue
 }
 
 type Mission struct {
@@ -45,6 +54,7 @@ type Objective struct {
 	ID          string
 	Description string
 	Completed   bool
+	Failed      bool
 }
 
 func NewEngine(sim *simulation.Simulator) *Engine {
@@ -86,6 +96,28 @@ func (e *Engine) LoadMissions(dir string) error {
 	return nil
 }
 
+// newSandboxState opens only the libraries missions need: no os, io,
+// package or debug, and the base library's file loaders are removed.
+func newSandboxState() (*lua.LState, error) {
+	L := lua.NewState(lua.Options{SkipOpenLibs: true})
+	for _, open := range []lua.LGFunction{
+		lua.OpenBase, lua.OpenTable, lua.OpenString, lua.OpenMath,
+	} {
+		if err := L.CallByParam(lua.P{
+			Fn:      L.NewFunction(open),
+			NRet:    0,
+			Protect: true,
+		}); err != nil {
+			L.Close()
+			return nil, err
+		}
+	}
+	for _, name := range []string{"dofile", "loadfile", "load", "require"} {
+		L.SetGlobal(name, lua.LNil)
+	}
+	return L, nil
+}
+
 func (e *Engine) StartMission(missionID string) error {
 	e.luaMu.Lock()
 	defer e.luaMu.Unlock()
@@ -101,12 +133,17 @@ func (e *Engine) StartMission(missionID string) error {
 		e.L = nil
 	}
 	e.active = mission
-	// A restart begins from a clean objective list and a clean outcome.
+	// A restart begins from a clean objective list, timer set and outcome.
 	mission.Objectives = make([]Objective, 0)
 	mission.State = make(map[string]interface{})
 	mission.Ended = false
 	mission.Outcome = ""
-	e.L = lua.NewState()
+	e.timers = nil
+	L, err := newSandboxState()
+	if err != nil {
+		return fmt.Errorf("creating mission state: %w", err)
+	}
+	e.L = L
 	defer func() {
 		if r := recover(); r != nil {
 			log.Printf("Mission panic: %v", r)
@@ -147,9 +184,49 @@ func (e *Engine) StopMission() {
 		e.L.Close()
 		e.L = nil
 	}
+	e.timers = nil
 
 	log.Printf("Stopped mission: %s", e.active.ID)
 	e.active = nil
+}
+
+// Update pumps the mission's clock. `after` callbacks fire here, so the engine
+// needs one call per simulation tick (or whatever real time the caller owns).
+func (e *Engine) Update(dt float64) {
+	e.luaMu.Lock()
+	defer e.luaMu.Unlock()
+
+	if e.active == nil || e.L == nil {
+		return
+	}
+	if e.active.Ended {
+		e.timers = nil
+		return
+	}
+	if dt <= 0 {
+		return
+	}
+
+	due := make([]lua.LValue, 0, len(e.timers))
+	kept := e.timers[:0]
+	for _, timer := range e.timers {
+		timer.remaining -= dt
+		if timer.remaining <= 0 {
+			due = append(due, timer.callback)
+			continue
+		}
+		kept = append(kept, timer)
+	}
+	e.timers = kept
+
+	for _, fn := range due {
+		if e.active == nil || e.active.Ended {
+			break
+		}
+		if err := e.L.CallByParam(lua.P{Fn: fn, NRet: 0, Protect: true}); err != nil {
+			log.Printf("Mission timer error: %v", err)
+		}
+	}
 }
 
 func (e *Engine) TriggerEvent(eventName string, params map[string]interface{}) {
@@ -180,6 +257,16 @@ func (e *Engine) TriggerEvent(eventName string, params map[string]interface{}) {
 }
 
 func (e *Engine) registerAPI() {
+	e.L.SetGlobal("after", e.L.NewFunction(e.luaAfter))
+	e.L.SetGlobal("set_var", e.L.NewFunction(e.luaSetVar))
+	e.L.SetGlobal("get_var", e.L.NewFunction(e.luaGetVar))
+	e.L.SetGlobal("set_objective_state", e.L.NewFunction(e.luaSetObjectiveState))
+	e.L.SetGlobal("order_move", e.L.NewFunction(e.luaOrderMove))
+	e.L.SetGlobal("order_hold", e.L.NewFunction(e.luaOrderHold))
+	e.L.SetGlobal("order_escort", e.L.NewFunction(e.luaOrderEscort))
+	e.L.SetGlobal("order_patrol", e.L.NewFunction(e.luaOrderPatrol))
+	e.L.SetGlobal("player_position", e.L.NewFunction(e.luaPlayerPosition))
+	e.L.SetGlobal("player_distance_to", e.L.NewFunction(e.luaPlayerDistanceTo))
 	e.L.SetGlobal("spawn_ship", e.L.NewFunction(e.luaSpawnShip))
 	e.L.SetGlobal("remove_ship", e.L.NewFunction(e.luaRemoveShip))
 	e.L.SetGlobal("spawn_object", e.L.NewFunction(e.luaSpawnObject))
@@ -253,6 +340,171 @@ func luaTableString(tbl *lua.LTable, key string) string {
 	return ""
 }
 
+// luaAfter schedules a callback after `seconds` of mission time. Callbacks
+// fire from Engine.Update, so they follow the simulation clock, not wall time.
+func (e *Engine) luaAfter(L *lua.LState) int {
+	seconds := float64(L.CheckNumber(1))
+	fn := L.CheckFunction(2)
+	if seconds < 0 {
+		seconds = 0
+	}
+	e.timers = append(e.timers, missionTimer{remaining: seconds, callback: fn})
+	return 0
+}
+
+// luaSetVar stores a mission variable. Go (the GM, the harness) can read it
+// from Mission.State, and get_var reads it back into Lua.
+func (e *Engine) luaSetVar(L *lua.LState) int {
+	name := L.CheckString(1)
+	if e.active == nil {
+		return 0
+	}
+	e.active.State[name] = luaToGo(L.Get(2))
+	return 0
+}
+
+func (e *Engine) luaGetVar(L *lua.LState) int {
+	name := L.CheckString(1)
+	if e.active == nil {
+		L.Push(lua.LNil)
+		return 1
+	}
+	L.Push(e.goToLua(e.active.State[name]))
+	return 1
+}
+
+func luaToGo(v lua.LValue) interface{} {
+	switch val := v.(type) {
+	case lua.LString:
+		return string(val)
+	case lua.LNumber:
+		return float64(val)
+	case lua.LBool:
+		return bool(val)
+	case *lua.LNilType:
+		return nil
+	default:
+		return v.String()
+	}
+}
+
+// luaSetObjectiveState moves an objective between active, complete and failed
+// so a mission can rewrite its board instead of only completing entries.
+func (e *Engine) luaSetObjectiveState(L *lua.LState) int {
+	id := L.CheckString(1)
+	state := L.CheckString(2)
+	if e.active == nil {
+		return 0
+	}
+	for i := range e.active.Objectives {
+		obj := &e.active.Objectives[i]
+		if obj.ID != id {
+			continue
+		}
+		switch state {
+		case "active":
+			obj.Completed, obj.Failed = false, false
+		case "complete", "completed":
+			obj.Completed, obj.Failed = true, false
+		case "failed":
+			obj.Completed, obj.Failed = false, true
+		default:
+			log.Printf("set_objective_state: unknown state %q for %s", state, id)
+			return 0
+		}
+		e.emitEvent("objective_set", map[string]interface{}{"objective_id": id, "state": state})
+		return 0
+	}
+	log.Printf("set_objective_state: no objective %s", id)
+	return 0
+}
+
+func (e *Engine) luaOrderMove(L *lua.LState) int {
+	id := L.CheckString(1)
+	point := ship.Vector3{
+		X: float64(L.CheckNumber(2)),
+		Y: float64(L.CheckNumber(3)),
+		Z: float64(L.CheckNumber(4)),
+	}
+	L.Push(lua.LBool(e.simulator.OrderShipMove(id, point)))
+	return 1
+}
+
+func (e *Engine) luaOrderHold(L *lua.LState) int {
+	L.Push(lua.LBool(e.simulator.OrderShipHold(L.CheckString(1))))
+	return 1
+}
+
+func (e *Engine) luaOrderEscort(L *lua.LState) int {
+	id := L.CheckString(1)
+	target := L.CheckString(2)
+	L.Push(lua.LBool(e.simulator.OrderShipEscort(id, target)))
+	return 1
+}
+
+func (e *Engine) luaOrderPatrol(L *lua.LState) int {
+	id := L.CheckString(1)
+	points := L.CheckTable(2)
+	list := make([]ship.Vector3, 0, points.Len())
+	points.ForEach(func(_, value lua.LValue) {
+		pt, ok := value.(*lua.LTable)
+		if !ok {
+			return
+		}
+		x, _ := pt.RawGetString("x").(lua.LNumber)
+		y, _ := pt.RawGetString("y").(lua.LNumber)
+		z, _ := pt.RawGetString("z").(lua.LNumber)
+		list = append(list, ship.Vector3{X: float64(x), Y: float64(y), Z: float64(z)})
+	})
+	L.Push(lua.LBool(e.simulator.OrderShipPatrol(id, list)))
+	return 1
+}
+
+func (e *Engine) findPlayerShip() *ship.Ship {
+	for _, sh := range e.simulator.GetAllShips() {
+		if sh.IsPlayer {
+			return sh
+		}
+	}
+	return nil
+}
+
+func (e *Engine) luaPlayerPosition(L *lua.LState) int {
+	sh := e.findPlayerShip()
+	if sh == nil {
+		L.Push(lua.LNil)
+		return 1
+	}
+	pos := sh.GetPosition()
+	tbl := L.NewTable()
+	L.SetField(tbl, "x", lua.LNumber(pos.X))
+	L.SetField(tbl, "y", lua.LNumber(pos.Y))
+	L.SetField(tbl, "z", lua.LNumber(pos.Z))
+	L.Push(tbl)
+	return 1
+}
+
+// luaPlayerDistanceTo measures the player ship to a ship or object id.
+func (e *Engine) luaPlayerDistanceTo(L *lua.LState) int {
+	targetID := L.CheckString(1)
+	player := e.findPlayerShip()
+	if player == nil {
+		L.Push(lua.LNumber(-1))
+		return 1
+	}
+	pos := player.GetPosition()
+	if target := e.simulator.GetShip(targetID); target != nil {
+		L.Push(lua.LNumber(distance(pos, target.GetPosition())))
+		return 1
+	}
+	if obj, ok := e.simulator.GetObject(targetID); ok {
+		L.Push(lua.LNumber(distance(pos, obj.Position)))
+		return 1
+	}
+	L.Push(lua.LNumber(-1))
+	return 1
+}
+
 // luaShipExists reports whether a ship is still in the simulation.
 func (e *Engine) luaShipExists(L *lua.LState) int {
 	L.Push(lua.LBool(e.simulator.GetShip(L.ToString(1)) != nil))
@@ -311,11 +563,9 @@ func (e *Engine) luaOrderAttack(L *lua.LState) int {
 
 // luaPlayerShip returns the id of the player ship, if any.
 func (e *Engine) luaPlayerShip(L *lua.LState) int {
-	for _, sh := range e.simulator.GetAllShips() {
-		if sh.IsPlayer {
-			L.Push(lua.LString(sh.ID))
-			return 1
-		}
+	if sh := e.findPlayerShip(); sh != nil {
+		L.Push(lua.LString(sh.ID))
+		return 1
 	}
 	L.Push(lua.LNil)
 	return 1

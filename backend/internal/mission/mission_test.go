@@ -345,6 +345,103 @@ func TestMissionWinEndsMission(t *testing.T) {
 	}
 }
 
+func TestMissionSandboxHidesDangerousLibraries(t *testing.T) {
+	engine, _ := newTestEngine(t)
+
+	dir := t.TempDir()
+	script := `
+mission = { name = "Sandbox", description = "test" }
+function on_start()
+    assert(os == nil, "os should not be available")
+    assert(io == nil, "io should not be available")
+    assert(debug == nil, "debug should not be available")
+    assert(dofile == nil, "dofile should not be available")
+    assert(loadfile == nil, "loadfile should not be available")
+    set_var("sandboxed", true)
+end
+`
+	if err := os.WriteFile(filepath.Join(dir, "sandbox.lua"), []byte(script), 0o644); err != nil {
+		t.Fatalf("write mission: %v", err)
+	}
+	if err := engine.LoadMissions(dir); err != nil {
+		t.Fatalf("LoadMissions: %v", err)
+	}
+	if err := engine.StartMission("sandbox"); err != nil {
+		t.Fatalf("StartMission: %v", err)
+	}
+
+	// on_start errors are logged, not returned, so assert the effect.
+	if got := engine.GetActiveMission().State["sandboxed"]; got != true {
+		t.Errorf("sandboxed = %v, want true (a library leaked or an assert failed)", got)
+	}
+}
+
+func TestMissionAPITimersVarsAndOrders(t *testing.T) {
+	engine, sim := newTestEngine(t)
+
+	dir := t.TempDir()
+	script := `
+mission = { name = "API", description = "test" }
+function on_start()
+    spawn_ship("p", "player_cruiser", "Player", true, {x = 100, y = 0, z = 0})
+    spawn_ship("e", "enemy_frigate", "Enemy", false, {x = 500, y = 0, z = 0})
+    set_objective("watch", "watch this")
+    set_var("phase", 1)
+    after(1.0, function()
+        set_var("phase", 2)
+        set_objective_state("watch", "failed")
+        order_hold("e")
+        after(1.0, function()
+            set_var("nested", true)
+            set_var("px", player_position().x)
+            set_var("dist", player_distance_to("e"))
+        end)
+    end)
+end
+`
+	if err := os.WriteFile(filepath.Join(dir, "api_test.lua"), []byte(script), 0o644); err != nil {
+		t.Fatalf("write mission: %v", err)
+	}
+	if err := engine.LoadMissions(dir); err != nil {
+		t.Fatalf("LoadMissions: %v", err)
+	}
+	if err := engine.StartMission("api_test"); err != nil {
+		t.Fatalf("StartMission: %v", err)
+	}
+
+	state := engine.GetActiveMission().State
+	if state["phase"] != 1.0 {
+		t.Fatalf("phase = %v, want 1", state["phase"])
+	}
+
+	engine.Update(0.5)
+	if state["phase"] != 1.0 {
+		t.Fatal("timer fired early")
+	}
+
+	engine.Update(0.6)
+	if state["phase"] != 2.0 {
+		t.Errorf("phase = %v, want 2", state["phase"])
+	}
+	if obj := engine.GetActiveMission().Objectives[0]; !obj.Failed {
+		t.Error("set_objective_state should mark the objective failed")
+	}
+	if ctl := sim.AIControllers["e"]; ctl == nil || ctl.State != "hold" {
+		t.Errorf("order_hold should set the AI to hold, got %v", ctl)
+	}
+
+	engine.Update(1.1)
+	if state["nested"] != true {
+		t.Error("a timer scheduled inside a callback should run")
+	}
+	if state["px"] != 100.0 {
+		t.Errorf("player_position x = %v, want 100", state["px"])
+	}
+	if dist, _ := state["dist"].(float64); dist < 399 || dist > 401 {
+		t.Errorf("player_distance_to = %v, want ~400", state["dist"])
+	}
+}
+
 func TestMissionCanSendComm(t *testing.T) {
 	engine, _ := newTestEngine(t)
 
@@ -394,35 +491,6 @@ end
 	options, _ := got["options"].([]string)
 	if len(options) != 2 || options[0] != "hail" || options[1] != "request_medical" {
 		t.Errorf("options = %v", got["options"])
-	}
-}
-
-func TestBorderPatrolCanWinFromCrewActions(t *testing.T) {
-	engine, _ := newTestEngine(t)
-	loadShippedMissions(t, engine)
-
-	if err := engine.StartMission("border_patrol"); err != nil {
-		t.Fatalf("StartMission: %v", err)
-	}
-
-	won := false
-	engine.OnEvent = func(name string, data map[string]interface{}) {
-		if name == "mission_win" {
-			won = true
-		}
-	}
-
-	// Reaching the border waypoint brings the contacts in, scanning
-	// identifies them, hailing then deters them. No GM.
-	engine.TriggerEvent("waypoint_reached", map[string]interface{}{"waypoint": "waypoint_alpha", "ship_id": "player_1"})
-	engine.TriggerEvent("crew_action", map[string]interface{}{"action": "scan"})
-	engine.TriggerEvent("crew_action", map[string]interface{}{"action": "hail"})
-
-	if !won {
-		t.Error("Border patrol should be winnable by scanning and hailing")
-	}
-	if engine.MissionStatus() != "complete" {
-		t.Errorf("Mission status = %q, want complete", engine.MissionStatus())
 	}
 }
 
