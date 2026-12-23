@@ -286,23 +286,10 @@ class ShipState:
 	var engines_list: Array = []
 	var weapons: WeaponsState
 	
-	var shield_facings: Dictionary = {
-		"fore": 250.0,
-		"aft": 250.0,
-		"port": 250.0,
-		"starboard": 250.0
-	}
-	
-	var power_breakers: Dictionary = {
-		"reactor": true,
-		"engines": true,
-		"shields": true,
-		"weapons": true,
-		"sensors": true,
-		"comms": true,
-		"life_support": true,
-		"navigation": true
-	}
+	# Filled from state_update; never a client-side list of backend names.
+	var shield_facings: Dictionary = {}
+	var power_breakers: Dictionary = {}
+	var station_online: Dictionary = {}
 
 	var power_circuits: Dictionary = {}
 	
@@ -393,6 +380,7 @@ class ShipState:
 		
 		if data.has("shield_facings"): shield_facings = data.shield_facings.duplicate()
 		if data.has("power_breakers"): power_breakers = data.power_breakers.duplicate()
+		if data.has("station_online"): station_online = data.station_online.duplicate()
 		if data.has("power_circuits"): power_circuits = (data.power_circuits as Dictionary).duplicate()
 		
 		if data.has("damage_sections"):

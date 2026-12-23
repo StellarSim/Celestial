@@ -2,7 +2,6 @@ extends StationPanel
 ## Engineer station: the power circuit board, damage control, cargo and teams.
 ## Every number is server state; this panel only sends actions.
 
-const MASTER_BREAKERS := ["reactor", "engines", "shields", "weapons", "sensors", "comms", "life_support", "navigation"]
 const TIER_RANK := {"critical": 0, "essential": 1, "major": 2, "minor": 3, "incidental": 4}
 const LOAD_AMOUNT := 25.0
 const TIER_TITLES := ["SHIP SYSTEMS", "EQUIPMENT GROUPS", "ROOM CIRCUITS"]
@@ -59,7 +58,10 @@ func _process(_delta: float) -> void:
 
 func _connect_signals() -> void:
 	for section in section_buttons:
-		section_buttons[section].pressed.connect(_select_section.bind(section))
+		var button: Button = section_buttons[section]
+		# Toggle so the selected section reads as selected.
+		button.toggle_mode = true
+		button.pressed.connect(_select_section.bind(section))
 
 	repair_btn.pressed.connect(_on_repair_pressed)
 	seal_breach_btn.pressed.connect(_on_seal_breach_pressed)
@@ -67,6 +69,19 @@ func _connect_signals() -> void:
 
 	for resource in load_buttons:
 		load_buttons[resource].pressed.connect(_on_load_pressed.bind(resource))
+
+	NetworkClient.action_feedback.connect(_on_action_feedback)
+
+
+# The engine's answer for a control lands in the local damage log as well as
+# the station bottom bar, so the Engineer sees it next to the button.
+func _on_action_feedback(action: String, ok: bool, message: String) -> void:
+	if not action in ["repair", "extinguish", "seal_breach", "restart", "deploy_team", "recall_team", "load"]:
+		return
+	if ok:
+		_add_log_entry("%s: OK" % action.to_upper())
+	else:
+		_add_log_entry("%s: %s" % [action.to_upper(), message.to_upper()])
 
 
 func _update_display() -> void:
@@ -76,6 +91,9 @@ func _update_display() -> void:
 
 	_update_summary(ship)
 	_update_circuits(ship)
+	# Start on the worst section so the repair controls are usable at once.
+	if _selected_section.is_empty() and not ship.damage_sections.is_empty():
+		_select_section(_worst_section())
 	_update_damage_sections(ship)
 	_update_repair_buttons(ship)
 	_update_cargo(ship)
@@ -134,6 +152,13 @@ func _circuit_signature(ship: GameState.ShipState) -> String:
 	for id in ids:
 		var circuit: Dictionary = ship.power_circuits[id]
 		parts.append("%s:%s:%s" % [id, circuit.get("kind", ""), circuit.get("is_room", false)])
+
+	var masters: Array = ship.power_breakers.keys()
+	masters.sort()
+	var master_parts := PackedStringArray()
+	for id in masters:
+		master_parts.append(str(id))
+	parts.append("masters:" + ",".join(master_parts))
 	return "|".join(parts)
 
 
@@ -150,16 +175,17 @@ func _update_circuits(ship: GameState.ShipState) -> void:
 func _circuits_by_group(ship: GameState.ShipState) -> Dictionary:
 	var groups := {"SHIP SYSTEMS": [], "EQUIPMENT GROUPS": [], "ROOM CIRCUITS": []}
 	var ids: Array = ship.power_circuits.keys()
-	# The eight master breakers always get a switch, even when the class has
-	# no device circuit of that name.
-	for id in MASTER_BREAKERS:
+	# The server sends the master breaker names; the class may have no device
+	# circuit of that name, but the switch must still exist.
+	var masters: Array = ship.power_breakers.keys()
+	for id in masters:
 		if not ids.has(id):
 			ids.append(id)
 
 	for id in ids:
 		var circuit: Dictionary = ship.power_circuits.get(id, {})
 		var group := "EQUIPMENT GROUPS"
-		if id in MASTER_BREAKERS:
+		if id in masters:
 			group = "SHIP SYSTEMS"
 		elif bool(circuit.get("is_room", false)):
 			group = "ROOM CIRCUITS"
@@ -380,6 +406,13 @@ func _update_section_button(button: Button, name: String, section) -> void:
 	style.set_corner_radius_all(4)
 	button.add_theme_stylebox_override("normal", style)
 
+	var pressed := StyleBoxFlat.new()
+	pressed.bg_color = Color(color.r * 0.55, color.g * 0.55, color.b * 0.55, 0.95)
+	pressed.border_color = Color.WHITE
+	pressed.set_border_width_all(3)
+	pressed.set_corner_radius_all(4)
+	button.add_theme_stylebox_override("pressed", pressed)
+
 
 func _spare_parts(ship: GameState.ShipState) -> float:
 	return float(ship.stores.get("spare_parts", 0.0))
@@ -393,17 +426,23 @@ func _update_repair_buttons(ship: GameState.ShipState) -> void:
 
 	if _selected_section.is_empty() or not ship.damage_sections.has(_selected_section):
 		repair_reason.text = "SELECT A SECTION"
+		repair_reason.add_theme_color_override("font_color", Colors.ALERT_YELLOW)
 		return
 
 	var section = ship.damage_sections[_selected_section]
 	var parts := _spare_parts(ship)
+	var label := _selected_section.to_upper()
 
 	if parts <= 0.0:
-		repair_reason.text = "NO SPARE PARTS - DOCK TO RESUPPLY"
+		repair_reason.text = "%s: NO SPARE PARTS - DOCK TO RESUPPLY" % label
+		repair_reason.add_theme_color_override("font_color", Colors.ALERT_RED)
 	elif section.percent() >= 100.0:
-		repair_reason.text = "SECTION INTACT"
+		repair_reason.text = "%s: INTACT" % label
+		repair_reason.add_theme_color_override("font_color", Colors.STATUS_ONLINE)
 	else:
 		repair_btn.disabled = false
+		repair_reason.text = "%s: %.0f%% - %.0f SPARES" % [label, section.percent(), parts]
+		repair_reason.add_theme_color_override("font_color", Colors.ALERT_YELLOW)
 
 	seal_breach_btn.disabled = section.breaches <= 0
 	extinguish_btn.disabled = section.fires <= 0
@@ -413,6 +452,9 @@ func _select_section(section: String) -> void:
 	_selected_section = section
 	for id in section_buttons:
 		section_buttons[id].button_pressed = id == section
+	var ship := GameState.get_player_ship()
+	if ship != null:
+		_update_repair_buttons(ship)
 
 
 func _on_repair_pressed() -> void:

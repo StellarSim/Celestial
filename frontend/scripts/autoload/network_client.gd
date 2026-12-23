@@ -8,6 +8,7 @@ signal connection_error(message: String)
 signal message_received(data: Dictionary)
 signal registered
 signal server_error(message: String)
+signal action_feedback(action: String, ok: bool, message: String)
 
 enum ConnectionState {
 	DISCONNECTED,
@@ -28,6 +29,9 @@ var _reconnect_delay: float = RECONNECT_BASE_DELAY
 var _heartbeat_timer: float = 0.0
 var _reconnect_timer: float = 0.0
 var _should_reconnect: bool = true
+
+# The action awaiting a server answer, so an error can name it.
+var last_action: String = ""
 
 # Network statistics
 var latency_ms: float = 0.0
@@ -123,6 +127,7 @@ func send_message(data: Dictionary) -> bool:
 
 
 func send_action(system: String, action: String, value: Variant = 1) -> void:
+	last_action = action
 	var message := {
 		"type": "action",
 		"role": GameState.client_role,
@@ -130,7 +135,8 @@ func send_action(system: String, action: String, value: Variant = 1) -> void:
 		"action": action,
 		"value": value
 	}
-	send_message(message)
+	if not send_message(message):
+		action_feedback.emit(action, false, "not connected to server")
 
 
 func send_gm_command(command: String, params: Dictionary = {}) -> void:
@@ -220,10 +226,15 @@ func _handle_message(data: Dictionary) -> void:
 				_ping_send_time = 0.0
 		
 		"feedback":
-			if data.get("status") == "registered":
+			var status: String = str(data.get("status", ""))
+			if status == "registered":
 				state = ConnectionState.REGISTERED
 				registered.emit()
 				print("[Network] Registered as: ", GameState.client_role)
+			elif status == "error":
+				action_feedback.emit(str(data.get("action", last_action)), false, str(data.get("message", "action failed")))
+			else:
+				action_feedback.emit(str(data.get("action", last_action)), true, "")
 		
 		"mission_event":
 			var event_name: String = data.get("event", "")
@@ -234,6 +245,7 @@ func _handle_message(data: Dictionary) -> void:
 			var error_msg: String = data.get("message", "Unknown error")
 			push_warning("[Network] Server error: ", error_msg)
 			server_error.emit(error_msg)
+			action_feedback.emit(last_action, false, error_msg)
 	
 	message_received.emit(data)
 

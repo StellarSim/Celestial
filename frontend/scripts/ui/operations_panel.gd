@@ -1,8 +1,6 @@
 extends StationPanel
 ## Operations station panel - sensors, shields, and ship systems monitoring.
 
-const SYSTEMS := ["reactor", "engines", "weapons", "shields", "sensors", "life_support"]
-
 @onready var short_range_value: Label = %ShortRangeValue
 @onready var long_range_value: Label = %LongRangeValue
 @onready var resolution_value: Label = %ResolutionValue

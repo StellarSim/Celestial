@@ -85,8 +85,27 @@ func _check_scene(path: String) -> void:
 	# Two frames: one for _ready, one for the first _process pass.
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+	if path == "res://scenes/ui/engineer_panel.tscn":
+		_check_engineer(instance)
+
 	instance.queue_free()
 	await get_tree().process_frame
+
+
+# Selecting a damaged section must arm the repair and fire controls.
+func _check_engineer(instance: Node) -> void:
+	var bow := instance.get_node_or_null("%BowSection") as Button
+	var repair := instance.get_node_or_null("%RepairBtn") as Button
+	var extinguish := instance.get_node_or_null("%ExtinguishBtn") as Button
+	if bow == null or repair == null or extinguish == null:
+		_failures.append("engineer: missing section or repair controls")
+		return
+	bow.emit_signal("pressed")
+	if repair.disabled:
+		_failures.append("engineer: repair stays disabled after selecting a damaged section")
+	if extinguish.disabled:
+		_failures.append("engineer: extinguish stays disabled with a fire in the section")
 
 
 func _spec_state() -> Dictionary:
@@ -179,6 +198,10 @@ func _spec_ship(id: String, is_player: bool, display_name: String) -> Dictionary
 		"power_breakers": {
 			"reactor": true, "engines": true, "shields": true, "weapons": true,
 			"sensors": true, "comms": true, "life_support": true, "navigation": true,
+		},
+		"station_online": {
+			"engineer": true, "flight": true, "weapons": true, "captain": true,
+			"communications": true, "operations": true, "relay": true, "first_officer": true,
 		},
 		"power_circuits": {
 			"main_engine_1": _spec_circuit(150.0),

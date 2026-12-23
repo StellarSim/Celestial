@@ -24,20 +24,8 @@ const STATION_NAMES := {
 	"first_officer": "FIRST OFFICER",
 }
 
-# Room circuits that feed each station's screen, matching the backend's
-# stationCircuitFor. A station without power shows NO POWER.
-const STATION_CIRCUITS := {
-	"engineer": "station_engineer",
-	"flight": "station_flight",
-	"weapons": "station_weapons",
-	"captain": "station_captain",
-	"communications": "station_communications",
-	"operations": "station_operations",
-	"relay": "station_relay",
-	"first_officer": "station_first_officer",
-}
-
 const ERROR_TOAST_SECONDS := 5.0
+const ACTION_STATUS_SECONDS := 4.0
 
 @onready var station_label: Label = %StationLabel
 @onready var ship_name_label: Label = %ShipName
@@ -58,6 +46,7 @@ const ERROR_TOAST_SECONDS := 5.0
 @onready var scanline_overlay: ColorRect = $ScanlineOverlay
 @onready var no_power_overlay: ColorRect = $NoPowerOverlay
 @onready var error_toast: Label = $ErrorToast
+@onready var action_status: Label = %ActionStatus
 
 @onready var fps_label: Label = %FPSLabel
 @onready var latency_label: Label = %LatencyLabel
@@ -68,6 +57,7 @@ const ERROR_TOAST_SECONDS := 5.0
 var _current_panel: Control = null
 var _alert_tween: Tween = null
 var _error_until: float = 0.0
+var _action_until: float = 0.0
 
 
 func _ready() -> void:
@@ -91,6 +81,7 @@ func _process(_delta: float) -> void:
 	_update_time_display()
 	_update_station_power()
 	_update_error_toast()
+	_update_action_status()
 	
 	if debug_overlay.visible:
 		_update_debug_info()
@@ -99,16 +90,14 @@ func _process(_delta: float) -> void:
 # A switched-off room circuit takes the station's controls away. The Engineer's
 # own screen stays usable so power can be restored.
 func _update_station_power() -> void:
-	var circuit_id: String = STATION_CIRCUITS.get(GameState.client_role, "")
-	if circuit_id.is_empty() or GameState.client_role == "engineer":
+	if GameState.client_role == "engineer":
 		no_power_overlay.visible = false
 		return
 	var ship := GameState.get_player_ship()
 	if ship == null:
 		no_power_overlay.visible = false
 		return
-	var circuit = ship.power_circuits.get(circuit_id)
-	no_power_overlay.visible = circuit != null and not bool(circuit.get("enabled", true))
+	no_power_overlay.visible = not bool(ship.station_online.get(GameState.client_role, true))
 
 
 func _update_error_toast() -> void:
@@ -126,6 +115,26 @@ func _on_server_error(message: String) -> void:
 	_error_until = Time.get_ticks_msec() / 1000.0 + ERROR_TOAST_SECONDS
 
 
+# Every action the server answers lands here, so a button never feels dead.
+func _on_action_feedback(action: String, ok: bool, message: String) -> void:
+	if action.is_empty():
+		action = "ACTION"
+	if ok:
+		action_status.text = "%s: OK" % action.to_upper()
+		action_status.add_theme_color_override("font_color", Colors.STATUS_ONLINE)
+	else:
+		action_status.text = "%s: %s" % [action.to_upper(), message.to_upper()]
+		action_status.add_theme_color_override("font_color", Colors.ALERT_RED)
+	_action_until = Time.get_ticks_msec() / 1000.0 + ACTION_STATUS_SECONDS
+
+
+func _update_action_status() -> void:
+	if action_status.text.is_empty():
+		return
+	if Time.get_ticks_msec() / 1000.0 >= _action_until:
+		action_status.text = ""
+
+
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_toggle"):
 		debug_overlay.visible = not debug_overlay.visible
@@ -137,6 +146,7 @@ func _connect_signals() -> void:
 	NetworkClient.connected.connect(_on_connected)
 	NetworkClient.disconnected.connect(_on_disconnected)
 	NetworkClient.server_error.connect(_on_server_error)
+	NetworkClient.action_feedback.connect(_on_action_feedback)
 	GameState.state_updated.connect(_on_state_updated)
 	GameState.paused_changed.connect(_on_paused_changed)
 	GameState.alert_level_changed.connect(_on_alert_changed)

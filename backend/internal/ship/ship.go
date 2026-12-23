@@ -1668,7 +1668,9 @@ func (s *Ship) ExtinguishFire(section string) {
 	if sec, ok := s.Hull.Sections[section]; ok {
 		sec.OnFire = false
 	}
-	if comp, ok := s.LifeSupport.Compartments[section]; ok {
+	// The fire burns in the compartment behind the section, not in a
+	// compartment named after the section.
+	if comp, ok := s.LifeSupport.Compartments[sectionCompartment(section)]; ok {
 		comp.OnFire = false
 	}
 }

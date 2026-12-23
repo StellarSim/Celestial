@@ -465,6 +465,22 @@ func TestFireDrainsOxygenWhenBurning(t *testing.T) {
 	}
 }
 
+func TestExtinguishClearsMappedCompartment(t *testing.T) {
+	sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), true)
+
+	sh.StartFire("forward")
+	sh.ExtinguishFire("forward")
+
+	sh.mu.RLock()
+	defer sh.mu.RUnlock()
+	if sh.Hull.Sections["forward"].OnFire {
+		t.Error("forward hull section should be out")
+	}
+	if sh.LifeSupport.Compartments["bridge"].OnFire {
+		t.Error("the bridge compartment behind forward should be out")
+	}
+}
+
 func TestBreachMarksCompartmentAndDrainsAir(t *testing.T) {
 	sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), true)
 

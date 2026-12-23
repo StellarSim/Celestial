@@ -1120,6 +1120,16 @@ func (ws *WebSocketServer) buildShipData(sh *ship.Ship, globalAlert string, st s
 	}
 	stores := sh.StoresSnapshot()
 
+	// Room-circuit state per station, so a screen knows whether it has
+	// power without duplicating the role-to-circuit map.
+	stationOnline := map[string]bool{}
+	for _, role := range []string{
+		"engineer", "flight", "weapons", "captain",
+		"communications", "operations", "relay", "first_officer",
+	} {
+		stationOnline[role] = sh.StationOnline(role)
+	}
+
 	return map[string]interface{}{
 		"id": sh.ID, "name": sh.Name, "faction": faction, "is_player": sh.IsPlayer,
 		"class":          sh.ClassID,
@@ -1163,6 +1173,7 @@ func (ws *WebSocketServer) buildShipData(sh *ship.Ship, globalAlert string, st s
 			"health": commsHealth, "enabled": commsEnabled,
 			"hailing": st.hailing, "hail_target": st.hailTarget, "frequency": st.frequency,
 		},
+		"station_online":          stationOnline,
 		"transporter":             map[string]interface{}{"active": st.transporterActive, "emergency": st.transporterEmergency},
 		"self_destruct_remaining": st.selfDestructRemaining,
 		"docked":                  sh.Docked,

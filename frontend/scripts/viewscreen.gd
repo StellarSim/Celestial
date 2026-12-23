@@ -315,8 +315,14 @@ func _update_projectile_visuals(_delta: float) -> void:
 	var t := GameState.get_interpolation_factor()
 	var ahead := GameState.get_extrapolation_ahead()
 
-	for proj_id in _projectile_instances:
-		var instance: Node3D = _projectile_instances[proj_id]
+	# Beams free themselves when they fade, so the dictionary can hold a
+	# stale instance between that and the server retiring the projectile.
+	for proj_id in _projectile_instances.keys():
+		var raw = _projectile_instances[proj_id]
+		if not is_instance_valid(raw):
+			_projectile_instances.erase(proj_id)
+			continue
+		var instance: Node3D = raw
 		if instance is BeamEffect3D:
 			continue  # Beams are static origin-to-target shots that fade themselves.
 		var proj: GameState.ProjectileState = GameState.projectiles.get(proj_id)
@@ -498,18 +504,20 @@ func _on_projectile_removed(projectile_id: String) -> void:
 	if not _projectile_instances.has(projectile_id):
 		return
 
-	var instance: Node3D = _projectile_instances[projectile_id]
+	var raw = _projectile_instances[projectile_id]
+	_projectile_instances.erase(projectile_id)
 
+	if not is_instance_valid(raw):
+		return
+
+	var instance: Node3D = raw
 	if instance is BeamEffect3D:
 		# The beam already flashed its impact and fades itself out.
-		_projectile_instances.erase(projectile_id)
 		return
 
 	# Spawn explosion at projectile location
 	_spawn_explosion(instance.global_position)
-
 	instance.queue_free()
-	_projectile_instances.erase(projectile_id)
 
 
 func _on_alert_changed(level: String) -> void:
