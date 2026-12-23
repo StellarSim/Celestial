@@ -154,11 +154,11 @@ func _update_status_display() -> void:
 
 func _update_damage_section(label: Label, section) -> void:
 	if section == null:
-		label.text = "100%"
+		label.text = "---"
 		label.add_theme_color_override("font_color", Colors.DAMAGE_NONE)
 		return
 	
-	var health_percent: float = section.health
+	var health_percent: float = section.percent()
 	label.text = "%d%%" % int(health_percent)
 	label.add_theme_color_override("font_color", Colors.get_damage_section_color(health_percent / 100.0))
 	

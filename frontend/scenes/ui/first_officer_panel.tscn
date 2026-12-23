@@ -53,7 +53,7 @@ text = "Total Crew:"
 [node name="TotalValue" type="Label" parent="MainSplit/LeftSection/CrewSection/CrewContent/CrewSummary" unique_id=352092037]
 unique_name_in_owner = true
 layout_mode = 2
-text = "150"
+text = "---"
 horizontal_alignment = 2
 
 [node name="ActiveLabel" type="Label" parent="MainSplit/LeftSection/CrewSection/CrewContent/CrewSummary" unique_id=456936493]
@@ -63,7 +63,7 @@ text = "Active Duty:"
 [node name="ActiveValue" type="Label" parent="MainSplit/LeftSection/CrewSection/CrewContent/CrewSummary" unique_id=890326144]
 unique_name_in_owner = true
 layout_mode = 2
-text = "142"
+text = "---"
 horizontal_alignment = 2
 
 [node name="InjuredLabel" type="Label" parent="MainSplit/LeftSection/CrewSection/CrewContent/CrewSummary" unique_id=840458610]
@@ -73,7 +73,7 @@ text = "Injured:"
 [node name="InjuredValue" type="Label" parent="MainSplit/LeftSection/CrewSection/CrewContent/CrewSummary" unique_id=156280604]
 unique_name_in_owner = true
 layout_mode = 2
-text = "5"
+text = "---"
 horizontal_alignment = 2
 
 [node name="CasualtiesLabel" type="Label" parent="MainSplit/LeftSection/CrewSection/CrewContent/CrewSummary" unique_id=1271383781]
@@ -83,7 +83,7 @@ text = "Casualties:"
 [node name="CasualtiesValue" type="Label" parent="MainSplit/LeftSection/CrewSection/CrewContent/CrewSummary" unique_id=1074316855]
 unique_name_in_owner = true
 layout_mode = 2
-text = "3"
+text = "---"
 horizontal_alignment = 2
 
 [node name="DepartmentList" type="ItemList" parent="MainSplit/LeftSection/CrewSection/CrewContent" unique_id=1817966805]
@@ -118,11 +118,12 @@ text = "Alpha Team"
 [node name="Team1Status" type="Label" parent="MainSplit/LeftSection/RepairTeams/RepairContent/TeamList/Team1" unique_id=1465546072]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "STANDING BY"
+text = "NO DATA"
 horizontal_alignment = 1
 
 [node name="Team1Deploy" type="Button" parent="MainSplit/LeftSection/RepairTeams/RepairContent/TeamList/Team1" unique_id=647155590]
 layout_mode = 2
+disabled = true
 text = "DEPLOY"
 
 [node name="Team2" type="HBoxContainer" parent="MainSplit/LeftSection/RepairTeams/RepairContent/TeamList" unique_id=911351888]
@@ -136,11 +137,12 @@ text = "Beta Team"
 [node name="Team2Status" type="Label" parent="MainSplit/LeftSection/RepairTeams/RepairContent/TeamList/Team2" unique_id=769047869]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "STANDING BY"
+text = "NO DATA"
 horizontal_alignment = 1
 
 [node name="Team2Deploy" type="Button" parent="MainSplit/LeftSection/RepairTeams/RepairContent/TeamList/Team2" unique_id=1719113463]
 layout_mode = 2
+disabled = true
 text = "DEPLOY"
 
 [node name="Team3" type="HBoxContainer" parent="MainSplit/LeftSection/RepairTeams/RepairContent/TeamList" unique_id=427225191]
@@ -154,11 +156,12 @@ text = "Gamma Team"
 [node name="Team3Status" type="Label" parent="MainSplit/LeftSection/RepairTeams/RepairContent/TeamList/Team3" unique_id=1179222530]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "STANDING BY"
+text = "NO DATA"
 horizontal_alignment = 1
 
 [node name="Team3Deploy" type="Button" parent="MainSplit/LeftSection/RepairTeams/RepairContent/TeamList/Team3" unique_id=1783369276]
 layout_mode = 2
+disabled = true
 text = "DEPLOY"
 
 [node name="RightSection" type="VBoxContainer" parent="MainSplit" unique_id=660721923]
@@ -275,9 +278,3 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "ADD ENTRY"
-
-[node name="ExportLog" type="Button" parent="MainSplit/RightSection/LogSection/LogContent/LogActions" unique_id=417897728]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "EXPORT"

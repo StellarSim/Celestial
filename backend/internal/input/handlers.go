@@ -21,11 +21,11 @@ type repairTeam struct {
 }
 
 type waypoint struct {
-	ID   string
-	Name string
-	X    float64
-	Y    float64
-	Z    float64
+	ID   string  `json:"id"`
+	Name string  `json:"name"`
+	X    float64 `json:"x"`
+	Y    float64 `json:"y"`
+	Z    float64 `json:"z"`
 }
 
 type scanState struct {
@@ -169,12 +169,103 @@ func (ar *ActionRouter) handleRestartCircuit(action *Action) error {
 	return sh.RestartCircuit(name)
 }
 
+// DockingRange is how close a ship must be to clamp onto a station or ship.
+const DockingRange = 300.0
+
+func distanceTo(a, b ship.Vector3) float64 {
+	dx, dy, dz := a.X-b.X, a.Y-b.Y, a.Z-b.Z
+	return math.Sqrt(dx*dx + dy*dy + dz*dz)
+}
+
+// Resolves a dockable target by id: another ship or a station object.
+func (ar *ActionRouter) dockablePosition(targetID string) (ship.Vector3, bool) {
+	if sh := ar.simulator.GetShip(targetID); sh != nil {
+		return sh.GetPosition(), true
+	}
+	if obj, ok := ar.simulator.GetObject(targetID); ok && obj.Category == "station" {
+		return obj.Position, true
+	}
+	return ship.Vector3{}, false
+}
+
+// Nearest dockable target within range, used when the crew docks without
+// naming one. Ties break on id so the choice is deterministic.
+func (ar *ActionRouter) nearestDockable(from ship.Vector3) (string, ship.Vector3, bool) {
+	bestID := ""
+	bestPos := ship.Vector3{}
+	bestDist := DockingRange
+	consider := func(id string, pos ship.Vector3) {
+		d := distanceTo(from, pos)
+		if d < bestDist || (d == bestDist && id < bestID) {
+			bestID, bestPos, bestDist = id, pos, d
+		}
+	}
+	for id, sh := range ar.simulator.GetAllShips() {
+		if sh.IsPlayer {
+			continue
+		}
+		consider(id, sh.GetPosition())
+	}
+	for id, obj := range ar.simulator.GetAllObjects() {
+		if obj.Category != "station" {
+			continue
+		}
+		consider(id, obj.Position)
+	}
+	return bestID, bestPos, bestID != ""
+}
+
 func (ar *ActionRouter) handleDock(action *Action) error {
 	sh, err := ar.playerShip(action)
 	if err != nil {
 		return err
 	}
-	sh.SetDocked(true)
+	if sh.GetDocked() {
+		return fmt.Errorf("already docked to %s", sh.GetDockingTarget())
+	}
+
+	d := valueDict(action)
+	targetID := dictString(d, "target_id")
+	if targetID == "" {
+		targetID = dictString(d, "object_id")
+	}
+	if targetID == sh.ID {
+		return fmt.Errorf("cannot dock to your own ship")
+	}
+
+	var pos ship.Vector3
+	if targetID != "" {
+		p, ok := ar.dockablePosition(targetID)
+		if !ok {
+			return fmt.Errorf("not a dockable target: %s", targetID)
+		}
+		pos = p
+	} else {
+		id, p, ok := ar.nearestDockable(sh.GetPosition())
+		if !ok {
+			return fmt.Errorf("no station or ship within %.0f m", DockingRange)
+		}
+		targetID, pos = id, p
+	}
+
+	if dist := distanceTo(sh.GetPosition(), pos); dist > DockingRange {
+		return fmt.Errorf("%s is out of docking range (%.0f m)", targetID, dist)
+	}
+
+	// Stations require a clearance Comms negotiated over the comms queue.
+	// A refused approach opens the station's challenge, so the handshake is
+	// reachable from the bridge without a mission script.
+	if obj, ok := ar.simulator.GetObject(targetID); ok && obj.Category == "station" {
+		if !ar.consumeDockClearance(targetID) {
+			if ar.requestDockClearance(targetID) {
+				return fmt.Errorf("docking clearance not granted; %s is calling on Comms", targetID)
+			}
+			return fmt.Errorf("docking clearance not granted (ask Comms)")
+		}
+	}
+
+	sh.DockTo(targetID)
+	ar.emitCrewAction("dock", map[string]interface{}{"target_id": targetID})
 	return nil
 }
 
@@ -263,8 +354,8 @@ func (ar *ActionRouter) handleDeployRepairTeam(action *Action) error {
 		idx = 0
 	}
 	ar.mu.Lock()
-	defer ar.mu.Unlock()
 	if idx < 0 || idx >= len(ar.teams) {
+		ar.mu.Unlock()
 		return fmt.Errorf("no repair team at index %d", idx)
 	}
 	team := &ar.teams[idx]
@@ -274,9 +365,13 @@ func (ar *ActionRouter) handleDeployRepairTeam(action *Action) error {
 			team.Location = section
 		}
 	}
+	location := team.Location
 
 	// A deployed team repairs continuously while it holds a location.
 	ar.teamTimers[idx] = 2.0
+	ar.mu.Unlock()
+
+	ar.emitCrewAction("repair_team", map[string]interface{}{"team": idx, "section": location})
 	return nil
 }
 
@@ -321,6 +416,7 @@ func (ar *ActionRouter) Update(dt float64) {
 	ar.syncMissionInterlock()
 	ar.updateRepairTeams(dt)
 	ar.updateScan(dt)
+	ar.updateComms()
 	ar.updateSelfDestruct(dt)
 	ar.updateTransit(dt)
 }
@@ -621,6 +717,7 @@ func (ar *ActionRouter) handleTorpedoFire(action *Action) error {
 	}
 	sh.ConsumeMunitions(1)
 	ar.simulator.SpawnTorpedo(sh, target, bay.ID)
+	ar.emitCrewAction("fire", map[string]interface{}{"target_id": targetID, "weapon": bay.ID})
 	return nil
 }
 
@@ -683,6 +780,7 @@ func (ar *ActionRouter) handlePhaserFire(action *Action) error {
 	facing := target.FacingFor(sh.GetPosition())
 	target.ApplyTypedDamage(damage, facing, "energy")
 	ar.simulator.SpawnPhaserBeam(sh, target)
+	ar.emitCrewAction("fire", map[string]interface{}{"target_id": targetID, "weapon": array.ID})
 	return nil
 }
 
@@ -803,6 +901,9 @@ func (ar *ActionRouter) handleHail(action *Action) error {
 	if ar.simulator.GetShip(targetID) == nil {
 		return fmt.Errorf("target not found: %s", targetID)
 	}
+	if sh := ar.getPlayerShip(); sh != nil && !sh.SubsystemOnline("comms") {
+		return fmt.Errorf("comms are offline")
+	}
 	if freq, ok := dictFloat(d, "frequency"); ok {
 		ar.mu.Lock()
 		ar.frequency = freq
@@ -812,6 +913,42 @@ func (ar *ActionRouter) handleHail(action *Action) error {
 	ar.hailing = true
 	ar.hailTarget = targetID
 	ar.mu.Unlock()
+	ar.emitCrewAction("hail", map[string]interface{}{"target_id": targetID})
+	return nil
+}
+
+// Comms transmit: the semantic calls (identify, mayday, ...) that are not a
+// hail. Logged on the server and forwarded to missions as a crew action.
+func (ar *ActionRouter) handleCommsTransmit(action *Action) error {
+	sh, err := ar.playerShip(action)
+	if err != nil {
+		return err
+	}
+	if !sh.SubsystemOnline("comms") {
+		return fmt.Errorf("comms are offline")
+	}
+
+	d := valueDict(action)
+	kind := dictString(d, "type")
+	if kind == "" {
+		kind = "identify"
+	}
+	targetID := dictString(d, "target_id")
+	freq, hasFreq := dictFloat(d, "frequency")
+
+	ar.mu.Lock()
+	if hasFreq && freq > 0 {
+		ar.frequency = freq
+	}
+	entry := "TX " + strings.ToUpper(kind)
+	if targetID != "" {
+		entry = targetID + ": " + entry
+	}
+	entry += fmt.Sprintf(" @ %.1f MHz", ar.frequency)
+	ar.appendCommsLogLocked(entry)
+	ar.mu.Unlock()
+
+	ar.emitCrewAction(kind, map[string]interface{}{"target_id": targetID, "frequency": freq})
 	return nil
 }
 
@@ -832,10 +969,7 @@ func (ar *ActionRouter) handleSendMessage(action *Action) error {
 	if targetID != "" {
 		entry = targetID + ": " + message
 	}
-	ar.commsLog = append(ar.commsLog, entry)
-	if len(ar.commsLog) > 100 {
-		ar.commsLog = ar.commsLog[len(ar.commsLog)-100:]
-	}
+	ar.appendCommsLogLocked(entry)
 	return nil
 }
 
@@ -847,10 +981,7 @@ func (ar *ActionRouter) handleBroadcast(action *Action) error {
 	}
 	ar.mu.Lock()
 	defer ar.mu.Unlock()
-	ar.commsLog = append(ar.commsLog, "ALL CHANNELS: "+message)
-	if len(ar.commsLog) > 100 {
-		ar.commsLog = ar.commsLog[len(ar.commsLog)-100:]
-	}
+	ar.appendCommsLogLocked("ALL CHANNELS: " + message)
 	return nil
 }
 
@@ -903,6 +1034,7 @@ func (ar *ActionRouter) handleInitiateScan(action *Action) error {
 		return fmt.Errorf("sensors are offline")
 	}
 	ar.startScan(targetID, 6.0)
+	ar.emitCrewAction("scan", map[string]interface{}{"target_id": targetID, "depth": "active"})
 	return nil
 }
 
@@ -920,6 +1052,7 @@ func (ar *ActionRouter) handleDeepScan(action *Action) error {
 		return fmt.Errorf("sensors are offline")
 	}
 	ar.startScan(targetID, 12.0)
+	ar.emitCrewAction("scan", map[string]interface{}{"target_id": targetID, "depth": "deep"})
 	return nil
 }
 

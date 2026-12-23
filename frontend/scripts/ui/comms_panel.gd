@@ -32,7 +32,13 @@ const PRESET_FREQUENCIES := {
 @onready var signal_bar: ProgressBar = %SignalBar
 @onready var jamming_value: Label = %JammingValue
 
+@onready var inbound_list: ItemList = %InboundList
+@onready var inbound_body: Label = %InboundBody
+@onready var reply_options: VBoxContainer = %ReplyOptions
+
 var _selected_contact_id: String = ""
+var _selected_comm_id: String = ""
+var _reply_signature: String = ""
 var _current_frequency: float = 500.0
 var _current_filter: String = "All"
 
@@ -58,6 +64,7 @@ func _connect_signals() -> void:
 	
 	filter_select.item_selected.connect(_on_filter_changed)
 	contact_list.item_selected.connect(_on_contact_selected)
+	inbound_list.item_selected.connect(_on_inbound_selected)
 	
 	hail_btn.pressed.connect(_on_hail)
 	scan_btn.pressed.connect(_on_scan)
@@ -84,6 +91,7 @@ func _update_display() -> void:
 	_update_contact_list()
 	_update_frequency_display(ship)
 	_update_signal_status(ship)
+	_update_inbound()
 
 
 func _update_contact_list() -> void:
@@ -144,6 +152,7 @@ func _update_signal_status(ship: GameState.ShipState) -> void:
 	
 	signal_bar.value = signal_strength
 	signal_bar.modulate = Colors.get_health_color(signal_strength / 100.0)
+	identify_btn.disabled = not comms_online
 	
 	if ship.communications.hailing:
 		jamming_value.text = "HAILING: %s" % ship.communications.hail_target
@@ -151,6 +160,95 @@ func _update_signal_status(ship: GameState.ShipState) -> void:
 	else:
 		jamming_value.text = "NO HAIL"
 		jamming_value.add_theme_color_override("font_color", Colors.STATUS_ONLINE)
+
+
+# Inbound traffic is server state: the queue, its expiry and the reply
+# options all come from state_update. This only draws them.
+func _update_inbound() -> void:
+	inbound_list.clear()
+	var first_unanswered := -1
+	var selected_index := -1
+	for comm in GameState.inbound_comms:
+		var id := str(comm.get("id", ""))
+		var priority := int(comm.get("priority", 0))
+		var answered := bool(comm.get("answered", false))
+		var label := "[P%d] %s" % [priority, str(comm.get("from", "UNKNOWN"))]
+		if answered:
+			label += " - ANSWERED (%s)" % str(comm.get("protocol", "")).to_upper()
+		else:
+			var remaining := maxf(float(comm.get("expires", 0.0)) - GameState.simulation_time, 0.0)
+			label += " - %s - %.0fs" % [str(comm.get("kind", "hail")).to_upper(), remaining]
+		var idx := inbound_list.add_item(label)
+		inbound_list.set_item_metadata(idx, id)
+		inbound_list.set_item_custom_fg_color(idx, Colors.get_priority_color(priority, answered))
+		if id == _selected_comm_id:
+			selected_index = idx
+		if first_unanswered < 0 and not answered:
+			first_unanswered = idx
+
+	# Nothing selected yet: put the oldest waiting transmission in front of
+	# the officer so its reply options are visible.
+	if selected_index < 0 and first_unanswered >= 0:
+		selected_index = first_unanswered
+		_selected_comm_id = str(inbound_list.get_item_metadata(selected_index))
+	if selected_index >= 0:
+		inbound_list.select(selected_index)
+
+	_update_inbound_detail()
+
+
+func _update_inbound_detail() -> void:
+	var comm := _find_selected_comm()
+	if comm.is_empty():
+		inbound_body.text = "No transmission selected."
+		_rebuild_reply_options([])
+		return
+	inbound_body.text = "%s: %s" % [str(comm.get("from", "")), str(comm.get("body", ""))]
+	var options: Array = []
+	if not bool(comm.get("answered", false)):
+		options = comm.get("options", [])
+	_rebuild_reply_options(options)
+
+
+func _find_selected_comm() -> Dictionary:
+	for comm in GameState.inbound_comms:
+		if str(comm.get("id", "")) == _selected_comm_id:
+			return comm
+	return {}
+
+
+func _rebuild_reply_options(options: Array) -> void:
+	var signature := _selected_comm_id
+	for opt in options:
+		signature += "|" + str(opt.get("id", ""))
+	if signature == _reply_signature:
+		return
+	_reply_signature = signature
+
+	for child in reply_options.get_children():
+		reply_options.remove_child(child)
+		child.queue_free()
+	for opt in options:
+		var button := Button.new()
+		button.text = str(opt.get("label", opt.get("id", "")))
+		button.pressed.connect(_on_reply.bind(str(opt.get("id", ""))))
+		reply_options.add_child(button)
+
+
+func _on_inbound_selected(idx: int) -> void:
+	_selected_comm_id = str(inbound_list.get_item_metadata(idx))
+	_reply_signature = ""
+	_update_inbound_detail()
+
+
+func _on_reply(protocol: String) -> void:
+	if _selected_comm_id.is_empty() or protocol.is_empty():
+		return
+	NetworkClient.send_action("comms", "respond", {
+		"comm_id": _selected_comm_id,
+		"protocol": protocol
+	})
+	_add_log("OUTGOING", "Replying to transmission: %s" % protocol.to_upper())
 
 
 func _on_filter_changed(idx: int) -> void:
@@ -215,16 +313,19 @@ func _on_identify() -> void:
 
 
 func _on_request_dock() -> void:
-	if _selected_contact_id.is_empty():
-		_add_log("ERROR", "No target selected for docking request.")
-		return
-	
-	NetworkClient.send_action("comms", "send_message", {
-		"message": "Requesting docking clearance",
-		"target_id": _selected_contact_id,
-		"frequency": _current_frequency
-	})
-	_add_log("OUTGOING", "Requesting docking clearance...")
+	# Clearance is answered on the inbound queue: the station challenges an
+	# approaching ship, and this button replies on that channel.
+	var comm := _find_selected_comm()
+	if not comm.is_empty() and not bool(comm.get("answered", false)):
+		for opt in comm.get("options", []):
+			if str(opt.get("id", "")) == "request_dock":
+				NetworkClient.send_action("comms", "respond", {
+					"comm_id": str(comm.get("id", "")),
+					"protocol": "request_dock"
+				})
+				_add_log("OUTGOING", "Requesting docking clearance...")
+				return
+	_add_log("ERROR", "No docking channel open. Flight must approach the station first.")
 
 
 func _on_mayday() -> void:
@@ -287,8 +388,8 @@ func _on_mission_event(event_name: String, data: Dictionary) -> void:
 		event_type = str(data.get("type", event_name))
 
 	if event_type == "incoming_comm":
-		var source: String = str(data.get("source", "UNKNOWN"))
-		var message: String = str(data.get("message", ""))
+		var source: String = str(data.get("from", data.get("source", "UNKNOWN")))
+		var message: String = str(data.get("body", data.get("message", "")))
 		_add_log("INCOMING", "[b]%s:[/b] %s" % [source, message])
 	elif event_type == "mission_win":
 		_add_log("MISSION", "[b]MISSION COMPLETE[/b]")

@@ -152,6 +152,34 @@ size_flags_vertical = 3
 bbcode_enabled = true
 scroll_following = true
 
+[node name="InboundSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=468993652]
+layout_mode = 2
+
+[node name="InboundContent" type="VBoxContainer" parent="MainSplit/RightSection/InboundSection" unique_id=610804324]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InboundHeader" type="Label" parent="MainSplit/RightSection/InboundSection/InboundContent" unique_id=1288174440]
+layout_mode = 2
+text = "INBOUND TRAFFIC"
+horizontal_alignment = 1
+
+[node name="InboundList" type="ItemList" parent="MainSplit/RightSection/InboundSection/InboundContent" unique_id=706246253]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+
+[node name="InboundBody" type="Label" parent="MainSplit/RightSection/InboundSection/InboundContent" unique_id=1786012644]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No transmission selected."
+autowrap_mode = 3
+
+[node name="ReplyOptions" type="VBoxContainer" parent="MainSplit/RightSection/InboundSection/InboundContent" unique_id=1982572357]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
 [node name="TransmitSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=468993653]
 layout_mode = 2
 

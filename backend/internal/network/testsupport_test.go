@@ -30,6 +30,8 @@ func testClasses() map[string]*config.ShipClass {
 				{ID: "aft", Armor: 200, Health: 500},
 				{ID: "port", Armor: 150, Health: 400},
 				{ID: "starboard", Armor: 150, Health: 400},
+				{ID: "dorsal", Armor: 100, Health: 300},
+				{ID: "ventral", Armor: 100, Health: 300},
 			}},
 			Subsystems: []config.SubsystemConfig{
 				{ID: "sensors", Type: "sensors", Health: 100, PowerDraw: 30},

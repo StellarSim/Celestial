@@ -346,6 +346,69 @@ size_flags_horizontal = 3
 text = "0°"
 horizontal_alignment = 2
 
+[node name="DockingSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=1406170510]
+layout_mode = 2
+
+[node name="DockingContent" type="VBoxContainer" parent="MainSplit/RightSection/DockingSection" unique_id=769256097]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DockingHeader" type="Label" parent="MainSplit/RightSection/DockingSection/DockingContent" unique_id=1131912033]
+layout_mode = 2
+text = "DOCKING"
+horizontal_alignment = 1
+
+[node name="DockingStatusRow" type="HBoxContainer" parent="MainSplit/RightSection/DockingSection/DockingContent" unique_id=84603283]
+layout_mode = 2
+
+[node name="DockingStatusLabel" type="Label" parent="MainSplit/RightSection/DockingSection/DockingContent/DockingStatusRow" unique_id=1396046656]
+layout_mode = 2
+text = "Status:"
+
+[node name="DockingStatus" type="Label" parent="MainSplit/RightSection/DockingSection/DockingContent/DockingStatusRow" unique_id=1271345936]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "UNDOCKED"
+horizontal_alignment = 2
+
+[node name="DockingTargetRow" type="HBoxContainer" parent="MainSplit/RightSection/DockingSection/DockingContent" unique_id=196706369]
+layout_mode = 2
+
+[node name="DockingTargetLabel" type="Label" parent="MainSplit/RightSection/DockingSection/DockingContent/DockingTargetRow" unique_id=758130182]
+layout_mode = 2
+text = "Target:"
+
+[node name="DockingTarget" type="Label" parent="MainSplit/RightSection/DockingSection/DockingContent/DockingTargetRow" unique_id=834516407]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "---"
+horizontal_alignment = 2
+
+[node name="DockingClearance" type="Label" parent="MainSplit/RightSection/DockingSection/DockingContent" unique_id=763738437]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "CLEARANCE: NONE"
+horizontal_alignment = 1
+
+[node name="DockingActions" type="HBoxContainer" parent="MainSplit/RightSection/DockingSection/DockingContent" unique_id=763738438]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="DockBtn" type="Button" parent="MainSplit/RightSection/DockingSection/DockingContent/DockingActions" unique_id=293544372]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "DOCK"
+
+[node name="ReleaseBtn" type="Button" parent="MainSplit/RightSection/DockingSection/DockingContent/DockingActions" unique_id=832614448]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RELEASE"
+
 [node name="WaypointSection" type="PanelContainer" parent="MainSplit/RightSection" unique_id=1406170511]
 layout_mode = 2
 size_flags_vertical = 3

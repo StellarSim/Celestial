@@ -122,6 +122,20 @@ static func get_damage_section_color(health_percent: float) -> Color:
 		return DAMAGE_CRITICAL
 
 
+# Inbound comm priority: 0 background .. 3 distress.
+static func get_priority_color(priority: int, answered: bool = false) -> Color:
+	if answered:
+		return STATUS_OFFLINE
+	match priority:
+		3:
+			return ALERT_RED
+		2:
+			return ALERT_ORANGE
+		1:
+			return ALERT_YELLOW
+	return TEXT_NORMAL
+
+
 ## Parses a CSS-style colour from the server, falling back when the value is
 ## empty or malformed. Server colours are authored as "#rrggbb".
 static func from_hex(value: Variant, fallback: Color = Color(0.78, 0.84, 0.9)) -> Color:

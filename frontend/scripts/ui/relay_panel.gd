@@ -25,6 +25,11 @@ extends StationPanel
 @onready var probe_count: Label = %ProbeCount
 @onready var launch_probe_btn: Button = %LaunchProbe
 
+@onready var scan_target_value: Label = %ScanTargetValue
+@onready var scan_progress: ProgressBar = %ScanProgress
+@onready var scan_btn: Button = %ScanBtn
+@onready var deep_scan_btn: Button = %DeepScanBtn
+
 var _zoom_level: float = 1.0
 var _map_center: Vector2 = Vector2.ZERO
 var _map_scale: float = 0.01  # World units to screen pixels
@@ -65,6 +70,8 @@ func _connect_signals() -> void:
 	mark_target_btn.pressed.connect(_on_mark_target)
 	set_waypoint_btn.pressed.connect(_on_set_waypoint_from_contact)
 	launch_probe_btn.pressed.connect(_on_launch_probe)
+	scan_btn.pressed.connect(_on_scan)
+	deep_scan_btn.pressed.connect(_on_deep_scan)
 
 	tactical_map.gui_input.connect(_on_map_input)
 
@@ -78,6 +85,7 @@ func _update_display() -> void:
 	_update_waypoint_list()
 	_update_selected_info()
 	_update_probe_count()
+	_update_scan(ship)
 
 
 func _update_zoom_label() -> void:
@@ -141,6 +149,33 @@ func _update_probe_count() -> void:
 	# The server owns the probe count.
 	probe_count.text = str(GameState.probes)
 	launch_probe_btn.disabled = GameState.probes <= 0
+
+
+# Scan progress is server state: this only renders it and asks the server to
+# start a scan of the selected contact.
+func _update_scan(ship: GameState.ShipState) -> void:
+	scan_progress.value = ship.sensors.scan_progress * 100.0
+	scan_progress.modulate = Colors.get_health_color(ship.sensors.scan_progress)
+
+	var target := ship.sensors.scan_target
+	scan_target_value.text = target if not target.is_empty() else "---"
+
+	var sensors_online: bool = ship.sensors.enabled and bool(ship.power_breakers.get("sensors", true))
+	var can_scan := sensors_online and not _selected_contact_id.is_empty() and not ship.sensors.scan_active
+	scan_btn.disabled = not can_scan
+	deep_scan_btn.disabled = not can_scan
+
+
+func _on_scan() -> void:
+	if _selected_contact_id.is_empty():
+		return
+	NetworkClient.send_action("sensors", "initiate_scan", {"target_id": _selected_contact_id})
+
+
+func _on_deep_scan() -> void:
+	if _selected_contact_id.is_empty():
+		return
+	NetworkClient.send_action("sensors", "deep_scan", {"target_id": _selected_contact_id})
 
 
 func _draw_tactical_map() -> void:

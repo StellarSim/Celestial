@@ -422,6 +422,22 @@ func TestDamageFromSideHitsStarboard(t *testing.T) {
 	}
 }
 
+func TestDamageFromAboveAndBelowHitsDorsalAndVentral(t *testing.T) {
+	sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), false)
+
+	above := sh.Position
+	above.Y += 100
+	if facing := sh.FacingFor(above); facing != SectionDorsal {
+		t.Fatalf("Expected dorsal facing, got %s", facing)
+	}
+
+	below := sh.Position
+	below.Y -= 100
+	if facing := sh.FacingFor(below); facing != SectionVentral {
+		t.Fatalf("Expected ventral facing, got %s", facing)
+	}
+}
+
 func TestFireDrainsOxygenWhenBurning(t *testing.T) {
 	sh := NewShip("ship_1", "test_ship", "Test Ship", testClass(), true)
 

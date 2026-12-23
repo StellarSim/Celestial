@@ -171,7 +171,8 @@ func update_from_state(state: GameState.ShipState) -> void:
 	ship_id = state.id
 	faction = state.faction
 	
-	set_damage_level(clampf(1.0 - state.hull_integrity / 100.0, 0.0, 1.0))
+	var hull_ratio := state.hull_integrity / state.max_hull if state.max_hull > 0.0 else 0.0
+	set_damage_level(clampf(1.0 - hull_ratio, 0.0, 1.0))
 	
 	# Update faction colors if changed
 	_setup_materials()

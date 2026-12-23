@@ -892,6 +892,8 @@ func (ws *WebSocketServer) buildStateMessage() map[string]interface{} {
 		"repair_teams":       ws.actionRouter.RepairTeams(),
 		"probes":             ws.actionRouter.Probes(),
 		"communications_log": ws.actionRouter.CommsLog(),
+		"inbound_comms":      ws.actionRouter.InboundComms(),
+		"docking_clearance":  ws.actionRouter.DockingClearance(),
 		"log_entries":        ws.actionRouter.LogEntries(),
 		"autopilot":          ws.actionRouter.Autopilot(),
 		"transit":            transit,
@@ -1063,7 +1065,8 @@ func (ws *WebSocketServer) buildShipData(sh *ship.Ship, globalAlert string, st s
 				breaches = 1
 			}
 			damageSections[id] = map[string]interface{}{
-				"health": sec.Health, "fires": fires, "breaches": breaches, "crew_trapped": 0,
+				"health": sec.Health, "max_health": sec.MaxHealth,
+				"fires": fires, "breaches": breaches, "crew_trapped": 0,
 			}
 		}
 	}
@@ -1159,6 +1162,7 @@ func (ws *WebSocketServer) buildShipData(sh *ship.Ship, globalAlert string, st s
 		"transporter":             map[string]interface{}{"active": st.transporterActive, "emergency": st.transporterEmergency},
 		"self_destruct_remaining": st.selfDestructRemaining,
 		"docked":                  sh.Docked,
+		"docking_target":          sh.DockingTarget,
 		"target_id":               sh.TargetID,
 		"alert_level":             alert,
 	}

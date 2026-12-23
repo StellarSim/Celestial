@@ -148,6 +148,14 @@ panels:
         system: damage
         action: repair
         value: {section: starboard}
+      repair_dorsal:
+        system: damage
+        action: repair
+        value: {section: dorsal}
+      repair_ventral:
+        system: damage
+        action: repair
+        value: {section: ventral}
       extinguish_forward:
         system: damage
         action: extinguish
@@ -164,6 +172,14 @@ panels:
         system: damage
         action: extinguish
         value: {section: starboard}
+      extinguish_dorsal:
+        system: damage
+        action: extinguish
+        value: {section: dorsal}
+      extinguish_ventral:
+        system: damage
+        action: extinguish
+        value: {section: ventral}
       seal_forward:
         system: damage
         action: seal_breach
@@ -180,6 +196,14 @@ panels:
         system: damage
         action: seal_breach
         value: {section: starboard}
+      seal_dorsal:
+        system: damage
+        action: seal_breach
+        value: {section: dorsal}
+      seal_ventral:
+        system: damage
+        action: seal_breach
+        value: {section: ventral}
 
   engineer_systems:
     id: engineer_systems
@@ -417,6 +441,10 @@ panels:
       scan_selected:
         system: comms
         action: initiate_scan
+      identify:
+        system: comms
+        action: transmit
+        value: {type: identify}
 
   operations_power:
     id: operations_power

@@ -47,6 +47,8 @@ var waypoints: Array = []
 var repair_teams: Array = []
 var probes: int = 0
 var communications_log: Array = []
+var inbound_comms: Array = []
+var docking_clearance: Array = []
 var log_entries: Array = []
 var autopilot: bool = false
 var transit: Dictionary = {}
@@ -172,15 +174,23 @@ class WeaponsState:
 
 class DamageSectionState:
 	var health: float = 100.0
+	var max_health: float = 100.0
 	var fires: int = 0
 	var breaches: int = 0
 	var crew_trapped: int = 0
 	
 	func _init(data: Dictionary = {}) -> void:
 		if data.has("health"): health = data.health
+		if data.has("max_health"): max_health = data.max_health
 		if data.has("fires"): fires = data.fires
 		if data.has("breaches"): breaches = data.breaches
 		if data.has("crew_trapped"): crew_trapped = data.crew_trapped
+
+	# Absolute hull points read as a percentage for displays.
+	func percent() -> float:
+		if max_health <= 0.0:
+			return 0.0
+		return clampf(health / max_health * 100.0, 0.0, 100.0)
 
 
 class LifeSupportState:
@@ -518,6 +528,10 @@ func apply_state_update(data: Dictionary) -> void:
 		probes = data.probes
 	if data.has("communications_log"):
 		communications_log = data.communications_log
+	if data.has("inbound_comms"):
+		inbound_comms = data.inbound_comms
+	if data.has("docking_clearance"):
+		docking_clearance = data.docking_clearance
 	if data.has("log_entries"):
 		log_entries = data.log_entries
 	if data.has("autopilot"):
@@ -740,6 +754,8 @@ func clear_state() -> void:
 	repair_teams = []
 	probes = 0
 	communications_log = []
+	inbound_comms = []
+	docking_clearance = []
 	log_entries = []
 	autopilot = false
 	transit = {}

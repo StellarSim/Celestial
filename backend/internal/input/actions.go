@@ -59,6 +59,17 @@ type ActionRouter struct {
 	missionActive    func() bool
 	missionInterlock bool
 
+	// missionEvent forwards real crew actions to the mission engine and
+	// broadcast pushes bridge events back to the clients. Both are
+	// installed once at startup, before the servers start.
+	missionEvent func(string, map[string]interface{})
+	broadcast    func(string, map[string]interface{})
+
+	// Inbound traffic queue and docking clearances (see comms.go).
+	inbound       []inboundComm
+	commSeq       int
+	dockClearance map[string]bool
+
 	selfDestructAt float64
 }
 
@@ -68,12 +79,41 @@ func (ar *ActionRouter) SetMissionGate(gate func() bool) {
 	ar.missionActive = gate
 }
 
+// SetMissionEvent installs the sink that turns real crew actions into mission
+// events, so missions branch on what the crew did instead of only on GM input.
+func (ar *ActionRouter) SetMissionEvent(fn func(string, map[string]interface{})) {
+	ar.missionEvent = fn
+}
+
+// SetBroadcast installs the sink for bridge events (incoming transmissions)
+// that every client receives.
+func (ar *ActionRouter) SetBroadcast(fn func(string, map[string]interface{})) {
+	ar.broadcast = fn
+}
+
+func (ar *ActionRouter) emitMissionEvent(name string, data map[string]interface{}) {
+	if ar.missionEvent == nil {
+		return
+	}
+	ar.missionEvent(name, data)
+}
+
+// Emits the crew_action event missions already listen for.
+func (ar *ActionRouter) emitCrewAction(action string, data map[string]interface{}) {
+	if data == nil {
+		data = map[string]interface{}{}
+	}
+	data["action"] = action
+	ar.emitMissionEvent("crew_action", data)
+}
+
 func NewActionRouter(sim *simulation.Simulator) *ActionRouter {
 	router := &ActionRouter{
-		simulator: sim,
-		handlers:  make(map[string]ActionHandler),
-		probes:    5,
-		scan:      scanState{Mode: "passive", Duration: 6.0},
+		simulator:     sim,
+		handlers:      make(map[string]ActionHandler),
+		probes:        5,
+		scan:          scanState{Mode: "passive", Duration: 6.0},
+		dockClearance: make(map[string]bool),
 	}
 	router.teams = []repairTeam{
 		{Name: "Alpha Team", Status: "standing_by"},
@@ -136,6 +176,8 @@ func (ar *ActionRouter) register() {
 	ar.handle("captain", "self_destruct", "abort", ar.handleSelfDestructAbort)
 
 	ar.handle("communications", "comms", "hail", ar.handleHail)
+	ar.handle("communications", "comms", "transmit", ar.handleCommsTransmit)
+	ar.handle("communications", "comms", "respond", ar.handleCommRespond)
 	ar.handle("communications", "comms", "send_message", ar.handleSendMessage)
 	ar.handle("communications", "comms", "broadcast", ar.handleBroadcast)
 	ar.handle("communications", "comms", "set_frequency", ar.handleSetFrequency)
@@ -413,6 +455,10 @@ func normalizeSection(s string) (string, error) {
 		return ship.SectionPort, nil
 	case "starboard", "right":
 		return ship.SectionStarboard, nil
+	case "dorsal", "top", "upper":
+		return ship.SectionDorsal, nil
+	case "ventral", "bottom", "lower":
+		return ship.SectionVentral, nil
 	default:
 		return "", fmt.Errorf("unknown hull section: %s", s)
 	}

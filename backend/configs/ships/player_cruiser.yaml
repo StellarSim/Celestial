@@ -146,14 +146,16 @@ room_circuits:
   - id: station_first_officer
     power_draw: 12
 
+# Six damage locations: the directions of the hull. The bridge and engineering
+# groups fold into forward and aft (their compartments live there).
 hull:
   sections:
     - id: forward
       armor: 200
-      health: 500
+      health: 700
     - id: aft
       armor: 200
-      health: 500
+      health: 900
     - id: port
       armor: 150
       health: 400
@@ -166,12 +168,6 @@ hull:
     - id: ventral
       armor: 100
       health: 300
-    - id: bridge
-      armor: 80
-      health: 200
-    - id: engineering
-      armor: 150
-      health: 400
 
 subsystems:
   - id: sensors

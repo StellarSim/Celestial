@@ -509,6 +509,18 @@ func (s *Ship) ConsumeSpareParts(n float64) {
 	}
 }
 
+func (s *Ship) ConsumeProvisions(n float64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.Stores == nil {
+		return
+	}
+	s.Stores.Provisions -= n
+	if s.Stores.Provisions < 0 {
+		s.Stores.Provisions = 0
+	}
+}
+
 func (s *Ship) ConsumeMunitions(n float64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

@@ -75,6 +75,12 @@ hull:
     - id: starboard
       armor: 100
       health: 250
+    - id: dorsal
+      armor: 100
+      health: 200
+    - id: ventral
+      armor: 100
+      health: 200
 
 subsystems:
   - id: sensors

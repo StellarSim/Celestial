@@ -8,12 +8,14 @@ import (
 	"sync"
 )
 
-// Canonical damage section names.
+// Canonical damage section names: the six directions of the hull.
 const (
 	SectionForward   = "forward"
 	SectionAft       = "aft"
 	SectionPort      = "port"
 	SectionStarboard = "starboard"
+	SectionDorsal    = "dorsal"
+	SectionVentral   = "ventral"
 )
 
 const (
@@ -82,8 +84,9 @@ type Ship struct {
 
 	Crew map[string]*CrewMember
 
-	TargetID string
-	Docked   bool
+	TargetID      string
+	Docked        bool
+	DockingTarget string
 }
 
 type Vector3 struct {
@@ -1004,7 +1007,7 @@ func (s *Ship) Up() Vector3 {
 }
 
 // Returns which damage section a world-space point falls into relative
-// to the ship's orientation: forward, aft, port, or starboard.
+// to the ship's orientation: forward, aft, port, starboard, dorsal, or ventral.
 func (s *Ship) FacingFor(point Vector3) string {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -1015,10 +1018,19 @@ func (s *Ship) facingForLocked(point Vector3) string {
 	rel := Vector3{X: point.X - s.Position.X, Y: point.Y - s.Position.Y, Z: point.Z - s.Position.Z}
 	fwd := s.forwardLocked()
 	right := s.rightLocked()
-	// Choose the axis the point is most aligned with (forward/-forward/right/-right).
+	up := s.upLocked()
+	// Choose the axis the point is most aligned with.
 	fDot := rel.X*fwd.X + rel.Y*fwd.Y + rel.Z*fwd.Z
 	rDot := rel.X*right.X + rel.Y*right.Y + rel.Z*right.Z
-	if math.Abs(fDot) >= math.Abs(rDot) {
+	uDot := rel.X*up.X + rel.Y*up.Y + rel.Z*up.Z
+	af, ar, au := math.Abs(fDot), math.Abs(rDot), math.Abs(uDot)
+	if au >= af && au >= ar {
+		if uDot >= 0 {
+			return SectionDorsal
+		}
+		return SectionVentral
+	}
+	if af >= ar {
 		if fDot >= 0 {
 			return SectionForward
 		}
@@ -1606,9 +1618,9 @@ func (s *Ship) markCompartmentBreached(sectionID string) {
 
 func sectionCompartment(sectionID string) string {
 	switch sectionID {
-	case SectionForward:
+	case SectionForward, SectionDorsal:
 		return "bridge"
-	case SectionAft:
+	case SectionAft, SectionVentral:
 		return "engineering"
 	case SectionPort, SectionStarboard:
 		return "crew_quarters"
@@ -1617,14 +1629,22 @@ func sectionCompartment(sectionID string) string {
 	}
 }
 
+// Every section cascades to the four that are neither itself nor its
+// opposite, so a fire can spread around the hull from any hit.
 func adjacentLocations(location string) []string {
 	switch location {
 	case SectionForward:
-		return []string{SectionPort, SectionStarboard, "bridge"}
+		return []string{SectionPort, SectionStarboard, SectionDorsal, SectionVentral}
 	case SectionAft:
-		return []string{SectionPort, SectionStarboard, "engineering"}
-	case SectionPort, SectionStarboard:
-		return []string{SectionForward, SectionAft}
+		return []string{SectionPort, SectionStarboard, SectionDorsal, SectionVentral}
+	case SectionPort:
+		return []string{SectionForward, SectionAft, SectionDorsal, SectionVentral}
+	case SectionStarboard:
+		return []string{SectionForward, SectionAft, SectionDorsal, SectionVentral}
+	case SectionDorsal:
+		return []string{SectionForward, SectionAft, SectionPort, SectionStarboard}
+	case SectionVentral:
+		return []string{SectionForward, SectionAft, SectionPort, SectionStarboard}
 	default:
 		return nil
 	}
@@ -1686,6 +1706,36 @@ func (s *Ship) RepairSection(section string, amount float64) {
 	}
 }
 
+// HealMostHurtCrew treats the crew member with the lowest health. It returns
+// the role treated and the health restored (0 when nobody needed aid).
+func (s *Ship) HealMostHurtCrew(amount float64) (string, float64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	role := ""
+	worst := math.Inf(1)
+	for r, c := range s.Crew {
+		if c == nil || c.Health >= 100 {
+			continue
+		}
+		if c.Health < worst {
+			worst = c.Health
+			role = r
+		}
+	}
+	if role == "" || amount <= 0 {
+		return "", 0
+	}
+
+	member := s.Crew[role]
+	before := member.Health
+	member.Health = math.Min(100, member.Health+amount)
+	if member.Health > 0 {
+		member.Status = "healthy"
+	}
+	return role, member.Health - before
+}
+
 func (s *Ship) SetTarget(id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -1708,12 +1758,29 @@ func (s *Ship) SetDocked(docked bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.Docked = docked
+	if !docked {
+		s.DockingTarget = ""
+	}
+}
+
+// DockTo clamps the ship to a target and records what it is clamped to.
+func (s *Ship) DockTo(targetID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.Docked = true
+	s.DockingTarget = targetID
 }
 
 func (s *Ship) GetDocked() bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.Docked
+}
+
+func (s *Ship) GetDockingTarget() string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.DockingTarget
 }
 
 func (s *Ship) GetTargetID() string {
@@ -1751,6 +1818,7 @@ func (s *Ship) Clone() *Ship {
 		TurnRate:        s.TurnRate,
 		TargetID:        s.TargetID,
 		Docked:          s.Docked,
+		DockingTarget:   s.DockingTarget,
 	}
 
 	cp.Engines = make(map[string]*Engine, len(s.Engines))

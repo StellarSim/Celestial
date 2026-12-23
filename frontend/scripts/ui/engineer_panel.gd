@@ -2,7 +2,6 @@ extends StationPanel
 ## Engineer station panel for power management and damage control.
 
 const BREAKERS := ["reactor", "engines", "shields", "weapons", "sensors", "comms", "life_support", "navigation"]
-const SECTIONS := ["forward", "aft", "port", "starboard"]
 
 @onready var generation_value: Label = %GenerationValue
 @onready var consumption_value: Label = %ConsumptionValue
@@ -10,10 +9,15 @@ const SECTIONS := ["forward", "aft", "port", "starboard"]
 
 @onready var breaker_grid: GridContainer = %BreakerGrid
 
-@onready var bow_section: Button = %BowSection
-@onready var stern_section: Button = %SternSection
-@onready var port_section: Button = %PortSection
-@onready var starboard_section: Button = %StarboardSection
+# The six damage locations of the hull, in ship directions.
+@onready var section_buttons: Dictionary = {
+	"forward": %BowSection,
+	"aft": %SternSection,
+	"port": %PortSection,
+	"starboard": %StarboardSection,
+	"dorsal": %DorsalSection,
+	"ventral": %VentralSection,
+}
 
 @onready var repair_btn: Button = %RepairBtn
 @onready var seal_breach_btn: Button = %SealBreachBtn
@@ -58,10 +62,8 @@ func _setup_breakers() -> void:
 
 func _connect_signals() -> void:
 	
-	bow_section.pressed.connect(func(): _select_section("forward"))
-	stern_section.pressed.connect(func(): _select_section("aft"))
-	port_section.pressed.connect(func(): _select_section("port"))
-	starboard_section.pressed.connect(func(): _select_section("starboard"))
+	for section in section_buttons:
+		section_buttons[section].pressed.connect(_select_section.bind(section))
 	
 	repair_btn.pressed.connect(_on_repair_pressed)
 	seal_breach_btn.pressed.connect(_on_seal_breach_pressed)
@@ -126,19 +128,17 @@ func _update_breakers(ship: GameState.ShipState) -> void:
 
 
 func _update_damage_sections(ship: GameState.ShipState) -> void:
-	_update_section_button(bow_section, "FORWARD", ship.damage_sections.get("forward"))
-	_update_section_button(stern_section, "AFT", ship.damage_sections.get("aft"))
-	_update_section_button(port_section, "PORT", ship.damage_sections.get("port"))
-	_update_section_button(starboard_section, "STARBOARD", ship.damage_sections.get("starboard"))
+	for section in section_buttons:
+		_update_section_button(section_buttons[section], section.to_upper(), ship.damage_sections.get(section))
 
 
 func _update_section_button(button: Button, name: String, section) -> void:
-	var health := 100.0
+	var health := 0.0
 	var fires := 0
 	var breaches := 0
 	
 	if section != null:
-		health = section.health
+		health = section.percent()
 		fires = section.fires
 		breaches = section.breaches
 	
@@ -190,16 +190,14 @@ func _select_section(section: String) -> void:
 	_selected_section = section
 	
 	# Update button states to show selection
-	bow_section.button_pressed = section == "forward"
-	stern_section.button_pressed = section == "aft"
-	port_section.button_pressed = section == "port"
-	starboard_section.button_pressed = section == "starboard"
+	for id in section_buttons:
+		section_buttons[id].button_pressed = id == section
 	
 	# Enable action buttons based on section state
 	var ship := GameState.get_player_ship()
 	if ship and ship.damage_sections.has(section):
 		var sec = ship.damage_sections[section]
-		repair_btn.disabled = sec.health >= 100.0
+		repair_btn.disabled = sec.percent() >= 100.0
 		seal_breach_btn.disabled = sec.breaches <= 0
 		extinguish_btn.disabled = sec.fires <= 0
 	else:

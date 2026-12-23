@@ -45,6 +45,12 @@ extends StationPanel
 @onready var autopilot_engage_btn: Button = %EngageBtn
 @onready var autopilot_mode: OptionButton = %ModeSelect
 
+@onready var docking_status: Label = %DockingStatus
+@onready var docking_target: Label = %DockingTarget
+@onready var docking_clearance: Label = %DockingClearance
+@onready var dock_btn: Button = %DockBtn
+@onready var release_btn: Button = %ReleaseBtn
+
 var _current_throttle: float = 0.0
 var _target_heading: float = -1.0
 # Last demand set by the on-screen attitude buttons, in pitch/yaw/roll.
@@ -106,6 +112,10 @@ func _connect_signals() -> void:
 	# Autopilot
 	autopilot_engage_btn.toggled.connect(_on_autopilot_toggled)
 
+	# Docking
+	dock_btn.pressed.connect(_on_dock_pressed)
+	release_btn.pressed.connect(_on_release_pressed)
+
 
 func _update_display() -> void:
 	var ship := GameState.get_player_ship()
@@ -116,6 +126,7 @@ func _update_display() -> void:
 	_update_helm_power(ship)
 	_update_nav_display(ship)
 	_update_waypoints()
+	_update_docking(ship)
 
 
 func _update_throttle_display(ship: GameState.ShipState) -> void:
@@ -167,8 +178,11 @@ func _update_waypoints() -> void:
 	
 	waypoint_list.clear()
 	for wp in waypoints:
+		if wp is not Dictionary:
+			continue
 		var dist := _calculate_distance_to_waypoint(wp)
-		waypoint_list.add_item("%s (%.0f km)" % [wp.name, dist / 1000])
+		var label := str(wp.get("name", wp.get("id", "Waypoint")))
+		waypoint_list.add_item("%s (%.0f km)" % [label, dist / 1000])
 	
 	navigate_btn.disabled = waypoint_list.get_selected_items().is_empty()
 
@@ -421,6 +435,33 @@ func _on_navigate_pressed() -> void:
 func _on_clear_nav_pressed() -> void:
 	_target_heading = -1.0
 	NetworkClient.send_action("navigation", "clear_waypoint", {})
+
+
+func _update_docking(ship: GameState.ShipState) -> void:
+	dock_btn.disabled = ship.docked
+	release_btn.disabled = not ship.docked
+
+	var cleared := PackedStringArray()
+	for id in GameState.docking_clearance:
+		cleared.append(str(id))
+	docking_clearance.text = "CLEARANCE: " + (", ".join(cleared) if cleared.size() > 0 else "NONE")
+
+	if ship.docked:
+		docking_status.text = "DOCKED"
+		docking_status.add_theme_color_override("font_color", Colors.STATUS_ONLINE)
+		docking_target.text = ship.docking_target if not ship.docking_target.is_empty() else "---"
+	else:
+		docking_status.text = "UNDOCKED"
+		docking_status.add_theme_color_override("font_color", Colors.STATUS_OFFLINE)
+		docking_target.text = "---"
+
+
+func _on_dock_pressed() -> void:
+	NetworkClient.send_action("docking", "dock", {})
+
+
+func _on_release_pressed() -> void:
+	NetworkClient.send_action("docking", "release", {})
 
 
 func _on_autopilot_toggled(enabled: bool) -> void:

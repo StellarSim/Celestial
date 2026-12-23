@@ -34,6 +34,16 @@ function on_start()
 
     log("Distress call from the Aurora. A hauntress is closing on her stern.")
     log("No time to find out who they are.")
+
+    send_comm({
+        from = merchant_id,
+        kind = "distress",
+        priority = 3,
+        body = "Aurora to any vessel: we are hit and losing pressure. Requesting assistance.",
+        frequency = 121.5,
+        lifetime = 120,
+        options = {"hail", "request_medical", "request_dock", "identify"}
+    })
 end
 
 

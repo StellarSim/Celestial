@@ -345,6 +345,87 @@ func TestMissionWinEndsMission(t *testing.T) {
 	}
 }
 
+func TestMissionCanSendComm(t *testing.T) {
+	engine, _ := newTestEngine(t)
+
+	var got map[string]interface{}
+	engine.OnComm = func(comm map[string]interface{}) bool {
+		got = comm
+		return true
+	}
+
+	dir := t.TempDir()
+	script := `
+mission = { name = "Comm Test", description = "test" }
+function on_start()
+    send_comm({
+        from = "Aurora",
+        kind = "distress",
+        priority = 3,
+        body = "We are losing pressure",
+        frequency = 121.5,
+        lifetime = 90,
+        options = {"hail", "request_medical"}
+    })
+end
+`
+	if err := os.WriteFile(filepath.Join(dir, "comm_test.lua"), []byte(script), 0o644); err != nil {
+		t.Fatalf("write mission: %v", err)
+	}
+	if err := engine.LoadMissions(dir); err != nil {
+		t.Fatalf("LoadMissions: %v", err)
+	}
+	if err := engine.StartMission("comm_test"); err != nil {
+		t.Fatalf("StartMission: %v", err)
+	}
+
+	if got == nil {
+		t.Fatal("send_comm should reach OnComm")
+	}
+	if got["from"] != "Aurora" || got["body"] != "We are losing pressure" {
+		t.Errorf("unexpected comm %v", got)
+	}
+	if got["priority"] != 3 {
+		t.Errorf("priority = %v, want 3", got["priority"])
+	}
+	if got["frequency"] != 121.5 || got["lifetime"] != 90.0 {
+		t.Errorf("frequency/lifetime = %v/%v", got["frequency"], got["lifetime"])
+	}
+	options, _ := got["options"].([]string)
+	if len(options) != 2 || options[0] != "hail" || options[1] != "request_medical" {
+		t.Errorf("options = %v", got["options"])
+	}
+}
+
+func TestBorderPatrolCanWinFromCrewActions(t *testing.T) {
+	engine, _ := newTestEngine(t)
+	loadShippedMissions(t, engine)
+
+	if err := engine.StartMission("border_patrol"); err != nil {
+		t.Fatalf("StartMission: %v", err)
+	}
+
+	won := false
+	engine.OnEvent = func(name string, data map[string]interface{}) {
+		if name == "mission_win" {
+			won = true
+		}
+	}
+
+	// Reaching the border waypoint brings the contacts in, scanning
+	// identifies them, hailing then deters them. No GM.
+	engine.TriggerEvent("waypoint_reached", map[string]interface{}{"waypoint": "waypoint_alpha", "ship_id": "player_1"})
+	engine.TriggerEvent("crew_action", map[string]interface{}{"action": "scan"})
+	engine.TriggerEvent("crew_action", map[string]interface{}{"action": "hail"})
+
+	if !won {
+		t.Error("Border patrol should be winnable by scanning and hailing")
+	}
+	if engine.MissionStatus() != "complete" {
+		t.Errorf("Mission status = %q, want complete", engine.MissionStatus())
+	}
+}
+
 func TestRestartResetsObjectives(t *testing.T) {
 	engine, _ := newTestEngine(t)
 	loadShippedMissions(t, engine)

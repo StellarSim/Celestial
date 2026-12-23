@@ -20,13 +20,12 @@ extends StationPanel
 @onready var objective_list: ItemList = %ObjectiveList
 
 @onready var comm_log: RichTextLabel = %CommLog
+@onready var inbound_list: ItemList = %InboundList
 @onready var hail_btn: Button = %HailBtn
 @onready var broadcast_btn: Button = %BroadcastBtn
 
 @onready var self_destruct_btn: Button = %SelfDestructBtn
 @onready var abort_btn: Button = %AbortBtn
-
-var _orders: Array[String] = []
 
 
 func _ready() -> void:
@@ -87,22 +86,21 @@ func _update_display() -> void:
 	_update_ship_status(ship)
 	_update_alert_status()
 	_update_mission_status()
+	_update_orders()
+	_update_inbound()
 
 
 func _update_ship_status(ship: GameState.ShipState) -> void:
 	ship_name.text = ship.name
 	
-	# Hull integrity
-	hull_bar.value = ship.hull_integrity
-	hull_bar.modulate = Colors.get_health_color(ship.hull_integrity / 100.0)
+	# Hull and shield readings are absolute on the wire; show percentages.
+	var hull_percent := (ship.hull_integrity / ship.max_hull * 100.0) if ship.max_hull > 0.0 else 0.0
+	hull_bar.value = hull_percent
+	hull_bar.modulate = Colors.get_health_color(hull_percent / 100.0)
 	
-	# Average shields
-	var shield_total := 0.0
-	for facing in ship.shield_facings:
-		shield_total += float(ship.shield_facings[facing])
-	var shield_avg: float = shield_total / max(ship.shield_facings.size(), 1)
-	shields_bar.value = shield_avg
-	shields_bar.modulate = Colors.get_shield_color(shield_avg / 100.0)
+	var shield_percent := (ship.shields / ship.max_shields * 100.0) if ship.max_shields > 0.0 else 0.0
+	shields_bar.value = shield_percent
+	shields_bar.modulate = Colors.get_shield_color(shield_percent / 100.0)
 	
 	# Power
 	var power_percent := 0.0
@@ -115,7 +113,7 @@ func _update_ship_status(ship: GameState.ShipState) -> void:
 	var damage_total := 0.0
 	var section_count := 0
 	for section in ship.damage_sections:
-		damage_total += 100.0 - ship.damage_sections[section].health
+		damage_total += 100.0 - ship.damage_sections[section].percent()
 		section_count += 1
 	
 	var avg_damage: float = damage_total / max(section_count, 1)
@@ -187,16 +185,43 @@ func _set_alert(level: String) -> void:
 	_add_comm_log("CAPTAIN", "Set ship to %s alert" % level.to_upper())
 
 
+func _update_orders() -> void:
+	orders_list.clear()
+	for order in GameState.orders:
+		orders_list.add_item(str(order))
+
+
+# The inbound queue is server state; the Captain reads it, Comms answers it.
+func _update_inbound() -> void:
+	inbound_list.clear()
+	for comm in GameState.inbound_comms:
+		var priority := int(comm.get("priority", 0))
+		var answered := bool(comm.get("answered", false))
+		var label := "[P%d] %s - %s" % [
+			priority,
+			str(comm.get("from", "UNKNOWN")),
+			str(comm.get("kind", "hail")).to_upper()
+		]
+		if answered:
+			label += " (ANSWERED)"
+		else:
+			var remaining := maxf(float(comm.get("expires", 0.0)) - GameState.simulation_time, 0.0)
+			label += " - %.0fs" % remaining
+			var replies := PackedStringArray()
+			for opt in comm.get("options", []):
+				replies.append(str(opt.get("label", opt.get("id", ""))))
+			if replies.size() > 0:
+				label += " [%s]" % ", ".join(replies)
+		var idx := inbound_list.add_item(label)
+		inbound_list.set_item_custom_fg_color(idx, Colors.get_priority_color(priority, answered))
+
+
 func _on_add_order() -> void:
-	var order := "Standing Order %d" % (_orders.size() + 1)
-	_orders.append(order)
-	orders_list.add_item(order)
+	var order := "Standing Order %d" % (GameState.orders.size() + 1)
 	NetworkClient.send_action("command", "issue_order", {"order": order})
 
 
 func _on_clear_orders() -> void:
-	_orders.clear()
-	orders_list.clear()
 	NetworkClient.send_action("command", "clear_orders", {})
 
 
@@ -248,4 +273,4 @@ func _on_mission_event(event_name: String, data: Dictionary) -> void:
 		"message":
 			_add_comm_log("MISSION", message)
 		"incoming_comm":
-			_add_comm_log(str(data.get("source", "UNKNOWN")), message)
+			_add_comm_log(str(data.get("from", data.get("source", "UNKNOWN"))), str(data.get("body", message)))

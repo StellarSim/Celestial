@@ -1,7 +1,7 @@
 extends StationPanel
 ## First Officer panel - crew management, status overview, and captain's log.
-
-const DEPARTMENTS := ["Bridge", "Engineering", "Security", "Medical", "Science", "Operations"]
+## Every reading here comes from server state; the panel never simulates crew
+## or teams locally.
 
 @onready var total_crew: Label = %TotalValue
 @onready var active_crew: Label = %ActiveValue
@@ -20,34 +20,16 @@ const DEPARTMENTS := ["Bridge", "Engineering", "Security", "Medical", "Science",
 @onready var damage_list: ItemList = %DamageList
 @onready var log_text: RichTextLabel = %LogText
 @onready var add_entry_btn: Button = %AddEntry
-@onready var export_btn: Button = %ExportLog
-
-var _total_crew := 150
-var _injured := 0
-var _dead := 0
-var _repair_teams: Array[Dictionary] = [
-	{"name": "Alpha Team", "status": "standing_by", "location": ""},
-	{"name": "Beta Team", "status": "standing_by", "location": ""},
-	{"name": "Gamma Team", "status": "standing_by", "location": ""}
-]
-var _log_entries: Array[Dictionary] = []
 
 
 func _ready() -> void:
 	super._ready()
-	_setup_departments()
 	_setup_repair_teams()
 	_connect_signals()
 
 
 func _process(_delta: float) -> void:
 	_update_display()
-
-
-func _setup_departments() -> void:
-	department_list.clear()
-	for dept in DEPARTMENTS:
-		department_list.add_item("%s: 25 crew" % dept)
 
 
 func _setup_repair_teams() -> void:
@@ -58,121 +40,116 @@ func _setup_repair_teams() -> void:
 
 
 func _connect_signals() -> void:
-	
 	add_entry_btn.pressed.connect(_on_add_log_entry)
-	export_btn.pressed.connect(_on_export_log)
 
 
 func _update_display() -> void:
 	var ship := GameState.get_player_ship()
 	if ship == null:
 		return
-	
+
 	_update_crew_status(ship)
+	_update_departments(ship)
 	_update_repair_teams()
 	_update_ship_status(ship)
 	_update_damage_report(ship)
+	_update_log()
 
 
 func _update_crew_status(ship: GameState.ShipState) -> void:
-	# Calculate casualties from damage
-	var total_damage := 0.0
-	var section_count := 0
-	
-	for section in ship.damage_sections:
-		total_damage += 100.0 - ship.damage_sections[section].health
-		section_count += 1
-	
-	var avg_damage: float = total_damage / max(section_count, 1)
-	
-	# Estimate casualties based on damage
-	_injured = int(avg_damage * 0.5)
-	_dead = int(avg_damage * 0.2)
-	var active := _total_crew - _injured - _dead
-	
-	total_crew.text = str(_total_crew)
+	var total := ship.crew.size()
+	var active := 0
+	var injured := 0
+	var dead := 0
+
+	for role in ship.crew:
+		var member: GameState.CrewMemberState = ship.crew[role]
+		if member.health <= 0.0:
+			dead += 1
+		elif member.health < 100.0 or not member.available:
+			injured += 1
+		else:
+			active += 1
+
+	total_crew.text = str(total)
 	active_crew.text = str(active)
-	injured_crew.text = str(_injured)
-	
-	if _injured > 0:
-		injured_crew.add_theme_color_override("font_color", Colors.ALERT_YELLOW)
-	else:
-		injured_crew.add_theme_color_override("font_color", Colors.TEXT_NORMAL)
-	
-	casualties.text = str(_dead)
-	if _dead > 0:
-		casualties.add_theme_color_override("font_color", Colors.ALERT_RED)
-	else:
-		casualties.add_theme_color_override("font_color", Colors.TEXT_NORMAL)
+	injured_crew.text = str(injured)
+	injured_crew.add_theme_color_override("font_color", Colors.ALERT_YELLOW if injured > 0 else Colors.TEXT_NORMAL)
+	casualties.text = str(dead)
+	casualties.add_theme_color_override("font_color", Colors.ALERT_RED if dead > 0 else Colors.TEXT_NORMAL)
+
+
+func _update_departments(ship: GameState.ShipState) -> void:
+	department_list.clear()
+	for role in ship.crew:
+		var member: GameState.CrewMemberState = ship.crew[role]
+		var status := "OK" if member.available else "INJURED"
+		if member.health <= 0.0:
+			status = "CASUALTY"
+		var idx := department_list.add_item("%s: %.0f%% (%s)" % [str(role).capitalize(), member.health, status])
+		department_list.set_item_custom_fg_color(idx, Colors.get_health_color(member.health / 100.0))
 
 
 func _update_repair_teams() -> void:
-	for i in range(min(team_list.get_child_count(), _repair_teams.size())):
-		var team := _repair_teams[i]
+	for i in range(team_list.get_child_count()):
 		var row := team_list.get_child(i) as HBoxContainer
+		var name_label := row.get_child(0) as Label
 		var status_label := row.get_child(1) as Label
 		var deploy_btn := row.get_child(2) as Button
-		
-		match team.status:
-			"standing_by":
-				status_label.text = "STANDING BY"
-				status_label.add_theme_color_override("font_color", Colors.STATUS_ONLINE)
-				deploy_btn.text = "DEPLOY"
-				deploy_btn.disabled = false
-			"deployed":
-				status_label.text = "DEPLOYED: %s" % team.location
-				status_label.add_theme_color_override("font_color", Colors.ALERT_YELLOW)
-				deploy_btn.text = "RECALL"
-				deploy_btn.disabled = false
-			"repairing":
-				status_label.text = "REPAIRING: %s" % team.location
-				status_label.add_theme_color_override("font_color", Colors.PRIMARY)
-				deploy_btn.text = "RECALL"
-				deploy_btn.disabled = false
+
+		if i >= GameState.repair_teams.size():
+			status_label.text = "NO DATA"
+			status_label.add_theme_color_override("font_color", Colors.STATUS_OFFLINE)
+			deploy_btn.disabled = true
+			continue
+
+		var team: Dictionary = GameState.repair_teams[i]
+		var status := str(team.get("status", "standing_by"))
+		var location := str(team.get("location", ""))
+		name_label.text = str(team.get("name", "Team %d" % (i + 1)))
+		deploy_btn.disabled = false
+
+		if status == "deployed":
+			status_label.text = ("DEPLOYED: %s" % location.to_upper()) if not location.is_empty() else "DEPLOYED"
+			status_label.add_theme_color_override("font_color", Colors.ALERT_YELLOW)
+			deploy_btn.text = "RECALL"
+		else:
+			status_label.text = "STANDING BY"
+			status_label.add_theme_color_override("font_color", Colors.STATUS_ONLINE)
+			deploy_btn.text = "DEPLOY"
 
 
 func _update_ship_status(ship: GameState.ShipState) -> void:
-	# Overall status assessment
-	var hull: float = ship.hull_integrity
-	var shield_avg: float = 0.0
-	var facing_count: int = 0
-	for facing in ship.shield_facings:
-		var facing_val: float = ship.shield_facings[facing]
-		shield_avg += facing_val
-		facing_count += 1
-	shield_avg = shield_avg / max(facing_count, 1)
-	
+	var hull: float = (ship.hull_integrity / ship.max_hull * 100.0) if ship.max_hull > 0.0 else 0.0
+	var shields: float = (ship.shields / ship.max_shields * 100.0) if ship.max_shields > 0.0 else 0.0
 	var power_percent: float = (ship.power_available / ship.power_total * 100.0) if ship.power_total > 0 else 0.0
-	
-	# Determine overall status
+
 	if hull < 25 or power_percent < 20:
 		overall_status.text = "CRITICAL"
 		overall_status.add_theme_color_override("font_color", Colors.ALERT_RED)
-	elif hull < 50 or power_percent < 50 or shield_avg < 30:
+	elif hull < 50 or power_percent < 50 or shields < 30:
 		overall_status.text = "DAMAGED"
 		overall_status.add_theme_color_override("font_color", Colors.ALERT_ORANGE)
-	elif hull < 75 or shield_avg < 60:
+	elif hull < 75 or shields < 60:
 		overall_status.text = "DEGRADED"
 		overall_status.add_theme_color_override("font_color", Colors.ALERT_YELLOW)
 	else:
 		overall_status.text = "OPERATIONAL"
 		overall_status.add_theme_color_override("font_color", Colors.STATUS_ONLINE)
-	
-	# Update individual values
+
 	hull_value.text = "%.0f%%" % hull
 	hull_value.add_theme_color_override("font_color", Colors.get_health_color(hull / 100.0))
-	
-	shields_value.text = "%.0f%%" % shield_avg
-	shields_value.add_theme_color_override("font_color", Colors.get_shield_color(shield_avg / 100.0))
-	
+
+	shields_value.text = "%.0f%%" % shields
+	shields_value.add_theme_color_override("font_color", Colors.get_shield_color(shields / 100.0))
+
 	power_value.text = "%.0f%%" % power_percent
 	power_value.add_theme_color_override("font_color", Colors.get_power_color(power_percent / 100.0))
-	
-	# Ammunition status
+
 	var torpedo_count := 0
 	for bay in ship.weapons.torpedo_bays:
 		torpedo_count += int(bay.ammo)
-	
+
 	if torpedo_count > 15:
 		ammo_value.text = "FULL"
 		ammo_value.add_theme_color_override("font_color", Colors.STATUS_ONLINE)
@@ -186,14 +163,14 @@ func _update_ship_status(ship: GameState.ShipState) -> void:
 
 func _update_damage_report(ship: GameState.ShipState) -> void:
 	damage_list.clear()
-	
+
 	for section_name in ship.damage_sections:
 		var section = ship.damage_sections[section_name]
-		
-		if section.health < 100:
-			var idx := damage_list.add_item("%s: %.0f%% integrity" % [section_name.capitalize(), section.health])
-			damage_list.set_item_custom_fg_color(idx, Colors.get_health_color(section.health / 100.0))
-		
+
+		if section.percent() < 100.0:
+			var idx := damage_list.add_item("%s: %.0f%% integrity" % [section_name.capitalize(), section.percent()])
+			damage_list.set_item_custom_fg_color(idx, Colors.get_health_color(section.percent() / 100.0))
+
 		if section.fires > 0:
 			var idx := damage_list.add_item("  FIRE: %d fire(s) in %s" % [section.fires, section_name.capitalize()])
 			damage_list.set_item_custom_fg_color(idx, Colors.ALERT_RED)
@@ -201,48 +178,49 @@ func _update_damage_report(ship: GameState.ShipState) -> void:
 		if section.breaches > 0:
 			var idx := damage_list.add_item("  BREACH: %d breach(es) in %s" % [section.breaches, section_name.capitalize()])
 			damage_list.set_item_custom_fg_color(idx, Colors.ALERT_ORANGE)
-	
+
 	if damage_list.item_count == 0:
 		damage_list.add_item("No damage to report")
 
 
+func _update_log() -> void:
+	var lines := PackedStringArray()
+	for entry in GameState.log_entries:
+		lines.append(str(entry))
+	log_text.text = "\n\n".join(lines)
+
+
 func _on_deploy_team(team_idx: int) -> void:
-	var team := _repair_teams[team_idx]
-	
-	if team.status == "standing_by":
-		# Find section with most damage
-		var ship := GameState.get_player_ship()
-		if ship == null:
-			return
-		
-		var worst_section := ""
-		var worst_health := 100.0
-		
-		for section_name in ship.damage_sections:
-			var section = ship.damage_sections[section_name]
-			if section.health < worst_health:
-				worst_health = section.health
-				worst_section = section_name
-		
-		if not worst_section.is_empty():
-			team.status = "deployed"
-			team.location = worst_section.capitalize()
-			NetworkClient.send_action("crew", "deploy_team", {
-				"team": team_idx,
-				"section": worst_section
-			})
-	else:
-		team.status = "standing_by"
-		team.location = ""
+	if team_idx >= GameState.repair_teams.size():
+		return
+
+	var team: Dictionary = GameState.repair_teams[team_idx]
+	if str(team.get("status", "")) == "deployed":
 		NetworkClient.send_action("crew", "recall_team", {"team": team_idx})
+		return
+
+	var ship := GameState.get_player_ship()
+	if ship == null:
+		return
+
+	# Send the team where the damage is worst; the server owns the result.
+	var worst_section := ""
+	var worst_health := INF
+	for section_name in ship.damage_sections:
+		var section = ship.damage_sections[section_name]
+		if section.health < worst_health:
+			worst_health = section.health
+			worst_section = section_name
+
+	if worst_section.is_empty():
+		return
+	NetworkClient.send_action("crew", "deploy_team", {
+		"team": team_idx,
+		"section": worst_section
+	})
 
 
 func _on_add_log_entry() -> void:
-	var entry := "%s" % Time.get_time_string_from_system()
-	_log_entries.append(entry)
-	log_text.append_text("[b]Captain's log[/b] %s\n\n" % entry)
-
-
-func _on_export_log() -> void:
-	# Logs live on the server; request the exported copy from it.
-	NetworkClient.send_action("log", "add_entry", {"text": "Log export requested"})
+	NetworkClient.send_action("log", "add_entry", {
+		"text": "XO watch entry %s" % Time.get_time_string_from_system()
+	})

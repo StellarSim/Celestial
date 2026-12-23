@@ -2,7 +2,6 @@ package panel
 
 import (
 	"celestial/internal/ship"
-	"fmt"
 	"math"
 	"sync"
 )
@@ -686,14 +685,8 @@ func updateOperationsPowerPanel(state *PanelState, sh *ship.Ship, station Statio
 }
 
 func updateOperationsResourcesPanel(state *PanelState, sh *ship.Ship, station StationState) {
-	for id, bay := range sh.LaunchBays {
-		state.Displays["bay_"+id+"_count"] = Display{
-			Type:   "numeric",
-			Value:  bay.Current,
-			Unit:   fmt.Sprintf("/%d", bay.Capacity),
-			Format: "%d",
-		}
-	}
+	// Launch bays are modeled but have no controls or craft yet; they are
+	// not serialized until the crew model gives them something to do.
 
 	state.Indicators["transporter_active"] = Indicator{
 		Type:  "led",

@@ -134,7 +134,10 @@ func TestRegisterSendsStateUpdate(t *testing.T) {
 	send(t, client.conn, map[string]interface{}{"type": "register", "role": "captain", "client_id": "c1"})
 
 	msg := client.readUntil(t, isType("state_update"))
-	for _, key := range []string{"time", "paused", "alert_level", "ships", "projectiles", "transit"} {
+	for _, key := range []string{
+		"time", "paused", "alert_level", "ships", "projectiles", "transit",
+		"inbound_comms", "docking_clearance",
+	} {
 		if _, ok := msg[key]; !ok {
 			t.Errorf("state_update missing top-level key %q", key)
 		}
@@ -158,7 +161,7 @@ func TestRegisterSendsStateUpdate(t *testing.T) {
 		"hull_integrity", "max_hull", "shields", "max_shields", "shields_enabled",
 		"shield_facings", "power_available", "power_total", "power_breakers",
 		"engines", "weapons", "damage_sections", "life_support", "crew",
-		"sensors", "communications", "docked", "alert_level",
+		"sensors", "communications", "docked", "docking_target", "alert_level",
 	} {
 		if _, ok := ship[key]; !ok {
 			t.Errorf("ship state missing key %q", key)
@@ -229,13 +232,26 @@ func TestRegisterSendsStateUpdate(t *testing.T) {
 	}
 
 	sections := ship["damage_sections"].(map[string]interface{})
-	for _, name := range []string{"forward", "aft", "port", "starboard"} {
-		if _, ok := sections[name]; !ok {
+	for _, name := range []string{"forward", "aft", "port", "starboard", "dorsal", "ventral"} {
+		raw, ok := sections[name]
+		if !ok {
 			t.Errorf("damage_sections missing canonical section %q", name)
+			continue
+		}
+		section, _ := raw.(map[string]interface{})
+		for _, key := range []string{"health", "max_health", "fires", "breaches"} {
+			if _, ok := section[key]; !ok {
+				t.Errorf("damage_sections[%s] missing %q", name, key)
+			}
 		}
 	}
 	if _, hasBow := sections["bow"]; hasBow {
 		t.Error("damage_sections must not use 'bow'")
+	}
+	for _, group := range []string{"bridge", "engineering"} {
+		if _, has := sections[group]; has {
+			t.Errorf("damage_sections must not use the %q group as a location", group)
+		}
 	}
 }
 

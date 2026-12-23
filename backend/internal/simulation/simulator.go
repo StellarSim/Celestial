@@ -1082,6 +1082,24 @@ func (s *Simulator) IsHostileTo(a, b string) bool {
 	return s.StanceOf(a, b) == "hostile"
 }
 
+// SetShipAggression tunes how readily an AI ship fires (0 holds fire).
+func (s *Simulator) SetShipAggression(id string, aggression float64) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ctl, ok := s.AIControllers[id]
+	if !ok || ctl == nil {
+		return false
+	}
+	if aggression < 0 {
+		aggression = 0
+	}
+	if aggression > 1 {
+		aggression = 1
+	}
+	ctl.AggressionLevel = aggression
+	return true
+}
+
 // OrderShipAttack forces an AI ship onto a target under the sim lock.
 func (s *Simulator) OrderShipAttack(id, targetID string) bool {
 	s.mu.Lock()

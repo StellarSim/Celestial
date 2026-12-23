@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"sync"
 
 	lua "github.com/yuin/gopher-lua"
 )
@@ -19,6 +20,12 @@ type Engine struct {
 	active    *Mission
 	L         *lua.LState
 	OnEvent   func(event string, data map[string]interface{})
+	// OnComm hands a mission-authored transmission to the bridge queue.
+	OnComm func(comm map[string]interface{}) bool
+
+	// luaMu serializes the Lua state: sim events, GM commands and crew
+	// actions can all reach it from different goroutines.
+	luaMu sync.Mutex
 }
 
 type Mission struct {
@@ -80,6 +87,9 @@ func (e *Engine) LoadMissions(dir string) error {
 }
 
 func (e *Engine) StartMission(missionID string) error {
+	e.luaMu.Lock()
+	defer e.luaMu.Unlock()
+
 	mission, ok := e.missions[missionID]
 	if !ok {
 		return fmt.Errorf("mission not found: %s", missionID)
@@ -126,6 +136,9 @@ func (e *Engine) StartMission(missionID string) error {
 }
 
 func (e *Engine) StopMission() {
+	e.luaMu.Lock()
+	defer e.luaMu.Unlock()
+
 	if e.active == nil {
 		return
 	}
@@ -140,6 +153,9 @@ func (e *Engine) StopMission() {
 }
 
 func (e *Engine) TriggerEvent(eventName string, params map[string]interface{}) {
+	e.luaMu.Lock()
+	defer e.luaMu.Unlock()
+
 	if e.active == nil || e.L == nil || e.active.Ended {
 		return
 	}
@@ -181,10 +197,60 @@ func (e *Engine) registerAPI() {
 	e.L.SetGlobal("order_attack", e.L.NewFunction(e.luaOrderAttack))
 	e.L.SetGlobal("player_ship", e.L.NewFunction(e.luaPlayerShip))
 	e.L.SetGlobal("get_object", e.L.NewFunction(e.luaGetObject))
+	e.L.SetGlobal("send_comm", e.L.NewFunction(e.luaSendComm))
 	e.L.SetGlobal("set_systems", e.L.NewFunction(e.luaSetSystems))
 	e.L.SetGlobal("add_system", e.L.NewFunction(e.luaAddSystem))
 	e.L.SetGlobal("remove_system", e.L.NewFunction(e.luaRemoveSystem))
 	e.L.SetGlobal("available_systems", e.L.NewFunction(e.luaAvailableSystems))
+}
+
+// luaSendComm queues an inbound transmission the crew can answer:
+//
+//	send_comm({from = "Aurora", kind = "distress", priority = 3,
+//	           body = "We are losing pressure", lifetime = 120,
+//	           options = {"hail", "request_medical", "identify"}})
+//
+// The fields map straight onto the inbound queue entry; the bridge owns
+// expiry and the protocol effects.
+func (e *Engine) luaSendComm(L *lua.LState) int {
+	tbl := L.CheckTable(1)
+	comm := map[string]interface{}{
+		"from": luaTableString(tbl, "from"),
+		"kind": luaTableString(tbl, "kind"),
+		"body": luaTableString(tbl, "body"),
+	}
+	if v, ok := tbl.RawGetString("priority").(lua.LNumber); ok {
+		comm["priority"] = int(v)
+	}
+	if v, ok := tbl.RawGetString("frequency").(lua.LNumber); ok {
+		comm["frequency"] = float64(v)
+	}
+	if v, ok := tbl.RawGetString("lifetime").(lua.LNumber); ok {
+		comm["lifetime"] = float64(v)
+	}
+	if opts, ok := tbl.RawGetString("options").(*lua.LTable); ok {
+		list := make([]string, 0, opts.Len())
+		opts.ForEach(func(_, item lua.LValue) {
+			if item.Type() == lua.LTString {
+				list = append(list, item.String())
+			}
+		})
+		comm["options"] = list
+	}
+
+	if e.OnComm == nil {
+		L.Push(lua.LBool(false))
+		return 1
+	}
+	L.Push(lua.LBool(e.OnComm(comm)))
+	return 1
+}
+
+func luaTableString(tbl *lua.LTable, key string) string {
+	if v, ok := tbl.RawGetString(key).(lua.LString); ok {
+		return string(v)
+	}
+	return ""
 }
 
 // luaShipExists reports whether a ship is still in the simulation.

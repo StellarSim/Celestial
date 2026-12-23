@@ -211,6 +211,16 @@ layout_mode = 2
 text = "COMMUNICATIONS LOG"
 horizontal_alignment = 1
 
+[node name="InboundHeader" type="Label" parent="MainSplit/RightSection/CommSection/CommContent" unique_id=840037528]
+layout_mode = 2
+text = "INBOUND TRAFFIC"
+horizontal_alignment = 1
+
+[node name="InboundList" type="ItemList" parent="MainSplit/RightSection/CommSection/CommContent" unique_id=1819628166]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+
 [node name="CommLog" type="RichTextLabel" parent="MainSplit/RightSection/CommSection/CommContent" unique_id=1819628167]
 unique_name_in_owner = true
 layout_mode = 2

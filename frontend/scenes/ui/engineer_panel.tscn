@@ -126,6 +126,38 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "STARBOARD 100%"
 
+[node name="DorsalSection" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram" unique_id=2112853878]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -140.0
+offset_right = 70.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "DORSAL 100%"
+
+[node name="VentralSection" type="Button" parent="MainSplit/LeftSection/DamageSection/DamageContent/ShipDiagram" unique_id=2112853879]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = 90.0
+offset_right = 70.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "VENTRAL 100%"
+
 [node name="RepairActions" type="HBoxContainer" parent="MainSplit/LeftSection/DamageSection/DamageContent" unique_id=1071234870]
 layout_mode = 2
 theme_override_constants/separation = 15

@@ -50,10 +50,13 @@ var _selected_role: String = ""
 var _role_buttons: Dictionary = {}
 
 var _dev_mode: bool = false
+var _dev_flight: bool = false
+var _dev_infinite_power: bool = false
 var _dev_mission: String = ""
 var _dev_started: bool = false
 var _auto_role: String = ""
 var _dev_slot: String = ""
+var _dev_screen: int = -1
 
 # The --role launch argument is a one-shot instruction. After the user leaves
 # a station for the menu it must not connect them straight back in.
@@ -79,12 +82,18 @@ func _parse_launch_args() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--dev":
 			_dev_mode = true
+		elif arg == "--flight":
+			_dev_flight = true
+		elif arg == "--infinite-power":
+			_dev_infinite_power = true
 		elif arg.begins_with("--mission="):
 			_dev_mission = arg.trim_prefix("--mission=")
 		elif arg.begins_with("--role="):
 			_auto_role = arg.trim_prefix("--role=")
 		elif arg.begins_with("--dev-slot="):
 			_dev_slot = arg.trim_prefix("--dev-slot=")
+		elif arg.begins_with("--dev-screen="):
+			_dev_screen = int(arg.trim_prefix("--dev-screen="))
 	if _dev_mode and _dev_mission.is_empty():
 		_dev_mission = DEV_DEFAULT_MISSION
 
@@ -131,7 +140,11 @@ func _on_dev_message(data: Dictionary) -> void:
 			var feedback_status := str(data.get("status", ""))
 			if feedback_action == "start_mission" and feedback_status == "success":
 				print("[Dev] Started mission '%s'" % _dev_mission)
-				NetworkClient.send_gm_command("set_infinite_power", {"enabled": true})
+				if _dev_infinite_power:
+					NetworkClient.send_gm_command("set_infinite_power", {"enabled": true})
+				else:
+					NetworkClient.disconnect_from_server()
+					get_tree().quit()
 			elif feedback_action == "set_infinite_power" and feedback_status == "success":
 				print("[Dev] Infinite power enabled")
 				NetworkClient.disconnect_from_server()
@@ -142,12 +155,22 @@ func _start_dev_clients() -> void:
 	if _dev_started:
 		return
 	_dev_started = true
-	var viewscreen_pid := _spawn_dev_client("viewscreen", "left")
-	var flight_pid := _spawn_dev_client("flight", "right")
-	if viewscreen_pid <= 0 or flight_pid <= 0:
-		push_error("[Dev] Failed to launch clients")
-		get_tree().quit(1)
-		return
+	var roles: Array[String] = []
+	if _dev_flight:
+		roles.append("viewscreen")
+		roles.append("flight")
+	else:
+		roles.append("viewscreen")
+		roles.append("rear_display")
+		roles.append("galaxy_map")
+		for role in STATION_ROLES:
+			roles.append(role.id)
+	for i in roles.size():
+		var slot := "grid:%d/%d" % [i, roles.size()]
+		if _spawn_dev_client(roles[i], slot) <= 0:
+			push_error("[Dev] Failed to launch %s client" % roles[i])
+			get_tree().quit(1)
+			return
 	print("[Dev] Starting mission '%s'" % _dev_mission)
 	NetworkClient.send_gm_command("start_mission", {"mission": _dev_mission})
 
@@ -157,6 +180,7 @@ func _spawn_dev_client(role_id: String, slot: String) -> int:
 	if DisplayServer.get_name() == "headless":
 		args.append("--headless")
 	args.append_array(["--", "--role=" + role_id, "--dev-slot=" + slot])
+	args.append("--dev-screen=%d" % DisplayServer.window_get_current_screen())
 	var pid := OS.create_instance(args)
 	if pid <= 0:
 		push_error("[Dev] Failed to start %s client" % role_id)
@@ -168,17 +192,39 @@ func _spawn_dev_client(role_id: String, slot: String) -> int:
 func _apply_dev_window(slot: String) -> void:
 	if slot.is_empty() or DisplayServer.get_name() == "headless":
 		return
-	var screen := DisplayServer.window_get_current_screen()
+	var screen := _dev_screen if _dev_screen >= 0 else DisplayServer.window_get_current_screen()
 	var usable := DisplayServer.screen_get_usable_rect(screen)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	if slot.begins_with("grid:"):
+		var parts := slot.trim_prefix("grid:").split("/")
+		if parts.size() != 2:
+			return
+		var index := int(parts[0])
+		var count := maxi(int(parts[1]), 1)
+		var columns := ceili(sqrt(float(count)))
+		var rows := ceili(float(count) / float(columns))
+		var cell := Vector2i(
+			maxi(usable.size.x / columns, 320),
+			maxi(usable.size.y / rows, 240)
+		)
+		var col := index % columns
+		var row := index / columns
+		# Position first so the window manager does not clamp the size to the
+		# screen the process happened to start on.
+		DisplayServer.window_set_position(Vector2i(
+			usable.position.x + col * cell.x,
+			usable.position.y + row * cell.y
+		))
+		DisplayServer.window_set_size(cell)
+		return
 	var half := maxi(int(usable.size.x / 2.0), 320)
 	var x := usable.position.x
 	var width := half
 	if slot == "right":
 		x += half
 		width = maxi(usable.size.x - half, 320)
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	DisplayServer.window_set_size(Vector2i(width, maxi(usable.size.y, 240)))
 	DisplayServer.window_set_position(Vector2i(x, usable.position.y))
+	DisplayServer.window_set_size(Vector2i(width, maxi(usable.size.y, 240)))
 
 
 func _process(_delta: float) -> void:
@@ -194,16 +240,16 @@ func _input(event: InputEvent) -> void:
 func _load_settings() -> void:
 	server_input.text = Config.server_address
 	port_input.text = str(Config.server_port)
-	
+
 	graphics_low.button_pressed = Config.graphics_quality == 0
 	graphics_med.button_pressed = Config.graphics_quality == 1
 	graphics_high.button_pressed = Config.graphics_quality == 2
-	
+
 	fullscreen_check.button_pressed = Config.fullscreen
 	vsync_check.button_pressed = Config.vsync
 	swap_yaw_roll_check.button_pressed = Config.swap_yaw_roll
 	invert_pitch_check.button_pressed = Config.invert_pitch
-	
+
 	master_slider.value = Config.master_volume * 100
 	sfx_slider.value = Config.sfx_volume * 100
 	music_slider.value = Config.music_volume * 100
@@ -213,13 +259,13 @@ func _setup_role_buttons() -> void:
 	# Clear existing buttons
 	for child in role_grid.get_children():
 		child.queue_free()
-	
+
 	# Create station role buttons
 	for role_data in STATION_ROLES:
 		var btn := _create_role_button(role_data)
 		role_grid.add_child(btn)
 		_role_buttons[role_data.id] = btn
-	
+
 	# Add separator
 	var separator := HSeparator.new()
 	separator.custom_minimum_size.x = 350
@@ -227,7 +273,7 @@ func _setup_role_buttons() -> void:
 	var separator2 := HSeparator.new()
 	separator2.custom_minimum_size.x = 350
 	role_grid.add_child(separator2)
-	
+
 	# Create display role buttons
 	for role_data in DISPLAY_ROLES:
 		var btn := _create_role_button(role_data)
@@ -247,34 +293,34 @@ func _create_role_button(role_data: Dictionary) -> Button:
 
 func _connect_signals() -> void:
 	connect_button.pressed.connect(_on_connect_pressed)
-	
+
 	NetworkClient.connected.connect(_on_network_connected)
 	NetworkClient.disconnected.connect(_on_network_disconnected)
 	NetworkClient.registered.connect(_on_network_registered)
 	NetworkClient.connection_error.connect(_on_connection_error)
-	
+
 	graphics_low.pressed.connect(func(): _set_graphics_quality(0))
 	graphics_med.pressed.connect(func(): _set_graphics_quality(1))
 	graphics_high.pressed.connect(func(): _set_graphics_quality(2))
-	
+
 	fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	vsync_check.toggled.connect(_on_vsync_toggled)
 	swap_yaw_roll_check.toggled.connect(_on_swap_yaw_roll_toggled)
 	invert_pitch_check.toggled.connect(_on_invert_pitch_toggled)
-	
+
 	master_slider.value_changed.connect(_on_master_changed)
 	sfx_slider.value_changed.connect(_on_sfx_changed)
 	music_slider.value_changed.connect(_on_music_changed)
-	
+
 	%CancelButton.pressed.connect(_on_cancel_connection)
 
 
 func _update_ui_state() -> void:
 	var is_connected := NetworkClient.state >= NetworkClient.ConnectionState.CONNECTED
-	
+
 	for role_id in _role_buttons:
 		_role_buttons[role_id].disabled = not is_connected
-	
+
 	match NetworkClient.state:
 		NetworkClient.ConnectionState.DISCONNECTED:
 			connection_status.text = "Disconnected"
@@ -320,7 +366,7 @@ func _on_network_disconnected() -> void:
 	connection_overlay.visible = false
 	_selected_role = ""
 	_update_ui_state()
-	
+
 	# Reset role button states
 	for role_id in _role_buttons:
 		_role_buttons[role_id].button_pressed = false
@@ -351,9 +397,9 @@ func _on_role_selected(role_id: String) -> void:
 	for rid in _role_buttons:
 		if rid != role_id:
 			_role_buttons[rid].button_pressed = false
-	
+
 	_selected_role = role_id
-	
+
 	# Register with server
 	if NetworkClient.state >= NetworkClient.ConnectionState.CONNECTED:
 		NetworkClient.register(role_id)
@@ -364,7 +410,7 @@ func _launch_client() -> void:
 	if not _auto_role.is_empty():
 		role = _auto_role
 	var scene_path: String
-	
+
 	match role:
 		"viewscreen":
 			scene_path = "res://scenes/viewscreen.tscn"
@@ -376,7 +422,7 @@ func _launch_client() -> void:
 			scene_path = "res://scenes/gm_interface.tscn"
 		_:
 			scene_path = "res://scenes/station.tscn"
-	
+
 	if _auto_role.is_empty():
 		Config.set_client_role(role)
 	get_tree().change_scene_to_file(scene_path)
@@ -427,7 +473,7 @@ func _update_debug_info() -> void:
 func _create_star_background() -> void:
 	var stars_container := %Stars
 	var viewport_size := get_viewport_rect().size
-	
+
 	for i in 150:
 		var star := ColorRect.new()
 		var size := randf_range(1, 3)
@@ -440,7 +486,7 @@ func _create_star_background() -> void:
 		var brightness := randf_range(0.3, 1.0)
 		star.color = Color(brightness, brightness * 0.95, brightness * 1.05, 1.0)
 		stars_container.add_child(star)
-		
+
 		# Add subtle twinkling animation
 		var tween := create_tween().set_loops()
 		tween.tween_property(star, "modulate:a", randf_range(0.4, 0.8), randf_range(1.5, 4.0))

@@ -5,6 +5,7 @@ import (
 	"celestial/internal/ship"
 	"celestial/internal/simulation"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -828,11 +829,15 @@ func TestDockLoadResupply(t *testing.T) {
 	}); err == nil {
 		t.Error("Loading while undocked should fail")
 	}
-	if err := route(t, r, "flight", "docking", "dock", nil); err != nil {
+	player.SetPosition(ship.Vector3{X: 250})
+	if err := route(t, r, "flight", "docking", "dock", map[string]interface{}{"target_id": "raider"}); err != nil {
 		t.Fatalf("dock failed: %v", err)
 	}
 	if !player.GetDocked() {
 		t.Error("dock should set the docked flag")
+	}
+	if target := player.GetDockingTarget(); target != "raider" {
+		t.Errorf("Expected docking target raider, got %q", target)
 	}
 	before := player.StoresSnapshot().Coolant
 	if err := route(t, r, "first_officer", "cargo", "load", map[string]interface{}{
@@ -845,5 +850,99 @@ func TestDockLoadResupply(t *testing.T) {
 	}
 	if err := route(t, r, "flight", "docking", "release", nil); err != nil {
 		t.Fatalf("release failed: %v", err)
+	}
+	if player.GetDocked() {
+		t.Error("release should clear the docked flag")
+	}
+	if target := player.GetDockingTarget(); target != "" {
+		t.Errorf("release should clear the docking target, got %q", target)
+	}
+}
+
+func TestDockRequiresTargetInRange(t *testing.T) {
+	r, _, _ := newTestRouter(t)
+
+	// The only other ship sits 500 m away, outside docking range.
+	if err := route(t, r, "flight", "docking", "dock", nil); err == nil {
+		t.Error("Docking with nothing in range should fail")
+	}
+}
+
+func TestNormalizeSectionAcceptsSixDirections(t *testing.T) {
+	cases := map[string]string{
+		"forward": ship.SectionForward, "bow": ship.SectionForward,
+		"aft": ship.SectionAft, "stern": ship.SectionAft,
+		"port": ship.SectionPort, "starboard": ship.SectionStarboard,
+		"dorsal": ship.SectionDorsal, "top": ship.SectionDorsal,
+		"ventral": ship.SectionVentral, "bottom": ship.SectionVentral,
+	}
+	for raw, want := range cases {
+		got, err := normalizeSection(raw)
+		if err != nil {
+			t.Errorf("normalizeSection(%q) errored: %v", raw, err)
+			continue
+		}
+		if got != want {
+			t.Errorf("normalizeSection(%q) = %q, want %q", raw, got, want)
+		}
+	}
+	if _, err := normalizeSection("bridge"); err == nil {
+		t.Error("bridge is a group, not a damage location")
+	}
+}
+
+func TestStationActionsReachMissions(t *testing.T) {
+	r, _, player := newTestRouter(t)
+
+	var actions []string
+	r.SetMissionEvent(func(name string, data map[string]interface{}) {
+		if name != "crew_action" {
+			return
+		}
+		actions = append(actions, stringValue(data["action"]))
+	})
+
+	player.SetPosition(ship.Vector3{X: 250})
+	if err := route(t, r, "flight", "docking", "dock", nil); err != nil {
+		t.Fatalf("dock: %v", err)
+	}
+	if err := route(t, r, "communications", "comms", "transmit", map[string]interface{}{"type": "identify"}); err != nil {
+		t.Fatalf("transmit: %v", err)
+	}
+	if err := route(t, r, "communications", "comms", "hail", map[string]interface{}{"target_id": "raider"}); err != nil {
+		t.Fatalf("hail: %v", err)
+	}
+	if err := route(t, r, "relay", "sensors", "initiate_scan", map[string]interface{}{"target_id": "raider"}); err != nil {
+		t.Fatalf("scan: %v", err)
+	}
+
+	want := []string{"dock", "identify", "hail", "scan"}
+	if len(actions) != len(want) {
+		t.Fatalf("crew actions = %v, want %v", actions, want)
+	}
+	for i := range want {
+		if actions[i] != want[i] {
+			t.Errorf("crew action %d = %q, want %q", i, actions[i], want[i])
+		}
+	}
+}
+
+func stringValue(v interface{}) string {
+	s, _ := v.(string)
+	return s
+}
+
+func TestCommsTransmitIsInTheCatalog(t *testing.T) {
+	r, _, _ := newTestRouter(t)
+
+	if err := route(t, r, "communications", "comms", "transmit", map[string]interface{}{
+		"type": "identify", "frequency": 500.0,
+	}); err != nil {
+		t.Fatalf("comms.transmit failed: %v", err)
+	}
+
+	log := r.CommsLog()
+	if len(log) == 0 || !strings.Contains(log[len(log)-1], "IDENTIFY") {
+		t.Errorf("Expected an IDENTIFY entry in the comms log, got %v", log)
 	}
 }

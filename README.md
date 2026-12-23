@@ -31,7 +31,7 @@ With the server running, one command opens the clients a test needs and starts a
 godot --path frontend -- --dev --mission=rescue_operation
 ```
 
-The launcher connects as game master, spawns a viewscreen and a flight station as separate windows (side by side), and starts the mission, `border_patrol` by default. Use `--role=<role>` to auto-connect a single client instead.
+The launcher connects as game master, opens every crew station plus the viewscreen and rear display (tiled across the screen), and starts the mission, `border_patrol` by default. Optional flags: `--flight` opens only the flight station and viewscreen, `--infinite-power` keeps the ship powered for testing, and `--mission=<id>` picks the mission. Use `--role=<role>` to auto-connect a single client instead.
 
 The server will start on:
 - WebSocket: port 8080 (Godot clients)

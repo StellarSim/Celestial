@@ -157,14 +157,11 @@ func _system_health(ship: GameState.ShipState, system_name: String) -> float:
 		"sensors":
 			return ship.sensors.health
 		"shields":
-			var total := 0.0
-			for facing in ship.shield_facings:
-				total += float(ship.shield_facings[facing])
-			return total / max(ship.shield_facings.size(), 1) / 2.0
+			return (ship.shields / ship.max_shields * 100.0) if ship.max_shields > 0.0 else 0.0
 		"life_support":
 			return ship.life_support.oxygen_level
 		"reactor":
-			return ship.power_total
+			return ship.reactor_health
 		"weapons", "engines":
 			var worst := 100.0
 			if system_name == "weapons":
@@ -177,7 +174,7 @@ func _system_health(ship: GameState.ShipState, system_name: String) -> float:
 	# Anything without a dedicated reading falls back to the worst hull section.
 	var worst_section := 100.0
 	for section in ship.damage_sections:
-		worst_section = minf(worst_section, ship.damage_sections[section].health)
+		worst_section = minf(worst_section, ship.damage_sections[section].percent())
 	return worst_section
 
 
